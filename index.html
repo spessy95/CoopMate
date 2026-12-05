@@ -302,7 +302,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.36</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.37</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -552,7 +552,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.36';
+const APP_VERSION = '2.37';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -604,6 +604,28 @@ function save(){
   if(typeof renderCareAndAlerts === 'function') setTimeout(renderCareAndAlerts, 0);
 }
 
+
+function refreshEggReportNowV237(){
+  try{
+    if(typeof syncEggReportV232 === 'function') syncEggReportV232();
+    else if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+  } catch(e){}
+}
+
+function alignHeaderBackupV237(){
+  try{
+    const upd = document.getElementById('topUpdateBtn');
+    const bk = document.getElementById('topBackupBtn');
+    if(upd && bk && upd.parentElement === bk.parentElement){
+      bk.style.padding = '4px 7px';
+      bk.style.fontSize = '11px';
+      if(upd.nextElementSibling !== bk){
+        upd.insertAdjacentElement('afterend', bk);
+      }
+    }
+  } catch(e){}
+}
+
 function addEggs(q){
   q = Math.round(Number(q)||0);
   if(q<=0) return;
@@ -613,8 +635,10 @@ function addEggs(q){
   else db.eggs.unshift({id:Date.now(), date:d, qty:q});
   document.getElementById('eggCustom').value='';
   save();
+  refreshEggReportNowV237();
+  setTimeout(refreshEggReportNowV237, 15);
 }
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); refreshEggReportNowV237(); }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -2163,7 +2187,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); }catch(e){}
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); alignHeaderBackupV237(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
