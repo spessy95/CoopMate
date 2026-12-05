@@ -37,12 +37,17 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1c211c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<style id="singleScreenCss">
+  nav { display: none !important; }
+  body { padding-bottom: 24px !important; }
+  .sec { display: block !important; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.1</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.2</span>
   </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
@@ -226,7 +231,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
