@@ -145,20 +145,20 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   }
 </style>
 <style id="coopV219CleanCss">
-  .hide-egg-report-v219 { display: none !important; }
+  .show-egg-report-v224 { display: none !important; }
   #tab3, #tab2, #tab4 { flex-direction: column; }
   .econ-first-v219 { order: 1 !important; }
   .feed-after-econ-v219 { order: 2 !important; }
 </style>
 <style id="coopV222FixCss">
-  .hide-report-v222 { display: none !important; }
+  .show-egg-report-v224 { display: none !important; }
   .coop-flex-col-v222 { display: flex !important; flex-direction: column !important; }
 </style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.23</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.24</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -391,7 +391,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.23';
+const APP_VERSION = '2.24';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -404,6 +404,7 @@ function goTab(n, btn){
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('act'));
   if(btn) btn.classList.add('act');
   if(typeof render === 'function') render();
+    if(typeof syncPollaioVsContiV224 === 'function') syncPollaioVsContiV224();
   window.scrollTo({top: 0, behavior: 'instant'});
 }
 
@@ -1327,7 +1328,7 @@ function applyLayoutAndCleanV219(){
     const tbl = document.getElementById('eggTbl');
     if(tbl){
       const c = tbl.closest('.card');
-      if(c) c.classList.add('hide-egg-report-v219');
+      if(c) c.classList.add('show-egg-report-v224');
     }
     document.querySelectorAll('.card, .sec, div').forEach(el => {
       if(el.id === 'autoCountdownCard' || el.closest('#autoCountdownCard')) return;
@@ -1335,7 +1336,7 @@ function applyLayoutAndCleanV219(){
       const txt = (el.textContent || '').toUpperCase();
       const hasReportWords = txt.includes('STORICO RACCOLTE') || txt.includes('ULTIMI 7') || txt.includes('ULTIMI REPORT');
       if(hasReportWords && (el.classList.contains('card') || el.querySelector('table'))){
-        el.classList.add('hide-egg-report-v219');
+        el.classList.add('show-egg-report-v224');
       }
     });
 
@@ -1418,8 +1419,8 @@ function applyCoopLayoutV222(){
     const tbl = document.getElementById('eggTbl');
     if(tbl){
       const c = tbl.closest('.card, section, .sec');
-      if(c && c.id !== 'autoCountdownCard') c.classList.add('hide-report-v222');
-      else tbl.classList.add('hide-report-v222');
+      if(c && c.id !== 'autoCountdownCard') c.classList.add('show-egg-report-v224');
+      else tbl.classList.add('show-egg-report-v224');
     }
 
     document.querySelectorAll('.card, .sec').forEach(box => {
@@ -1432,7 +1433,7 @@ function applyCoopLayoutV222(){
         h.includes('ULTIMI REPORT') ||
         (txt.includes('STORICO RACCOLTE') && box.querySelector('table'))
       ){
-        box.classList.add('hide-report-v222');
+        box.classList.add('show-egg-report-v224');
       }
     });
 
@@ -1494,7 +1495,37 @@ function cleanCoopDomV223(){
   } catch(e){}
 }
 
+
+function syncPollaioVsContiV224(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    const t1 = document.getElementById('tab1');
+    const t2 = document.getElementById('tab2');
+    const t3 = document.getElementById('tab3');
+    const t4 = document.getElementById('tab4');
+
+    if(t1){
+      t1.style.display = isPollaio ? 'block' : 'none';
+      t1.classList.toggle('act', isPollaio);
+      if(isPollaio){
+        // Riporta visibili tutte le card interne a #tab1 (registro uova, countdown, report)
+        t1.querySelectorAll('.card, table').forEach(el => {
+          if(el.style.display === 'none') el.style.display = '';
+        });
+      }
+    }
+
+    [t2, t3, t4].forEach(sec => {
+      if(!sec) return;
+      sec.style.display = isPollaio ? 'none' : 'block';
+      sec.classList.toggle('act', !isPollaio);
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ syncPollaioVsContiV224(); }catch(e){}
   try{ cleanCoopDomV223(); }catch(e){}
   try{ applyCoopLayoutV222(); }catch(e){}
   try{ orderContiExactV221(); }catch(e){}
@@ -1739,6 +1770,13 @@ async function forceAppUpdate(){
   const run = () => { try{ applyCoopLayoutV222(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 60));
   else setTimeout(run, 60);
+})();
+
+
+(function bootV224(){
+  const run = () => { try{ syncPollaioVsContiV224(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 30));
+  else setTimeout(run, 30);
 })();
 
 </script>
