@@ -33,6 +33,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 .chip{display:inline-block;background:#262d26;border:1px solid var(--bdr);padding:6px 10px;border-radius:16px;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
 .msg{padding:9px 11px;border-radius:10px;margin-bottom:8px;font-size:14px;line-height:1.4;white-space:pre-wrap}
 .msg.u{background:#283028;margin-left:18%}.msg.a{background:#181e18;border:1px solid var(--bdr);margin-right:10%}
+html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1c211c">
@@ -1217,7 +1218,7 @@ function renderAutoCountdown(){
 }
 
 
-(function initCircularSwipeV28(){
+(function initCircularSwipeV28(){ return;
   let startX = 0, startY = 0, tracking = false;
   document.addEventListener('touchstart', e => {
     if(!e.touches || e.touches.length !== 1) return;
@@ -2471,7 +2472,7 @@ async function forceAppUpdate(){
 
 
 
-(function initCircularSwipe(){
+(function initCircularSwipe(){ return;
   const TOTAL_TABS = 4;
   let startX = 0, startY = 0, tracking = false;
 
@@ -2534,35 +2535,40 @@ async function forceAppUpdate(){
 
 
 (function initSwipeV217(){
-  if(window._coopSwipeV217) return;
-  window._coopSwipeV217 = true;
-  let sx = 0, sy = 0, active = false;
+  if(window._coopSwipeUnifiedV238) return;
+  window._coopSwipeUnifiedV238 = true;
+  let sx = 0, sy = 0, st = 0, ignore = false;
 
   document.addEventListener('touchstart', function(e){
-    if(!e.touches || e.touches.length !== 1) return;
+    if(!e.touches || e.touches.length !== 1){ ignore = true; return; }
     const t = e.target;
-    if(t && t.closest('input, textarea, select, option')) { active = false; return; }
+    ignore = !!(t && t.closest && t.closest('input, textarea, select, option, button, a, [data-no-swipe]'));
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
-    active = true;
+    st = Date.now();
   }, { passive: true });
 
   document.addEventListener('touchend', function(e){
-    if(!active || !e.changedTouches || !e.changedTouches.length) return;
-    active = false;
+    if(ignore || !e.changedTouches || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - sx;
     const dy = e.changedTouches[0].clientY - sy;
-    if(Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.35) return;
+    const dt = Date.now() - st;
+    if(dt > 700) return;
+    if(Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
 
-    const visibleBtns = Array.from(document.querySelectorAll('nav button')).filter(b => b.offsetParent !== null);
-    if(visibleBtns.length >= 2){
-      const curIdx = Math.max(0, visibleBtns.findIndex(b => b.classList.contains('act')));
-      const nextIdx = dx < 0 ? (curIdx + 1) % visibleBtns.length : (curIdx - 1 + visibleBtns.length) % visibleBtns.length;
-      visibleBtns[nextIdx].click();
-    } else if(typeof goTab2 === 'function'){
-      const b1 = document.querySelector('nav button');
-      const isP2 = b1 && !b1.classList.contains('act');
-      goTab2(isP2 ? 1 : 2, b1);
+    const btns = Array.from(document.querySelectorAll('nav button')).filter(b => b.offsetParent !== null);
+    if(btns.length >= 2 && typeof goTab2 === 'function'){
+      const activeIdx = btns.findIndex(b => b.classList.contains('act'));
+      const cur = activeIdx >= 0 ? activeIdx : 0;
+      const next = dx < 0 ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+      goTab2(next + 1, btns[next]);
+      try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(err){ window.scrollTo(0, 0); }
+    } else if(typeof goTab === 'function'){
+      const secs = Array.from(document.querySelectorAll('.sec'));
+      const cur = Math.max(0, secs.findIndex(s => s.classList.contains('act')));
+      const next = dx < 0 ? (cur + 1) % secs.length : (cur - 1 + secs.length) % secs.length;
+      goTab(next + 1, btns[next] || null);
+      try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(err){ window.scrollTo(0, 0); }
     }
   }, { passive: true });
 })();
