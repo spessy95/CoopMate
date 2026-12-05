@@ -158,7 +158,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.24</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.25</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -211,32 +211,28 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     </div>
   </div>
   <div id="autoCountdownCard" class="card" style="margin-bottom:12px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-    <h2 style="margin:0">⏳ Countdown Cibo &amp; Acqua</h2>
-    <span id="cdSeasonLabel" style="font-size:12px;color:var(--acc);font-weight:600"></span>
-  </div>
-  <div class="cd-grid">
-    <div class="cd-tile">
-      <div class="cd-tile-top"><span>🌾 Mangime</span><span id="cdFeedRate"></span></div>
-      <div class="cd-big" id="cdFeedDaysBig">-- gg</div>
-      <div class="cd-sub" id="cdFeedDetail"></div>
-      <div class="cd-track"><div id="cdFeedBar" class="cd-fill-food" style="width:0%"></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0">⏳ Countdown Cibo &amp; Acqua</h2>
+      <span id="cdSeasonLabel" style="font-size:12px;color:var(--acc);font-weight:600"></span>
     </div>
-<div class="card">
+    <div class="cd-grid">
+      <div class="cd-tile">
+        <div class="cd-tile-top"><span>🌾 Mangime</span><span id="cdFeedRate"></span></div>
+        <div class="cd-big" id="cdFeedDaysBig">-- gg</div>
+        <div class="cd-sub" id="cdFeedDetail"></div>
+        <div class="cd-track"><div id="cdFeedBar" class="cd-fill-food" style="width:0%"></div></div>
+      </div>
+      <div class="cd-tile">
+        <div class="cd-tile-top"><span>💧 Acqua</span><span id="cdWaterRate"></span></div>
+        <div class="cd-big" id="cdWaterDaysBig">-- gg</div>
+        <div class="cd-sub" id="cdWaterDetail"></div>
+        <div class="cd-track"><div id="cdWaterBar" class="cd-fill-water" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
     <h2>Storico Raccolte (Ultime 7)</h2>
-    <div id="cdWaterText" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd)"></div>
-  <div class="countdown-bar-bg"><div id="cdWaterBar" class="countdown-bar-fill" style="width:0%"></div></div>
-</div>
-
-    <div class="cd-tile">
-      <div class="cd-tile-top"><span>💧 Acqua</span><span id="cdWaterRate"></span></div>
-      <div class="cd-big" id="cdWaterDaysBig">-- gg</div>
-      <div class="cd-sub" id="cdWaterDetail"></div>
-      <div class="cd-track"><div id="cdWaterBar" class="cd-fill-water" style="width:0%"></div></div>
-    </div>
-  </div>
-</div>
-<table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
+    <table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
   </div>
 </section>
 
@@ -391,7 +387,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.24';
+const APP_VERSION = '2.25';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
