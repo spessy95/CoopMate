@@ -34,6 +34,9 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 .msg{padding:9px 11px;border-radius:10px;margin-bottom:8px;font-size:14px;line-height:1.4;white-space:pre-wrap}
 .msg.u{background:#283028;margin-left:18%}.msg.a{background:#181e18;border:1px solid var(--bdr);margin-right:10%}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c211c">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header>
@@ -196,7 +199,8 @@ function load(){
   try{ return {...def(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; }
   catch{ return def(); }
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+render(); }
 
 function goTab(n,btn){
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('act'));
@@ -426,6 +430,7 @@ function render(){
   renderChat();
 }
 
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
 </script>
 </body>
