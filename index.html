@@ -238,11 +238,71 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     cursor:pointer;
   }
 </style>
+<style id="coopBackupV234Css">
+  #bkModalBackdropV234 {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.72);
+    z-index:9999;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+  }
+  #bkModalBackdropV234.open { display:flex; }
+  #bkModalCardV234 {
+    width:100%;
+    max-width:440px;
+    max-height:86vh;
+    overflow-y:auto;
+    background:var(--card, #151917);
+    color:var(--txt, #f1f5f9);
+    border:1px solid var(--bd, rgba(255,255,255,0.14));
+    border-radius:14px;
+    padding:14px;
+    box-shadow:0 12px 32px rgba(0,0,0,0.5);
+  }
+  .bk-item-v234 {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:9px 10px;
+    border:1px solid var(--bd, rgba(255,255,255,0.12));
+    border-radius:10px;
+    background:rgba(255,255,255,0.03);
+    margin-bottom:8px;
+  }
+  .bk-meta-v234 { font-size:12px; line-height:1.35; }
+  .bk-meta-v234 small { color:var(--mut, #94a3b8); display:block; font-size:11px; }
+  .bk-actions-v234 { display:flex; gap:6px; flex-shrink:0; }
+  .bk-btn-v234 {
+    width:auto;
+    padding:5px 9px;
+    border-radius:8px;
+    border:1px solid var(--bd, rgba(255,255,255,0.16));
+    background:rgba(255,255,255,0.08);
+    color:var(--txt, #fff);
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .bk-btn-v234.ok {
+    background:var(--acc, #22c55e);
+    color:#07120b;
+    border-color:var(--acc, #22c55e);
+  }
+  .bk-btn-v234.del {
+    background:rgba(239,68,68,0.16);
+    color:#f87171;
+    border-color:rgba(239,68,68,0.35);
+  }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.33</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.34</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -492,7 +552,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.33';
+const APP_VERSION = '2.34';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2289,6 +2349,127 @@ async function forceAppUpdate(){
   else setTimeout(run, 100);
 })();
 
+
+var COOP_BK_KEY_V234 = 'coopmate_backups_v234';
+var coopShowAllBkV234 = false;
+
+function getBackupsV234(){
+  try{
+    const raw = localStorage.getItem(COOP_BK_KEY_V234);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.slice(0, 30) : [];
+  } catch(e){
+    return [];
+  }
+}
+
+function setBackupsV234(arr){
+  try{
+    localStorage.setItem(COOP_BK_KEY_V234, JSON.stringify((arr || []).slice(0, 30)));
+  } catch(e){}
+}
+
+function createBackupV234(){
+  try{
+    if(typeof db === 'undefined' || !db) return;
+    const cleanDb = Object.assign({}, db);
+    delete cleanDb.snaps;
+    const now = new Date();
+    const labelDate = now.toLocaleString('it-IT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const ver = (typeof APP_VERSION !== 'undefined') ? ('v' + APP_VERSION) : '';
+    const eggsCount = Array.isArray(cleanDb.eggs) ? cleanDb.eggs.reduce((s, x) => s + (Number(x.qty) || 0), 0) : 0;
+    const entry = {
+      id: Date.now(),
+      createdAt: labelDate,
+      ver: ver,
+      summary: `${eggsCount} uova · ${Number(cleanDb.cfg && cleanDb.cfg.hens) || 0} galline`,
+      data: JSON.parse(JSON.stringify(cleanDb))
+    };
+    const list = [entry, ...getBackupsV234()].slice(0, 30);
+    setBackupsV234(list);
+    renderBackupModalV234();
+    if(typeof showToast === 'function') showToast('💾 Backup salvato (' + list.length + '/30)');
+  } catch(e){}
+}
+
+function restoreBackupV234(id){
+  try{
+    const list = getBackupsV234();
+    const target = list.find(x => Number(x.id) === Number(id));
+    if(!target || !target.data) return;
+    const baseDef = (typeof def === 'function') ? def() : {};
+    db = Object.assign({}, baseDef, JSON.parse(JSON.stringify(target.data)));
+    if(typeof save === 'function') save();
+    else if(typeof KEY !== 'undefined') localStorage.setItem(KEY, JSON.stringify(db));
+    if(typeof render === 'function') render();
+    closeBackupModalV234();
+    if(typeof showToast === 'function') showToast('⏪ Ripristinato backup del ' + target.createdAt);
+  } catch(e){}
+}
+
+function deleteBackupV234(id){
+  try{
+    const list = getBackupsV234().filter(x => Number(x.id) !== Number(id));
+    setBackupsV234(list);
+    renderBackupModalV234();
+  } catch(e){}
+}
+
+function toggleAllBackupsV234(){
+  coopShowAllBkV234 = !coopShowAllBkV234;
+  renderBackupModalV234();
+}
+
+function renderBackupModalV234(){
+  try{
+    const list = getBackupsV234();
+    const infoEl = document.getElementById('bkCountInfoV234');
+    const toggleBtn = document.getElementById('bkToggleAllBtnV234');
+    const listEl = document.getElementById('bkListV234');
+    if(!listEl) return;
+
+    const visibleItems = coopShowAllBkV234 ? list : list.slice(0, 3);
+    if(infoEl){
+      infoEl.textContent = coopShowAllBkV234
+        ? `Salvati: ${list.length}/30 (tutti in vista)`
+        : `Salvati: ${list.length}/30 · In vista gli ultimi ${visibleItems.length}`;
+    }
+    if(toggleBtn){
+      toggleBtn.textContent = coopShowAllBkV234 ? 'Solo ultimi 3' : `Tutti (${list.length})`;
+    }
+
+    if(!visibleItems.length){
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--mut);text-align:center;padding:12px 6px">Nessun backup salvato ancora. Tocca "+ Salva Backup Ora" quando la versione ti piace.</div>';
+      return;
+    }
+
+    listEl.innerHTML = visibleItems.map((item, idx) => `
+      <div class="bk-item-v234">
+        <div class="bk-meta-v234">
+          <b>#${idx + 1} · ${item.createdAt || ''} ${item.ver ? '(' + item.ver + ')' : ''}</b>
+          <small>${item.summary || ''}</small>
+        </div>
+        <div class="bk-actions-v234">
+          <button type="button" class="bk-btn-v234 ok" onclick="restoreBackupV234(${item.id})">Ripristina</button>
+          <button type="button" class="bk-btn-v234 del" onclick="deleteBackupV234(${item.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e){}
+}
+
+function openBackupModalV234(){
+  coopShowAllBkV234 = false;
+  renderBackupModalV234();
+  const m = document.getElementById('bkModalBackdropV234');
+  if(m) m.classList.add('open');
+}
+
+function closeBackupModalV234(){
+  const m = document.getElementById('bkModalBackdropV234');
+  if(m) m.classList.remove('open');
+}
+
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
@@ -2356,6 +2537,20 @@ async function forceAppUpdate(){
       <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)">Annulla</button>
       <button type="button" onclick="saveSettingsPopup()" style="border:1px solid var(--acc);background:var(--acc);color:#08120c">Salva</button>
     </div>
+  </div>
+</div>
+<div id="bkModalBackdropV234" onclick="if(event.target===this)closeBackupModalV234()">
+  <div id="bkModalCardV234">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+      <b style="font-size:15px">💾 Backup App (max 30)</b>
+      <button type="button" class="bk-btn-v234" onclick="closeBackupModalV234()">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button type="button" class="bk-btn-v234 ok" style="flex:1;padding:8px 10px;font-size:12px" onclick="createBackupV234()">+ Salva Backup Ora</button>
+      <button type="button" id="bkToggleAllBtnV234" class="bk-btn-v234" onclick="toggleAllBackupsV234()">Mostra tutti</button>
+    </div>
+    <div id="bkCountInfoV234" style="font-size:11px;color:var(--mut);margin-bottom:8px"></div>
+    <div id="bkListV234"></div>
   </div>
 </div>
 </body>
