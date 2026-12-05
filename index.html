@@ -644,10 +644,11 @@ function addEggs(q){
   else db.eggs.unshift({id:Date.now(), date:d, qty:q});
   document.getElementById('eggCustom').value='';
   save();
-  forceInstantEggReportRenderV238(); requestAnimationFrame(forceInstantEggReportRenderV238); setTimeout(forceInstantEggReportRenderV238, 25); refreshEggReportNowV237();
-  setTimeout(refreshEggReportNowV237, 15);
+  if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
+  if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
+  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){}
 }
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); forceInstantEggReportRenderV238(); requestAnimationFrame(forceInstantEggReportRenderV238); refreshEggReportNowV237(); }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -2034,139 +2035,6 @@ function syncEggReportV232(){
 }
 
 
-var lastEggReportSummaryV238 = null;
-
-function getAvgFeedPricePerKgV238(){
-  try{
-    const feeds = (typeof db !== 'undefined' && db && Array.isArray(db.feed)) ? db.feed : [];
-    const ins = feeds.filter(f => f && f.type === 'in' && Number(f.kg) > 0 && Number(f.price) > 0);
-    if(!ins.length) return 0.65;
-    const totKg = ins.reduce((s, f) => s + Number(f.kg), 0);
-    const totEur = ins.reduce((s, f) => s + Number(f.price), 0);
-    return totKg > 0 ? (totEur / totKg) : 0.65;
-  } catch(e){
-    return 0.65;
-  }
-}
-
-function buildEggReportSummaryV238(){
-  const periods = [
-    { id: '7d', label: '7 Giorni', days: 7 },
-    { id: 'week', label: 'Settimanale', days: 7 },
-    { id: 'month', label: 'Mensile', days: 30 },
-    { id: 'year', label: 'Annuale', days: 365 }
-  ];
-  const curP = periods.find(x => x.id === (typeof coopReportPeriodV230 !== 'undefined' ? coopReportPeriodV230 : '7d')) || periods[0];
-  const now = new Date();
-  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
-  cutoff.setHours(0, 0, 0, 0);
-
-  const eggs = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
-  const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
-
-  const items = eggs.filter(r => {
-    if(!r) return false;
-    const dt = (typeof parseEggDateV230 === 'function') ? parseEggDateV230(r.date) : new Date(r.date);
-    if(!dt || isNaN(dt.getTime())) return true;
-    dt.setHours(0, 0, 0, 0);
-    return dt >= cutoff;
-  });
-
-  const totEggs = items.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
-  const avgEggs = totEggs / curP.days;
-  const resaMed = Math.min(100, Math.round((avgEggs / hens) * 100));
-
-  // Stima consumo mangime (135g/gallina/giorno in inverno o valore configurato se presente)
-  const gPerHen = Number(db && db.cfg && db.cfg.feedGramsPerHen) || 135;
-  const feedKg = (hens * gPerHen * curP.days) / 1000;
-  const priceKg = getAvgFeedPricePerKgV238();
-  const feedCost = feedKg * priceKg;
-  const costPerEgg = totEggs > 0 ? (feedCost / totEggs) : 0;
-
-  const summary = {
-    periodLabel: curP.label,
-    days: curP.days,
-    totEggs,
-    avgEggs,
-    resaMed,
-    feedKg,
-    priceKg,
-    feedCost,
-    costPerEgg,
-    items
-  };
-  lastEggReportSummaryV238 = summary;
-  return summary;
-}
-
-function updateEggReportCostsUiV238(){
-  try{
-    const s = buildEggReportSummaryV238();
-    const kgEl = document.getElementById('repFeedKgV238');
-    const costEl = document.getElementById('repFeedCostV238');
-    const eggCostEl = document.getElementById('repCostEggV238');
-    if(kgEl) kgEl.textContent = `${s.feedKg.toFixed(1)} kg`;
-    if(costEl) costEl.textContent = `${s.feedCost.toFixed(2)} €`;
-    if(eggCostEl) eggCostEl.textContent = s.totEggs > 0 ? `${s.costPerEgg.toFixed(2)} €` : '—';
-  } catch(e){}
-}
-
-function formatEggReportTextV238(){
-  const s = buildEggReportSummaryV238();
-  const lines = [
-    `🐔 CoopMate — Report Uova (${s.periodLabel}, ${s.days} gg)`,
-    `• Uova totali: ${s.totEggs} (media ${s.avgEggs.toFixed(1)}/gg · resa ${s.resaMed}%)`,
-    `• Mangime stimato: ${s.feedKg.toFixed(1)} kg a ${s.priceKg.toFixed(2)} €/kg (${s.feedCost.toFixed(2)} €)`,
-    `• Costo medio per uovo: ${s.totEggs > 0 ? s.costPerEgg.toFixed(2) + ' €' : 'N/D'}`
-  ];
-  return lines.join('\n');
-}
-
-async function shareEggReportV238(){
-  try{
-    const txt = formatEggReportTextV238();
-    if(navigator.share){
-      await navigator.share({ title: 'Report CoopMate', text: txt });
-      return;
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      await navigator.clipboard.writeText(txt);
-      if(typeof showToast === 'function') showToast('📋 Report copiato negli appunti');
-      return;
-    }
-    alert(txt);
-  } catch(e){}
-}
-
-function downloadEggReportCsvV238(){
-  try{
-    const s = buildEggReportSummaryV238();
-    const rows = [
-      ['Periodo', 'Giorni', 'Uova Totali', 'Media Giorno', 'Resa %', 'Mangime Stimato (kg)', 'Prezzo Medio (EUR/kg)', 'Costo Mangime (EUR)', 'Costo Medio Uovo (EUR)'],
-      [s.periodLabel, s.days, s.totEggs, s.avgEggs.toFixed(1), s.resaMed, s.feedKg.toFixed(2), s.priceKg.toFixed(2), s.feedCost.toFixed(2), s.totEggs > 0 ? s.costPerEgg.toFixed(2) : '0.00'],
-      [],
-      ['Data', 'Uova', 'Resa %']
-    ];
-    s.items.forEach(r => {
-      const q = Number(r.qty) || 0;
-      const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
-      const resa = Math.min(100, Math.round((q / hens) * 100));
-      rows.push([r.date || '', q, resa]);
-    });
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `coopmate_report_${s.periodLabel.toLowerCase().replace(/\s+/g, '_')}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    if(typeof showToast === 'function') showToast('📥 Report CSV scaricato');
-  } catch(e){}
-}
-
 
 var lastEggReportSummaryV238 = null;
 
@@ -2386,6 +2254,8 @@ function forceInstantEggReportRenderV238(){
       card.classList.remove('hide-on-pollaio-v227');
       card.style.display = 'block';
     }
+    if(typeof render === 'function') render();
+    if(typeof finalizePollaioAndContiV227 === 'function') finalizePollaioAndContiV227();
     if(typeof syncEggReportV232 === 'function') syncEggReportV232();
     else if(typeof renderEggReportV230 === 'function') renderEggReportV230();
     updateEggReportCostsUiV238();
@@ -2860,9 +2730,7 @@ function openBackupModalV234(){
 function closeBackupModalV234(){
   const m = document.getElementById('bkModalBackdropV234');
   if(m) m.classList.remove('open');
-}
-
-</script>
+}</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
