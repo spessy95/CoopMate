@@ -242,7 +242,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.29</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.30</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -285,6 +285,27 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <input type="number" id="eggCustom" placeholder="Altra quantità (es. 24)" style="margin:0">
       <button class="grn" style="width:auto;white-space:nowrap" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)">Salva</button>
     </div>
+  </div>
+  <div id="eggReportCardV230" class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <h2 id="repTitleV230" style="margin:0">📊 Rapporto Uova (7 Giorni)</h2>
+      <span id="repSubV230" style="font-size:12px;color:var(--mut)">Ultimi 7 gg</span>
+    </div>
+    <div id="repPeriodBarV230" class="rep-period-bar">
+      <button type="button" class="rep-period-btn active" data-period="7d" onclick="setEggReportPeriodV230('7d')">7 Giorni</button>
+      <button type="button" class="rep-period-btn" data-period="week" onclick="setEggReportPeriodV230('week')">Settimanale</button>
+      <button type="button" class="rep-period-btn" data-period="month" onclick="setEggReportPeriodV230('month')">Mensile</button>
+      <button type="button" class="rep-period-btn" data-period="year" onclick="setEggReportPeriodV230('year')">Annuale</button>
+    </div>
+    <div class="rep-kpis">
+      <div class="rep-kpi"><div class="v" id="repTotV230">0</div><div class="l">Uova Totali</div></div>
+      <div class="rep-kpi"><div class="v" id="repAvgV230">0.0</div><div class="l">Media / Giorno</div></div>
+      <div class="rep-kpi"><div class="v" id="repResaV230">0%</div><div class="l">Resa Media</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead>
+      <tbody id="repBodyV230"></tbody>
+    </table>
   </div>
   <div class="card">
     <h2 id="moveCardTitle">Pollaio Mobile & Pascolo</h2>
@@ -471,7 +492,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.29';
+const APP_VERSION = '2.30';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1873,6 +1894,94 @@ function mountEggReportBelowLogV229(){
   } catch(e){}
 }
 
+
+var coopReportPeriodV230 = '7d';
+
+function parseEggDateV230(dStr){
+  if(!dStr) return null;
+  const s = String(dStr).trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)){
+    const [d, m, y] = s.split('/').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  const dt = new Date(s);
+  return isNaN(dt.getTime()) ? null : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+}
+
+function setEggReportPeriodV230(p){
+  coopReportPeriodV230 = p || '7d';
+  renderEggReportV230();
+}
+
+function renderEggReportV230(){
+  try{
+    const bodyEl = document.getElementById('repBodyV230');
+    if(!bodyEl) return;
+
+    const periods = [
+      { id: '7d', label: '7 Giorni', days: 7 },
+      { id: 'week', label: 'Settimanale', days: 7 },
+      { id: 'month', label: 'Mensile', days: 30 },
+      { id: 'year', label: 'Annuale', days: 365 }
+    ];
+    const curP = periods.find(x => x.id === coopReportPeriodV230) || periods[0];
+
+    const titleEl = document.getElementById('repTitleV230');
+    const subEl = document.getElementById('repSubV230');
+    if(titleEl) titleEl.textContent = `📊 Rapporto Uova (${curP.label})`;
+    if(subEl) subEl.textContent = `Ultimi ${curP.days} gg`;
+
+    document.querySelectorAll('#repPeriodBarV230 .rep-period-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-period') === curP.id);
+    });
+
+    const now = new Date();
+    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
+    cutoff.setHours(0, 0, 0, 0);
+
+    const eggs = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+
+    const items = eggs.filter(r => {
+      if(!r) return false;
+      const dt = parseEggDateV230(r.date);
+      if(!dt) return true;
+      dt.setHours(0, 0, 0, 0);
+      return dt >= cutoff;
+    });
+
+    const tot = items.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+    const avg = tot / curP.days;
+    const resaMed = Math.min(100, Math.round((avg / hens) * 100));
+
+    const totEl = document.getElementById('repTotV230');
+    const avgEl = document.getElementById('repAvgV230');
+    const resaEl = document.getElementById('repResaV230');
+    if(totEl) totEl.textContent = String(tot);
+    if(avgEl) avgEl.textContent = avg.toFixed(1);
+    if(resaEl) resaEl.textContent = `${resaMed}%`;
+
+    if(!items.length){
+      bodyEl.innerHTML = '<tr><td colspan="4" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>';
+      return;
+    }
+
+    bodyEl.innerHTML = items.slice(0, 20).map(r => {
+      const q = Number(r.qty) || 0;
+      const resaRow = Math.min(100, Math.round((q / hens) * 100));
+      const safeId = Number(r.id);
+      const delHtml = (!isNaN(safeId) && typeof delEgg === 'function')
+        ? `<button type="button" class="rep-del-btn" title="Elimina raccolta" onclick="delEgg(${safeId})">✕</button>`
+        : '';
+      return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resaRow}%</td><td style="text-align:right">${delHtml}</td></tr>`;
+    }).join('');
+  } catch(e){}
+}
+
 function render(){
   try{ enforcePollaioCleanV226(); }catch(e){}
   try{ syncPollaioVsContiV224(); }catch(e){}
@@ -1971,7 +2080,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ mountEggReportBelowLogV229(); }catch(e){}
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ mountEggReportBelowLogV229(); }catch(e){}  try{ renderEggReportV230(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
@@ -2146,6 +2255,13 @@ async function forceAppUpdate(){
 
 (function bootV229(){
   const run = () => { try{ mountEggReportBelowLogV229(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 100));
+  else setTimeout(run, 100);
+})();
+
+
+(function bootV230(){
+  const run = () => { try{ renderEggReportV230(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 100));
   else setTimeout(run, 100);
 })();
