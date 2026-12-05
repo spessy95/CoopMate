@@ -70,7 +70,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     <h2 id="moveCardTitle">Pollaio Mobile & Pascolo</h2>
     <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px">Nessuno spostamento registrato</p>
     <div class="row">
-      <input type="text" id="pastureNote" placeholder="Zona / Note (es. Lato sud frutteto)" style="margin:0">
+      <input type="hidden" id="pastureNote" value="Pollaio mobile spostato">
       <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" onclick="logMove()">🚜 Spostato Ora</button>
     </div>
   </div>
@@ -257,11 +257,15 @@ function addEggs(q){
 }
 function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); }
 
-function logMove(){ if(typeof showToast==="function") showToast("🚜 Aggiornato registro pollaio");
-  const note = document.getElementById('pastureNote').value.trim() || 'Nuova piazzola';
-  db.moves.unshift({id:Date.now(), ts:Date.now(), note});
-  document.getElementById('pastureNote').value='';
+function logMove(){
+  const inp = document.getElementById('pastureNote');
+  const note = (inp && inp.value && inp.value.trim()) ? inp.value.trim() : 'Pollaio mobile spostato';
+  if(!Array.isArray(db.moves)) db.moves = [];
+  const now = Date.now();
+  db.moves.unshift({id: now, ts: now, date: new Date(now).toLocaleDateString('it-IT'), note: note});
+  db.moves = db.moves.slice(0, 30);
   save();
+  if(typeof showToast === 'function') showToast('🚜 Pollaio mobile spostato (' + new Date(now).toLocaleDateString('it-IT') + ')');
 }
 
 function addFeed(){
@@ -571,13 +575,15 @@ function render(){
 
   const isMob = (db.cfg.coopType || 'mobile') === 'mobile';
   const cyc = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
-  document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
-  document.getElementById('cfgCycleDays').value = cyc;
-  document.getElementById('cfgCycleLbl').textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
-  document.getElementById('kMoveLbl').textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
-  document.getElementById('moveCardTitle').textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
-  document.getElementById('pastureNote').placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
-  document.getElementById('moveBtn').textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
+  const moveCard = document.getElementById('moveCardTitle') ? document.getElementById('moveCardTitle').closest('.card') : null;
+  if(moveCard) moveCard.style.display = isMob ? '' : 'none';
+  if(document.getElementById('cfgCoopType')) document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
+  if(document.getElementById('cfgCycleDays')) document.getElementById('cfgCycleDays').value = cyc;
+  if(document.getElementById('cfgCycleLbl')) document.getElementById('cfgCycleLbl').textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
+  if(document.getElementById('kMoveLbl')) document.getElementById('kMoveLbl').textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
+  if(document.getElementById('moveCardTitle')) document.getElementById('moveCardTitle').textContent = 'Pollaio Mobile';
+  if(document.getElementById('moveBtn')) document.getElementById('moveBtn').textContent = '🚜 Pollaio mobile spostato';
+
 
   const kMoveEl = document.getElementById('kMoveDays');
   const mInfoEl = document.getElementById('moveInfo');
