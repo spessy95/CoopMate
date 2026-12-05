@@ -40,7 +40,10 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </head>
 <body>
 <header>
-  <h1>🐔 CoopMate</h1>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.0</span>
+  </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
@@ -209,7 +212,6 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <button class="sec-btn" onclick="exportData()">⬇️ JSON</button>
       <button class="sec-btn" onclick="exportCSV()">📊 CSV</button>
       <button class="sec-btn" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
-      <button class="sec-btn" onclick="forceAppUpdate()">🔄 Aggiorna App</button>
       <button class="sec-btn" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
       <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
     </div>
@@ -224,6 +226,12 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
+const APP_VERSION = '2.0';
+(function syncAppVersion(){
+  const b = document.getElementById('appVersionBadge');
+  if(b) b.textContent = 'v' + APP_VERSION;
+})();
+
 function goTab(n, btn){
   document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
   const target = document.getElementById('tab' + n);
