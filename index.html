@@ -1877,7 +1877,7 @@ function finalizePollaioAndContiV227(){
       if(card === repCard || card === cd) return;
       const h = ((card.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
       if(hideOnPollaioTitles.some(k => h.includes(k))){
-        card.classList.toggle('hide-on-pollaio-v227', isPollaio);
+        card.classList.remove('hide-on-pollaio-v227'); card.style.display='block';
         card.style.display = isPollaio ? 'none' : '';
       }
     });
@@ -1982,7 +1982,7 @@ function mountEggReportBelowLogV229(){
       t1.insertBefore(repCard, t1.firstChild ? t1.firstChild.nextSibling : null);
     }
 
-    repCard.classList.toggle('hide-on-pollaio-v227', !isPollaio);
+    repCard.classList.remove('hide-on-pollaio-v227'); repCard.style.display='block';
     repCard.style.display = isPollaio ? '' : 'none';
     if(isPollaio) renderEggReportV229();
   } catch(e){}
@@ -2028,7 +2028,7 @@ function hideFeedOnPollaioV233(){
     });
 
     targets.forEach(card => {
-      card.classList.toggle('hide-on-pollaio-v227', isPollaio);
+      card.classList.remove('hide-on-pollaio-v227'); card.style.display='block';
       card.style.display = isPollaio ? 'none' : '';
     });
   } catch(e){}
@@ -2755,7 +2755,17 @@ function openBackupModalV234(){
 function closeBackupModalV234(){
   const m = document.getElementById('bkModalBackdropV234');
   if(m) m.classList.remove('open');
-}</script>
+}
+
+(function startLiveCountdownV238(){
+  if(window._coopLiveCdTimerV238) return;
+  window._coopLiveCdTimerV238 = setInterval(function(){
+    try{
+      if(typeof renderAutoCountdown === 'function') renderAutoCountdown();
+    }catch(e){}
+  }, 1000);
+})();
+</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
