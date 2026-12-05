@@ -644,10 +644,10 @@ function addEggs(q){
   else db.eggs.unshift({id:Date.now(), date:d, qty:q});
   document.getElementById('eggCustom').value='';
   save();
-  refreshEggReportNowV237();
+  forceInstantEggReportRenderV238(); requestAnimationFrame(forceInstantEggReportRenderV238); setTimeout(forceInstantEggReportRenderV238, 25); refreshEggReportNowV237();
   setTimeout(refreshEggReportNowV237, 15);
 }
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); refreshEggReportNowV237(); }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); forceInstantEggReportRenderV238(); requestAnimationFrame(forceInstantEggReportRenderV238); refreshEggReportNowV237(); }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -2164,6 +2164,231 @@ function downloadEggReportCsvV238(){
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     if(typeof showToast === 'function') showToast('📥 Report CSV scaricato');
+  } catch(e){}
+}
+
+
+var lastEggReportSummaryV238 = null;
+
+function getAvgFeedPricePerKgV238(){
+  try{
+    const feeds = (typeof db !== 'undefined' && db && Array.isArray(db.feed)) ? db.feed : [];
+    const ins = feeds.filter(f => f && f.type === 'in' && Number(f.kg) > 0 && Number(f.price) > 0);
+    if(!ins.length) return 0.65;
+    const totKg = ins.reduce((s, f) => s + Number(f.kg), 0);
+    const totEur = ins.reduce((s, f) => s + Number(f.price), 0);
+    return totKg > 0 ? (totEur / totKg) : 0.65;
+  } catch(e){
+    return 0.65;
+  }
+}
+
+function buildEggReportSummaryV238(){
+  const periods = [
+    { id: '7d', label: '7 Giorni', days: 7 },
+    { id: 'week', label: 'Settimanale', days: 7 },
+    { id: 'month', label: 'Mensile', days: 30 },
+    { id: 'year', label: 'Annuale', days: 365 }
+  ];
+  const curP = periods.find(x => x.id === (typeof coopReportPeriodV230 !== 'undefined' ? coopReportPeriodV230 : '7d')) || periods[0];
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
+  cutoff.setHours(0, 0, 0, 0);
+
+  const eggs = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
+  const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+
+  const items = eggs.filter(r => {
+    if(!r) return false;
+    const dt = (typeof parseEggDateV230 === 'function') ? parseEggDateV230(r.date) : new Date(r.date);
+    if(!dt || isNaN(dt.getTime())) return true;
+    dt.setHours(0, 0, 0, 0);
+    return dt >= cutoff;
+  });
+
+  const totEggs = items.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+  const avgEggs = totEggs / curP.days;
+  const resaMed = Math.min(100, Math.round((avgEggs / hens) * 100));
+
+  const gPerHen = Number(db && db.cfg && db.cfg.feedGramsPerHen) || 135;
+  const feedKg = (hens * gPerHen * curP.days) / 1000;
+  const priceKg = getAvgFeedPricePerKgV238();
+  const feedCost = feedKg * priceKg;
+  const costPerEgg = totEggs > 0 ? (feedCost / totEggs) : 0;
+
+  const summary = { periodLabel: curP.label, days: curP.days, totEggs, avgEggs, resaMed, feedKg, priceKg, feedCost, costPerEgg, items };
+  lastEggReportSummaryV238 = summary;
+  return summary;
+}
+
+function updateEggReportCostsUiV238(){
+  try{
+    const s = buildEggReportSummaryV238();
+    const kgEl = document.getElementById('repFeedKgV238');
+    const costEl = document.getElementById('repFeedCostV238');
+    const eggCostEl = document.getElementById('repCostEggV238');
+    if(kgEl) kgEl.textContent = `${s.feedKg.toFixed(1)} kg`;
+    if(costEl) costEl.textContent = `${s.feedCost.toFixed(2)} €`;
+    if(eggCostEl) eggCostEl.textContent = s.totEggs > 0 ? `${s.costPerEgg.toFixed(2)} €` : '—';
+  } catch(e){}
+}
+
+function formatEggReportTextV238(){
+  const s = buildEggReportSummaryV238();
+  return [
+    `🐔 CoopMate — Report Uova (${s.periodLabel}, ${s.days} gg)`,
+    `• Uova totali: ${s.totEggs} (media ${s.avgEggs.toFixed(1)}/gg · resa ${s.resaMed}%)`,
+    `• Mangime stimato: ${s.feedKg.toFixed(1)} kg a ${s.priceKg.toFixed(2)} €/kg (${s.feedCost.toFixed(2)} €)`,
+    `• Costo medio per uovo: ${s.totEggs > 0 ? s.costPerEgg.toFixed(2) + ' €' : 'N/D'}`
+  ].join('\n');
+}
+
+function downloadEggReportCsvV238(){
+  try{
+    const s = buildEggReportSummaryV238();
+    const rows = [
+      ['Periodo', 'Giorni', 'Uova Totali', 'Media Giorno', 'Resa %', 'Mangime Stimato (kg)', 'Prezzo Medio (EUR/kg)', 'Costo Mangime (EUR)', 'Costo Medio Uovo (EUR)'],
+      [s.periodLabel, s.days, s.totEggs, s.avgEggs.toFixed(1), s.resaMed, s.feedKg.toFixed(2), s.priceKg.toFixed(2), s.feedCost.toFixed(2), s.totEggs > 0 ? s.costPerEgg.toFixed(2) : '0.00'],
+      [],
+      ['Data', 'Uova', 'Resa %']
+    ];
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+    s.items.forEach(r => {
+      const q = Number(r.qty) || 0;
+      const resa = Math.min(100, Math.round((q / hens) * 100));
+      rows.push([r.date || '', q, resa]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `coopmate_report_${s.periodLabel.toLowerCase().replace(/\s+/g, '_')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if(typeof showToast === 'function') showToast('📥 CSV report scaricato');
+  } catch(e){}
+}
+
+function pdfEscapeTextV238(str){
+  return String(str || '')
+    .replace(/[^\x20-\x7E]/g, c => {
+      const map = { 'à':'a','è':'e','é':'e','ì':'i','ò':'o','ù':'u','À':'A','È':'E','É':'E','Ì':'I','Ò':'O','Ù':'U','€':'EUR','·':'-','×':'x' };
+      return map[c] || '-';
+    })
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function buildEggReportPdfBlobV238(){
+  const s = buildEggReportSummaryV238();
+  if(!s) return null;
+  const lines = [
+    `COOPMATE - REPORT UOVA (${String(s.periodLabel || '').toUpperCase()})`,
+    `Periodo: ${s.days} giorni | Data: ${new Date().toLocaleDateString('it-IT')}`,
+    `------------------------------------------------------------`,
+    `Uova totali: ${s.totEggs}   |   Media/giorno: ${Number(s.avgEggs || 0).toFixed(1)}   |   Resa media: ${s.resaMed}%`,
+    `Mangime stimato: ${Number(s.feedKg || 0).toFixed(1)} kg a ${Number(s.priceKg || 0).toFixed(2)} EUR/kg`,
+    `Costo mangime periodo: ${Number(s.feedCost || 0).toFixed(2)} EUR`,
+    `Costo medio per uovo: ${s.totEggs > 0 ? Number(s.costPerEgg || 0).toFixed(2) + ' EUR' : 'N/D'}`,
+    `------------------------------------------------------------`,
+    `DETTAGLIO RACCOLTE:`
+  ];
+  const rows = Array.isArray(s.items) ? s.items.slice(0, 35) : [];
+  if(!rows.length){
+    lines.push('Nessuna raccolta registrata nel periodo.');
+  } else {
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+    rows.forEach(r => {
+      const q = Number(r.qty) || 0;
+      const resa = Math.min(100, Math.round((q / hens) * 100));
+      lines.push(`- ${r.date || ''} : ${q} uova (Resa ${resa}%)`);
+    });
+  }
+
+  let streamCmds = 'BT\n/F1 11 Tf\n42 790 Td\n15 TL\n';
+  lines.forEach((ln, idx) => {
+    const safe = pdfEscapeTextV238(ln);
+    if(idx === 0) streamCmds += `/F1 14 Tf\n(${safe}) Tj\n/F1 10 Tf\nT*\n`;
+    else streamCmds += `(${safe}) Tj\nT*\n`;
+  });
+  streamCmds += 'ET\n';
+
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    `5 0 obj\n<< /Length ${streamCmds.length} >>\nstream\n${streamCmds}endstream\nendobj\n`
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for(const obj of objects){
+    offsets.push(pdf.length);
+    pdf += obj;
+  }
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
+  for(let i = 1; i <= objects.length; i++){
+    pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+
+function getEggReportPdfFileNameV238(){
+  const s = buildEggReportSummaryV238();
+  const slug = s && s.periodLabel ? String(s.periodLabel).toLowerCase().replace(/\s+/g, '_') : 'report';
+  return `coopmate_report_${slug}.pdf`;
+}
+
+function downloadEggReportPdfV238(){
+  try{
+    const blob = buildEggReportPdfBlobV238();
+    if(!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = getEggReportPdfFileNameV238();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if(typeof showToast === 'function') showToast('📄 PDF report scaricato');
+  } catch(e){}
+}
+
+async function shareEggReportPdfV238(){
+  try{
+    const blob = buildEggReportPdfBlobV238();
+    if(!blob) return;
+    const fname = getEggReportPdfFileNameV238();
+    const file = new File([blob], fname, { type: 'application/pdf' });
+    if(navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      await navigator.share({ title: fname, text: formatEggReportTextV238(), files: [file] });
+      return;
+    }
+    downloadEggReportPdfV238();
+  } catch(e){
+    if(e && e.name !== 'AbortError') downloadEggReportPdfV238();
+  }
+}
+
+function forceInstantEggReportRenderV238(){
+  try{
+    const card = document.getElementById('eggReportCardV230');
+    if(card){
+      card.classList.remove('hide-on-pollaio-v227');
+      card.style.display = 'block';
+    }
+    if(typeof syncEggReportV232 === 'function') syncEggReportV232();
+    else if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+    updateEggReportCostsUiV238();
   } catch(e){}
 }
 
