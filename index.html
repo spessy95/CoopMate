@@ -647,7 +647,7 @@ function addEggs(q){
   save();
   if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
   if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
-  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){} //ction") try{ renderEggReportV230(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){}
+  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){}
 }
 function forceRepaintCoopMateV238(){
   try{
@@ -2445,7 +2445,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); alignHeaderBackupV237(); }catch(e){}
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); alignHeaderBackupV237(); }catch(e){}  try{ if(typeof keepEggReportVisibleAndUpdatedV238 === 'function') keepEggReportVisibleAndUpdatedV238(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
@@ -2795,6 +2795,31 @@ function keepEggReportVisibleAndUpdatedV238(){
     if(typeof forceRepaintCoopMateV238 === 'function') forceRepaintCoopMateV238();
   }catch(e){}
 }
+
+
+(function guardEggReportVisibilityV238(){
+  if(window._coopReportGuardV238) return;
+  window._coopReportGuardV238 = true;
+  const attach = () => {
+    const card = document.getElementById('eggReportCardV230');
+    if(!card || typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      try{
+        const b1 = document.querySelector('nav button');
+        const isPollaio = !b1 || b1.classList.contains('act');
+        if(isPollaio){
+          card.classList.remove('hide-on-pollaio-v227');
+          if(card.style.display === 'none'){
+            card.style.setProperty('display', 'block', 'important');
+          }
+        }
+      }catch(e){}
+    });
+    obs.observe(card, { attributes: true, attributeFilter: ['style', 'class'] });
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+  else attach();
+})();
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
