@@ -50,6 +50,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     <div class="grid3">
       <div class="kpi"><div class="v" id="kEggsToday">0</div><div class="l">Uova Oggi</div></div>
       <div class="kpi"><div class="v" id="kLayRate">0%</div><div class="l">Resa Branco</div></div>
+      <div class="kpi"><div class="v" id="kEggStock">0</div><div class="l">In Dispensa</div></div>
       <div class="kpi"><div class="v" id="kMoveDays">0g</div><div class="l">Da Spostam.</div></div>
     </div>
   </div>
@@ -129,7 +130,10 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <input type="number" id="sEur" placeholder="Incasso totale (€)" step="0.01">
     </div>
     <input type="text" id="sNote" placeholder="Cliente / Note (es. Confezione 12 - Marco)">
-    <button class="grn" onclick="addSale()">+ Registra Vendita</button>
+    <div class="grid2">
+      <select id="sType"><option value="sale">💶 Vendita Pagata</option><option value="pending">⏳ Prenotata / Da saldare</option><option value="gift">🎁 Consumo Casa / Regalo</option></select>
+      <button class="grn" onclick="addSale()">+ Salva Movimento</button>
+    </div>
   </div>
   <div class="card">
     <h2>Registra Spesa Extra (Lettiera / Varie)</h2>
@@ -170,8 +174,15 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <div><label style="font-size:12px;color:var(--mut)">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
       <div><label style="font-size:12px;color:var(--mut)">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
+      <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> Scarico automatico mangime ogni giorno
+    </label>
+    <div style="display:none">
+    </div>
     <div class="row">
-      <button class="sec-btn" onclick="exportData()">⬇️ Backup JSON</button>
+      <button class="sec-btn" onclick="exportData()">⬇️ JSON</button>
+      <button class="sec-btn" onclick="exportCSV()">📊 CSV</button>
+      <button class="sec-btn" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
       <button class="sec-btn" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
       <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
     </div>
@@ -188,7 +199,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 const KEY = 'coopmate_v1';
 const today = () => new Date().toISOString().slice(0,10);
 const def = () => ({
-  cfg:{hens:30,grams:120},
+  cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:''},snaps:[],
   eggs:[], moves:[], feed:[], sales:[], exp:[],
   apiKey:'', chat:[]
 });
@@ -200,6 +211,7 @@ function load(){
   catch{ return def(); }
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(db)); if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+runAutoFeed();
 render(); }
 
 function goTab(n,btn){
@@ -257,11 +269,16 @@ function delFeed(id){ db.feed = db.feed.filter(x=>x.id!==id); save(); }
 function addSale(){
   const qty = Math.round(Number(document.getElementById('sQty').value)||0);
   const eur = Number(document.getElementById('sEur').value)||0;
-  const note = document.getElementById('sNote').value.trim() || 'Vendita uova';
-  if(qty<=0 || eur<=0) return;
-  db.sales.unshift({id:Date.now(), qty, eur, note, date:today()});
+  const st = document.getElementById('sType').value;
+  const note = document.getElementById('sNote').value.trim() || (st==='gift'?'Consumo casa':'Vendita uova');
+  if(qty<=0) return;
+  db.sales.unshift({id:Date.now(), qty, eur: st==='gift'?0:eur, st, note, date:today()});
   ['sQty','sEur','sNote'].forEach(id=>document.getElementById(id).value='');
   save();
+}
+function markPaid(id){
+  const s = db.sales.find(x=>x.id===id);
+  if(s){ s.st='sale'; save(); }
 }
 function addExpense(){
   const eur = Number(document.getElementById('xEur').value)||0;
@@ -277,6 +294,7 @@ function delExp(id){ db.exp = db.exp.filter(x=>x.id!==id); save(); }
 function saveCfg(){
   db.cfg.hens = Math.max(1, Number(document.getElementById('cfgHens').value)||30);
   db.cfg.grams = Math.max(20, Number(document.getElementById('cfgGrams').value)||120);
+  db.cfg.autoFeed = document.getElementById('cfgAutoFeed').checked;
   save();
 }
 function saveKey(){ db.apiKey = document.getElementById('apiKeyInp').value.trim(); save(); }
@@ -336,7 +354,9 @@ async function askAI(){
   const eggsTot = db.eggs.reduce((s,x)=>s+x.qty,0);
   const feedCost = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.price,0);
   const expCost = db.exp.reduce((s,x)=>s+x.eur,0);
-  const revTot = db.sales.reduce((s,x)=>s+x.eur,0);
+  const revTot = db.sales.filter(x=>(x.st||'sale')==='sale').reduce((s,x)=>s+x.eur,0);
+  const eggsOut = db.sales.reduce((s,x)=>s+x.qty,0);
+  document.getElementById('kEggStock').textContent = Math.max(0, eggsTot - eggsOut);
   const costPerEgg = eggsTot>0 ? ((feedCost+expCost)/eggsTot).toFixed(2) : 'n/d';
 
   const sys = `Sei CoopMate AI, assistente pratico per pollaio mobile e gestione ovaiole. Rispondi in italiano, chiaro e diretto. Contesto: ${hens} galline, consumo target ${db.cfg.grams}g/capo/gg, mangime residuo ${remKg.toFixed(1)}kg, uova raccolte ${eggsTot}, costo/uovo stimato ${costPerEgg}€, incassi ${revTot.toFixed(2)}€, spese ${((feedCost+expCost)).toFixed(2)}€.`;
@@ -372,6 +392,7 @@ function render(){
   document.getElementById('hdrBadge').textContent = hens + ' galline';
   document.getElementById('cfgHens').value = hens;
   document.getElementById('cfgGrams').value = db.cfg.grams;
+  document.getElementById('cfgAutoFeed').checked = !!db.cfg.autoFeed;
   document.getElementById('apiKeyInp').value = db.apiKey || '';
 
   const d = today();
@@ -420,11 +441,11 @@ function render(){
   document.getElementById('kRevTot').textContent = revTot.toFixed(2)+'€';
 
   const finRows = [
-    ...db.sales.map(s=>({id:s.id,t:'sale',note:s.note+' ('+s.qty+' u.)',eur:s.eur})),
+    ...db.sales.map(s=>({id:s.id,t:'sale',st:s.st||'sale',note:s.note+' ('+s.qty+' u.)',eur:s.eur})),
     ...db.exp.map(x=>({id:x.id,t:'exp',note:x.note,eur:-x.eur}))
   ].slice(0,10);
   document.getElementById('finTbl').innerHTML = finRows.map(r=>
-    `<tr><td>${r.note}</td><td>${r.t==='sale'?'🟢 Vendita':'🔴 Spesa'}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
+    `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
   renderChat();
