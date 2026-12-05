@@ -193,11 +193,56 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .rep-kpi .v { font-size:15px; font-weight:700; color:var(--txt); }
   .rep-kpi .l { font-size:11px; color:var(--mut); margin-top:2px; }
 </style>
+<style id="coopReportV229Css">
+  .rep-period-bar { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
+  .rep-period-btn {
+    flex:1 1 auto;
+    min-width:68px;
+    padding:7px 8px;
+    border-radius:8px;
+    border:1px solid var(--bd);
+    background:rgba(255,255,255,0.04);
+    color:var(--txt);
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .rep-period-btn.active {
+    background:var(--acc);
+    color:#08120c;
+    border-color:var(--acc);
+  }
+  .rep-kpis {
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .rep-kpi {
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--bd);
+    border-radius:10px;
+    padding:8px;
+    text-align:center;
+  }
+  .rep-kpi .v { font-size:15px; font-weight:700; color:var(--txt); }
+  .rep-kpi .l { font-size:11px; color:var(--mut); margin-top:2px; }
+  .rep-del-btn {
+    background:rgba(239,68,68,0.16);
+    color:#f87171;
+    border:1px solid rgba(239,68,68,0.35);
+    border-radius:6px;
+    padding:3px 8px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.28</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.29</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -426,7 +471,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.28';
+const APP_VERSION = '2.29';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1725,6 +1770,109 @@ function finalizePollaioAndContiV227(){
 }
 
 
+
+var coopReportPeriodV229 = '7d';
+
+function setEggReportPeriodV229(period){
+  coopReportPeriodV229 = period || '7d';
+  renderEggReportV229();
+}
+
+function renderEggReportV229(){
+  try{
+    const wrap = document.getElementById('eggReportCardV229');
+    if(!wrap) return;
+
+    const periods = [
+      { id: '7d', label: '7 Giorni', days: 7 },
+      { id: 'week', label: 'Settimanale', days: 7 },
+      { id: 'month', label: 'Mensile', days: 30 },
+      { id: 'year', label: 'Annuale', days: 365 }
+    ];
+    const curP = periods.find(p => p.id === coopReportPeriodV229) || periods[0];
+
+    const now = new Date();
+    const startCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
+    startCutoff.setHours(0, 0, 0, 0);
+
+    const eggsArr = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+
+    const filtered = eggsArr.filter(item => {
+      if(!item || !item.date) return false;
+      const parts = String(item.date).split('-');
+      if(parts.length < 3) return true;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      dt.setHours(0, 0, 0, 0);
+      return dt >= startCutoff;
+    });
+
+    const totalEggs = filtered.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
+    const avgPerDay = totalEggs / curP.days;
+    const avgResa = Math.min(100, Math.round((avgPerDay / hens) * 100));
+
+    const btnsHtml = periods.map(p =>
+      `<button type="button" class="rep-period-btn${p.id === curP.id ? ' active' : ''}" onclick="setEggReportPeriodV229('${p.id}')">${p.label}</button>`
+    ).join('');
+
+    const rowsHtml = filtered.slice(0, 15).map(r => {
+      const q = Number(r.qty) || 0;
+      const resa = Math.min(100, Math.round((q / hens) * 100));
+      const safeId = Number(r.id);
+      const delBtn = (!isNaN(safeId) && typeof delEgg === 'function')
+        ? `<button type="button" class="rep-del-btn" title="Elimina raccolta" onclick="delEgg(${safeId})">✕</button>`
+        : '';
+      return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resa}%</td><td style="text-align:right">${delBtn}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>`;
+
+    wrap.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">📊 Report Uova (${curP.label})</h2>
+        <span style="font-size:12px;color:var(--mut)">Ultimi ${curP.days} gg</span>
+      </div>
+      <div class="rep-period-bar">${btnsHtml}</div>
+      <div class="rep-kpis">
+        <div class="rep-kpi"><div class="v">${totalEggs}</div><div class="l">Uova Totali</div></div>
+        <div class="rep-kpi"><div class="v">${avgPerDay.toFixed(1)}</div><div class="l">Media / Giorno</div></div>
+        <div class="rep-kpi"><div class="v">${avgResa}%</div><div class="l">Resa Media</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  } catch(e){}
+}
+
+function mountEggReportBelowLogV229(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    const eggInp = document.getElementById('eggCustom');
+    const logCard = eggInp ? eggInp.closest('.card') : null;
+    const t1 = document.getElementById('tab1');
+
+    let repCard = document.getElementById('eggReportCardV229');
+    if(!repCard){
+      repCard = document.createElement('div');
+      repCard.id = 'eggReportCardV229';
+      repCard.className = 'card';
+    }
+
+    if(logCard && logCard.parentElement){
+      if(repCard.parentElement !== logCard.parentElement || repCard.previousElementSibling !== logCard){
+        logCard.insertAdjacentElement('afterend', repCard);
+      }
+    } else if(t1 && repCard.parentElement !== t1){
+      t1.insertBefore(repCard, t1.firstChild ? t1.firstChild.nextSibling : null);
+    }
+
+    repCard.classList.toggle('hide-on-pollaio-v227', !isPollaio);
+    repCard.style.display = isPollaio ? '' : 'none';
+    if(isPollaio) renderEggReportV229();
+  } catch(e){}
+}
+
 function render(){
   try{ enforcePollaioCleanV226(); }catch(e){}
   try{ syncPollaioVsContiV224(); }catch(e){}
@@ -1823,7 +1971,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ mountEggReportBelowLogV229(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
@@ -1993,6 +2141,13 @@ async function forceAppUpdate(){
   const run = () => { try{ finalizePollaioAndContiV227(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 120));
   else setTimeout(run, 120);
+})();
+
+
+(function bootV229(){
+  const run = () => { try{ mountEggReportBelowLogV229(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 100));
+  else setTimeout(run, 100);
 })();
 
 </script>
