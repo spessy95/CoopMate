@@ -686,6 +686,54 @@ async function forceAppUpdate(){
 }
 
 
+
+(function initCircularSwipe(){
+  const TOTAL_TABS = 4;
+  let startX = 0, startY = 0, tracking = false;
+
+  function currentTab(){
+    const act = document.querySelector('.sec.act');
+    if(!act || !act.id) return 1;
+    const n = parseInt(act.id.replace('tab', ''), 10);
+    return (n >= 1 && n <= TOTAL_TABS) ? n : 1;
+  }
+
+  function goCircular(delta){
+    if(typeof goTab !== 'function') return;
+    const cur = currentTab();
+    const next = ((cur - 1 + delta) % TOTAL_TABS + TOTAL_TABS) % TOTAL_TABS + 1;
+    const navBtn = document.querySelectorAll('nav button')[next - 1] || null;
+    goTab(next, navBtn);
+    if(typeof showToast === 'function'){
+      const labels = {1:'Oggi', 2:'Mangime', 3:'Conti', 4:'IA & App'};
+      showToast('👉 ' + (labels[next] || ('Scheda ' + next)));
+    }
+  }
+
+  document.addEventListener('touchstart', e => {
+    if(!e.touches || e.touches.length !== 1) return;
+    const t = e.target;
+    if(t && t.closest('input, textarea, select, table, .table-wrap, button')) {
+      tracking = false;
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, {passive: true});
+
+  document.addEventListener('touchend', e => {
+    if(!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if(Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) goCircular(1);
+      else goCircular(-1);
+    }
+  }, {passive: true});
+})();
+
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
