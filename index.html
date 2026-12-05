@@ -154,11 +154,15 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .show-egg-report-v224 { display: none !important; }
   .coop-flex-col-v222 { display: flex !important; flex-direction: column !important; }
 </style>
+<style id="coopV227FixCss">
+  .hide-on-pollaio-v227 { display: none !important; }
+  .hide-on-conti-v227 { display: none !important; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.26</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.27</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -387,7 +391,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.26';
+const APP_VERSION = '2.27';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1563,6 +1567,40 @@ function enforcePollaioCleanV226(){
   } catch(e){}
 }
 
+
+function finalizePollaioAndContiV227(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    const cd = document.getElementById('autoCountdownCard');
+    const tbl = document.getElementById('eggTbl');
+    const histCard = tbl ? tbl.closest('.card') : null;
+
+    // Report / Storico Raccolte: sotto il Countdown su Pollaio, nascosto su Conti & Altro
+    if(histCard){
+      histCard.classList.toggle('hide-on-pollaio-v227', false);
+      histCard.classList.toggle('hide-on-conti-v227', !isPollaio);
+      histCard.style.display = isPollaio ? '' : 'none';
+      if(isPollaio && cd && histCard.parentElement === cd.parentElement){
+        const kids = Array.from(cd.parentElement.children);
+        if(kids.indexOf(histCard) < kids.indexOf(cd)){
+          cd.insertAdjacentElement('afterend', histCard);
+        }
+      }
+    }
+
+    // Costo Reale, Proiezioni & Simulatore: visibile solo su Conti & Altro, nascosto su Pollaio
+    document.querySelectorAll('.card').forEach(card => {
+      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
+      if(h.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+        card.classList.toggle('hide-on-pollaio-v227', isPollaio);
+        card.classList.toggle('hide-on-conti-v227', false);
+        card.style.display = isPollaio ? 'none' : '';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
   try{ enforcePollaioCleanV226(); }catch(e){}
   try{ syncPollaioVsContiV224(); }catch(e){}
@@ -1661,7 +1699,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
@@ -1824,6 +1862,13 @@ async function forceAppUpdate(){
   const run = () => { try{ enforcePollaioCleanV226(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 40));
   else setTimeout(run, 40);
+})();
+
+
+(function bootV227(){
+  const run = () => { try{ finalizePollaioAndContiV227(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 120));
+  else setTimeout(run, 120);
 })();
 
 </script>
