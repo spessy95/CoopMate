@@ -42,7 +42,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.0</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.1</span>
   </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
@@ -226,7 +226,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -628,11 +628,11 @@ function render(){
   const cyc = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
   document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
   document.getElementById('cfgCycleDays').value = cyc;
-  document.getElementById('cfgCycleLbl').textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
-  document.getElementById('kMoveLbl').textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
-  document.getElementById('moveCardTitle').textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
-  document.getElementById('pastureNote').placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
-  document.getElementById('moveBtn').textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
+  const _cl = document.getElementById('cfgCycleLbl'); if(_cl) _cl.textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
+  const _kl = document.getElementById('kMoveLbl'); if(_kl) _kl.textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
+  const _mt = document.getElementById('moveCardTitle'); if(_mt) _mt.textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
+  const _pn = document.getElementById('pastureNote'); if(_pn) _pn.placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
+  const _mb = document.getElementById('moveBtn'); if(_mb) _mb.textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
 
   const kMoveEl = document.getElementById('kMoveDays');
   const mInfoEl = document.getElementById('moveInfo');
