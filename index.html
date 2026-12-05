@@ -646,9 +646,28 @@ function addEggs(q){
   save();
   if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
   if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
-  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){}
+  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){}
 }
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} }
+function forceRepaintCoopMateV238(){
+  try{
+    const card = document.getElementById('eggReportCardV230');
+    if(card){
+      card.classList.remove('hide-on-pollaio-v227');
+      card.style.display = 'block';
+      void card.offsetHeight;
+    }
+    const t3 = document.getElementById('tab3');
+    if(t3) void t3.offsetHeight;
+    requestAnimationFrame(() => {
+      try{
+        if(typeof syncEggReportV232 === 'function') syncEggReportV232();
+        if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
+      }catch(e){}
+    });
+  }catch(e){}
+}
+
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){} }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
