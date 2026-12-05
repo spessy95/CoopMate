@@ -644,14 +644,14 @@ function addEggs(q){
   if(row) row.qty += q;
   else db.eggs.unshift({id:Date.now(), date:d, qty:q});
   document.getElementById('eggCustom').value='';
-  save(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown();
+  save(); if(typeof applyCleanPageOrder==="function") applyCleanPageOrder();
   if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
   if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
   if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){}
 }
 function forceRepaintCoopMateV238(){}
 
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){} }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof applyCleanPageOrder==="function") applyCleanPageOrder(); }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -861,7 +861,7 @@ async function askAI(){
   if(!db.apiKey) return alert('Inserisci prima la chiave API Gemini nella sezione IA.');
 
   db.chat.push({role:'u', text:prompt+(curPhoto?' [📷 Foto]':'')});
-  inp.value=''; renderChat(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown();
+  inp.value=''; renderChat(); if(typeof applyCleanPageOrder==="function") applyCleanPageOrder();
 
   const hens = db.cfg.hens;
   const remKg = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.remKg,0);
@@ -2465,8 +2465,40 @@ function lockEggReportAboveCountdown(){
   }catch(e){}
 }
 
-setTimeout(lockEggReportAboveCountdown, 50);
-</script>
+
+function applyCleanPageOrder(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    const report = document.getElementById('eggReportCardV230');
+    const cd = document.getElementById('autoCountdownCard');
+
+    if(report){
+      report.classList.remove('hide-on-pollaio-v227');
+      report.style.display = isPollaio ? 'block' : 'none';
+      if(isPollaio && cd && report.parentElement === cd.parentElement && cd.previousElementSibling !== report){
+        cd.insertAdjacentElement('beforebegin', report);
+      }
+    }
+
+    document.querySelectorAll('.card').forEach(c => {
+      const h2 = c.querySelector('h2');
+      const title = h2 ? h2.textContent.trim() : '';
+      if(title.startsWith('Storico Raccolte')){
+        c.style.display = 'none';
+      }
+      if(title.startsWith('Costo Reale, Proiezioni')){
+        c.style.display = isPollaio ? 'none' : 'block';
+      }
+    });
+
+    if(isPollaio && typeof renderEggReportV230 === 'function'){
+      renderEggReportV230();
+    }
+  }catch(e){}
+}
+
+setTimeout(applyCleanPageOrder, 30);</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
