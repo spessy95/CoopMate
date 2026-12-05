@@ -148,7 +148,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.17</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.18</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -401,7 +401,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.17';
+const APP_VERSION = '2.18';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1283,7 +1283,55 @@ function dedupCoopCards(){
 
 
 
+
+function normalizeReportAndCardsV218(){
+  try{
+    const cd = document.getElementById('autoCountdownCard');
+    const tbl = document.getElementById('eggTbl');
+
+    // Trova il contenitore card dello storico raccolte
+    let histCard = null;
+    if(tbl){
+      histCard = tbl.closest('.card');
+    }
+    if(!histCard){
+      histCard = Array.from(document.querySelectorAll('.card')).find(c =>
+        /STORICO\s+RACCOLTE/i.test((c.textContent || ''))
+      ) || null;
+    }
+
+    // Se cd e histCard esistono, li mettiamo come due card sorelle distinte (cd sopra, histCard sotto)
+    if(cd && histCard && cd !== histCard){
+      if(cd.contains(histCard)){
+        cd.insertAdjacentElement('afterend', histCard);
+      } else if(histCard.contains(cd)){
+        histCard.insertAdjacentElement('beforebegin', cd);
+      } else if(cd.parentElement === histCard.parentElement){
+        const kids = Array.from(cd.parentElement.children);
+        if(kids.indexOf(histCard) < kids.indexOf(cd)){
+          cd.insertAdjacentElement('afterend', histCard);
+        }
+      }
+      // Assicura che tutti i figli diretti di histCard siano visibili
+      Array.from(histCard.children).forEach(ch => {
+        if(ch.style && ch.style.display === 'none') ch.style.display = '';
+      });
+    }
+
+    // Nasconde la card Costo Reale / Simulatore quando si e' su Conti & Altro
+    const b1 = document.querySelector('nav button');
+    const isPage2 = !!(b1 && !b1.classList.contains('act'));
+    document.querySelectorAll('.card').forEach(card => {
+      const t = (card.textContent || '').toUpperCase();
+      if(t.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+        card.style.display = isPage2 ? 'none' : '';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ normalizeReportAndCardsV218(); }catch(e){}
     try{ dedupCoopCards(); }catch(e){}
   try{ setupTwoBottomTabs(); }catch(e){}
   try{ bindQuickHensClick(); }catch(e){}
@@ -1495,6 +1543,13 @@ async function forceAppUpdate(){
       goTab2(isP2 ? 1 : 2, b1);
     }
   }, { passive: true });
+})();
+
+
+(function bootV218(){
+  const run = () => { try{ normalizeReportAndCardsV218(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
+  else setTimeout(run, 50);
 })();
 
 </script>
