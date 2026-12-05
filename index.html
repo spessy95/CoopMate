@@ -2788,39 +2788,11 @@ function keepEggReportVisibleAndUpdatedV238(){
     const card = document.getElementById('eggReportCardV230');
     if(card){
       card.classList.remove('hide-on-pollaio-v227');
-      card.style.setProperty('display', 'block', 'important');
+      card.style.display = 'block';
     }
     if(typeof renderEggReportV230 === 'function') renderEggReportV230();
-    if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
-    if(typeof forceRepaintCoopMateV238 === 'function') forceRepaintCoopMateV238();
   }catch(e){}
-}
-
-
-(function guardEggReportVisibilityV238(){
-  if(window._coopReportGuardV238) return;
-  window._coopReportGuardV238 = true;
-  const attach = () => {
-    const card = document.getElementById('eggReportCardV230');
-    if(!card || typeof MutationObserver === 'undefined') return;
-    const obs = new MutationObserver(() => {
-      try{
-        const b1 = document.querySelector('nav button');
-        const isPollaio = !b1 || b1.classList.contains('act');
-        if(isPollaio){
-          card.classList.remove('hide-on-pollaio-v227');
-          if(card.style.display === 'none'){
-            card.style.setProperty('display', 'block', 'important');
-          }
-        }
-      }catch(e){}
-    });
-    obs.observe(card, { attributes: true, attributeFilter: ['style', 'class'] });
-  };
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
-  else attach();
-})();
-</script>
+}</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
