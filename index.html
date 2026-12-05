@@ -158,7 +158,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.22</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.23</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -337,28 +337,8 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   </div>
 </section>
 
-<section id="tab4" class="sec">
-  <div class="card">
-    <h2>Assistente IA CoopMate (Gemini)</h2>
-    <div id="apiPrivacyNote" style="font-size:12px;color:var(--mut);background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45">
-  🔒 <b>Chiave API personale (BYOK):</b> ogni utente inserisce la <b>propria</b> chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l'app funziona comunque in locale.
-</div>
-<input type="password" id="apiKeyInp" placeholder="Incolla chiave API Gemini (AIza...)" onchange="saveKey()">
-    <div class="row" style="margin-bottom:8px">
-      <button class="sec-btn" style="width:auto" onclick="document.getElementById('camInp').click()">📷 Foto</button>
-      <button class="sec-btn" style="width:auto" id="micBtn" onclick="toggleVoice()">🎤 Voce</button>
-      <input type="text" id="aiInp" placeholder="Chiedi al pollaio (es. gusci sottili o consumo)" style="margin:0">
-      <button style="width:auto" onclick="askAI()">Invia</button>
-    </div>
-    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
-    <img id="photoPrev" style="display:none;max-height:150px;border-radius:8px;margin-bottom:8px;border:1px solid var(--bdr)">
-    <div>
-      <span class="chip" onclick="quickAsk('Analizza resa uova, mangime residuo e margine attuale e dammi 3 consigli pratici.')">📊 Analisi Stato</span>
-      <span class="chip" onclick="quickAsk('Come regolo la razione e il calcio se noto gusci fragili o cali di deposizione?')">🥚 Gusci & Razione</span>
-      <span class="chip" onclick="quickAsk('Ogni quanto spostare un pollaio mobile su erba e quali controlli fare sul branco?')">🚜 Gestione Mobile</span>
-    </div>
-    <div id="chatBox" style="margin-top:10px;max-height:260px;overflow-y:auto"></div>
-  </div>
+<section id="tab4_dup2" class="sec">
+  
   <div class="card">
     <h2>Impostazioni Branco</h2>
     <div style="margin-bottom:8px">
@@ -411,7 +391,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.22';
+const APP_VERSION = '2.23';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1494,7 +1474,28 @@ function applyCoopLayoutV222(){
   } catch(e){}
 }
 
+
+function cleanCoopDomV223(){
+  try{
+    document.querySelectorAll('.card, .sec').forEach(el => {
+      const h = ((el.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
+      if(h.includes('STORICO RACCOLTE')){
+        el.style.display = 'none';
+      }
+    });
+    const b1 = document.querySelector('nav button');
+    const isP2 = !!(b1 && !b1.classList.contains('act'));
+    document.querySelectorAll('.card').forEach(card => {
+      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
+      if(h.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+        card.style.display = isP2 ? 'none' : '';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ cleanCoopDomV223(); }catch(e){}
   try{ applyCoopLayoutV222(); }catch(e){}
   try{ orderContiExactV221(); }catch(e){}
   try{ applyLayoutAndCleanV219(); }catch(e){}
