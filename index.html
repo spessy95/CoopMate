@@ -158,7 +158,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.25</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.26</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -387,7 +387,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.25';
+const APP_VERSION = '2.26';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -400,6 +400,7 @@ function goTab(n, btn){
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('act'));
   if(btn) btn.classList.add('act');
   if(typeof render === 'function') render();
+    if(typeof enforcePollaioCleanV226 === 'function') enforcePollaioCleanV226();
     if(typeof syncPollaioVsContiV224 === 'function') syncPollaioVsContiV224();
   window.scrollTo({top: 0, behavior: 'instant'});
 }
@@ -1520,7 +1521,50 @@ function syncPollaioVsContiV224(){
   } catch(e){}
 }
 
+
+function enforcePollaioCleanV226(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    const cd = document.getElementById('autoCountdownCard');
+    const tbl = document.getElementById('eggTbl');
+    const histCard = tbl ? tbl.closest('.card') : null;
+
+    if(histCard){
+      histCard.style.display = isPollaio ? '' : 'none';
+      if(cd && histCard.parentElement === cd.parentElement){
+        const kids = Array.from(cd.parentElement.children);
+        if(kids.indexOf(histCard) > kids.indexOf(cd)){
+          cd.insertAdjacentElement('beforebegin', histCard);
+        }
+      }
+    }
+
+    const hideOnPollaioTitles = [
+      'CONTROLLI & MANUTENZIONE RAPIDA',
+      'COSTO REALE, PROIEZIONI & SIMULATORE',
+      'CONTI & COSTO UOVO',
+      'REGISTRA VENDITA UOVA',
+      'MOVIMENTI ECONOMICI',
+      'REGISTRA SPESA EXTRA',
+      'STATO MANGIME',
+      'CARICO NUOVO SACCO',
+      'SACCHI & MOVIMENTI',
+      'ASSISTENTE IA'
+    ];
+
+    document.querySelectorAll('.card, details.ai-dropdown').forEach(el => {
+      if(el === cd || el === histCard) return;
+      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
+      if(hideOnPollaioTitles.some(k => head.includes(k))){
+        el.style.display = isPollaio ? 'none' : '';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ enforcePollaioCleanV226(); }catch(e){}
   try{ syncPollaioVsContiV224(); }catch(e){}
   try{ cleanCoopDomV223(); }catch(e){}
   try{ applyCoopLayoutV222(); }catch(e){}
@@ -1773,6 +1817,13 @@ async function forceAppUpdate(){
   const run = () => { try{ syncPollaioVsContiV224(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 30));
   else setTimeout(run, 30);
+})();
+
+
+(function bootV226(){
+  const run = () => { try{ enforcePollaioCleanV226(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 40));
+  else setTimeout(run, 40);
 })();
 
 </script>
