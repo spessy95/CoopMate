@@ -234,15 +234,15 @@ function load(){
   try{ return {...def(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; }
   catch{ return def(); }
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
-runAutoFeed();
-render(); }
-
-function goTab(n,btn){
-  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('act'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));
-  document.getElementById('tab'+n).classList.add('act');
-  if(btn) btn.classList.add('act');
+function save(){
+  try{
+    const copy = Object.assign({}, db);
+    delete copy.snaps;
+    db.snaps = [JSON.stringify(copy), ...(Array.isArray(db.snaps) ? db.snaps : [])].slice(0, 5);
+  }catch(e){}
+  localStorage.setItem(KEY, JSON.stringify(db));
+  if(typeof render === 'function') render();
+  if(typeof renderCareAndAlerts === 'function') setTimeout(renderCareAndAlerts, 0);
 }
 
 function addEggs(q){
@@ -257,7 +257,7 @@ function addEggs(q){
 }
 function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); }
 
-function logMove(){
+function logMove(){ if(typeof showToast==="function") showToast("🚜 Aggiornato registro pollaio");
   const note = document.getElementById('pastureNote').value.trim() || 'Nuova piazzola';
   db.moves.unshift({id:Date.now(), ts:Date.now(), note});
   document.getElementById('pastureNote').value='';
@@ -661,24 +661,6 @@ async function forceAppUpdate(){
   }
 }
 
-(function initAutoUpdateCheck(){
-  if(!('serviceWorker' in navigator)) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      reg.update().catch(() => {});
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if(!nw) return;
-        nw.addEventListener('statechange', () => {
-          if(nw.state === 'installed' && navigator.serviceWorker.controller){
-            if(typeof showToast === 'function') showToast('✨ Nuova versione pronta, aggiorno...');
-            setTimeout(() => window.location.reload(), 700);
-          }
-        });
-      });
-    }).catch(() => {});
-  });
-})();
 
 </script>
 <div class="card" id="careCard">
