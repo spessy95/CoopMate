@@ -478,10 +478,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     </div>
     <button class="sec-btn" onclick="addExpense()">+ Registra Spesa</button>
   </div>
-  <div class="card">
-    <h2>Movimenti Economici</h2>
-    <table><thead><tr><th>Voce</th><th>Tipo</th><th>€</th><th></th></tr></thead><tbody id="finTbl"></tbody></table>
-  </div>
+
 </section>
 
 <section id="tab4" class="sec">
@@ -562,7 +559,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.39';
+const APP_VERSION = '2.40';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2472,13 +2469,50 @@ function applyCleanPageOrder(){
     const isPollaio = !b1 || b1.classList.contains('act');
     const report = document.getElementById('eggReportCardV230');
     const cd = document.getElementById('autoCountdownCard');
+    const moveCard = document.getElementById('moveCardTitle') ? document.getElementById('moveCardTitle').closest('.card') : null;
+    const simCard = document.getElementById('simCard');
+
+    const t1 = document.getElementById('tab1');
+    const t2 = document.getElementById('tab2');
+    const t3 = document.getElementById('tab3');
+    const t4 = document.getElementById('tab4');
+    const t4d = document.getElementById('tab4_dup2');
+
+    if(t1 && t2 && t3 && t4){
+      if(isPollaio){
+        t1.classList.add('act');
+        t1.style.display = 'block';
+        [t2, t3, t4, t4d].forEach(s => { if(s){ s.classList.remove('act'); s.style.display = 'none'; } });
+      }else{
+        t1.classList.remove('act');
+        t1.style.display = 'none';
+        // Pagina 2: Conti (#tab3) sopra, Mangime (#tab2) sotto, IA & Altro (#tab4, #tab4_dup2) in fondo
+        const anchor = t4.parentElement;
+        if(anchor){
+          [t3, t2, t4, t4d].forEach(s => {
+            if(s && s.parentElement === anchor){
+              anchor.appendChild(s);
+              s.classList.add('act');
+              s.style.display = 'block';
+            }
+          });
+        }
+      }
+    }
 
     if(report){
       report.classList.remove('hide-on-pollaio-v227');
       report.style.display = isPollaio ? 'block' : 'none';
-      if(isPollaio && cd && report.parentElement === cd.parentElement && cd.previousElementSibling !== report){
-        cd.insertAdjacentElement('beforebegin', report);
+      if(isPollaio && moveCard && report.parentElement === moveCard.parentElement && report.nextElementSibling !== moveCard){
+        report.insertAdjacentElement('afterend', moveCard);
       }
+      if(isPollaio && moveCard && cd && moveCard.parentElement === cd.parentElement && moveCard.nextElementSibling !== cd){
+        moveCard.insertAdjacentElement('afterend', cd);
+      }
+    }
+
+    if(simCard){
+      simCard.style.display = isPollaio ? 'none' : 'block';
     }
 
     document.querySelectorAll('.card').forEach(c => {
@@ -2486,9 +2520,6 @@ function applyCleanPageOrder(){
       const title = h2 ? h2.textContent.trim() : '';
       if(title.startsWith('Storico Raccolte')){
         c.style.display = 'none';
-      }
-      if(title.startsWith('Costo Reale, Proiezioni')){
-        c.style.display = isPollaio ? 'none' : 'block';
       }
     });
 
