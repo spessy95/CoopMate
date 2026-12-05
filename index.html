@@ -62,11 +62,93 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .cd-fill-food { height: 100%; border-radius: 999px; background: var(--acc); transition: width 0.25s ease; }
   .cd-fill-water { height: 100%; border-radius: 999px; background: #38bdf8; transition: width 0.25s ease; }
 </style>
+<style id="topAlignAndPopupV212">
+  #topRightCompact {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  #topRightCompact > * {
+    height: 30px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 9px !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+  }
+  #quickGearBtn {
+    width: 30px !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+  }
+  #quickGearPanel {
+    display: none !important;
+  }
+  #settingsModalBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(2px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #settingsModalBackdrop.open {
+    display: flex;
+  }
+  #settingsModalCard {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card, #151a17);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  .sm-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .sm-row input, .sm-row select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--bd);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--txt);
+    font-size: 13px;
+  }
+  .sm-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sm-actions button {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.11</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.12</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -318,7 +400,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.11';
+const APP_VERSION = '2.12';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1096,6 +1178,65 @@ function goTab2(n, btn){
   } catch(e){}
 }
 
+
+function openSettingsPopup(){
+  try{
+    const bd = document.getElementById('settingsModalBackdrop');
+    if(!bd || !db) return;
+    if(!db.cfg) db.cfg = {};
+    const isMob = (db.cfg.coopType || 'mobile') === 'mobile';
+    const hInp = document.getElementById('smHens');
+    const tSel = document.getElementById('smCoopType');
+    const cInp = document.getElementById('smCycleDays');
+    const wInp = document.getElementById('smWaterTankL');
+
+    if(hInp) hInp.value = Math.max(1, Number(db.cfg.hens) || 1);
+    if(tSel) tSel.value = isMob ? 'mobile' : 'fixed';
+    if(cInp) cInp.value = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
+    if(wInp){
+      const curW = Number(db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL) || 0;
+      wInp.value = curW > 0 ? curW : '';
+    }
+    bd.classList.add('open');
+  } catch(e){}
+}
+
+function closeSettingsPopup(){
+  try{
+    const bd = document.getElementById('settingsModalBackdrop');
+    if(bd) bd.classList.remove('open');
+  } catch(e){}
+}
+
+function saveSettingsPopup(){
+  try{
+    if(!db) return;
+    if(!db.cfg) db.cfg = {};
+    const hInp = document.getElementById('smHens');
+    const tSel = document.getElementById('smCoopType');
+    const cInp = document.getElementById('smCycleDays');
+    const wInp = document.getElementById('smWaterTankL');
+
+    if(hInp) db.cfg.hens = Math.max(1, parseInt(hInp.value, 10) || 1);
+    if(tSel) db.cfg.coopType = (tSel.value === 'fixed') ? 'fixed' : 'mobile';
+    if(cInp) db.cfg.cycleDays = Math.max(1, parseInt(cInp.value, 10) || (db.cfg.coopType === 'mobile' ? 3 : 14));
+    if(wInp){
+      const wVal = Math.max(0, Number(wInp.value) || 0);
+      db.cfg.waterTankLiters = wVal;
+    }
+
+    if(typeof save === 'function') save();
+    else localStorage.setItem(KEY, JSON.stringify(db));
+    closeSettingsPopup();
+    if(typeof render === 'function') render();
+    if(typeof showToast === 'function') showToast('✅ Impostazioni salvate');
+  } catch(e){}
+}
+
+function toggleQuickGear(){
+  openSettingsPopup();
+}
+
 function render(){
   try{ setupTwoBottomTabs(); }catch(e){}
   try{ bindQuickHensClick(); }catch(e){}
@@ -1301,5 +1442,36 @@ async function forceAppUpdate(){
   </div>
 </div>
 <div id="toastMsg" style="position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#22c55e;color:#052e16;font-weight:700;padding:8px 16px;border-radius:20px;font-size:13px;display:none;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.4)"></div>
+<div id="settingsModalBackdrop" onclick="if(event.target===this) closeSettingsPopup()">
+  <div id="settingsModalCard" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+      <b id="smTitle" style="font-size:15px">⚙️ Impostazioni CoopMate</b>
+      <button type="button" onclick="closeSettingsPopup()" style="width:auto;padding:4px 9px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,0.06);color:var(--txt);font-size:12px;cursor:pointer">✕</button>
+    </div>
+    <div class="sm-row">
+      <label for="smHens">Numero galline</label>
+      <input id="smHens" type="number" min="1" step="1">
+    </div>
+    <div class="sm-row">
+      <label for="smCoopType">Tipo pollaio</label>
+      <select id="smCoopType">
+        <option value="mobile">Pollaio Mobile</option>
+        <option value="fixed">Pollaio Fisso</option>
+      </select>
+    </div>
+    <div class="sm-row">
+      <label for="smCycleDays">Giorni di ciclo (spostamento / pulizia)</label>
+      <input id="smCycleDays" type="number" min="1" max="90" step="1">
+    </div>
+    <div class="sm-row">
+      <label for="smWaterTankL">Capacità acqua / serbatoio (Litri)</label>
+      <input id="smWaterTankL" type="number" min="0" step="0.5" placeholder="es. 20">
+    </div>
+    <div class="sm-actions">
+      <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)">Annulla</button>
+      <button type="button" onclick="saveSettingsPopup()" style="border:1px solid var(--acc);background:var(--acc);color:#08120c">Salva</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
