@@ -70,8 +70,8 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     <h2 id="moveCardTitle">Pollaio Mobile & Pascolo</h2>
     <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px">Nessuno spostamento registrato</p>
     <div class="row">
-      <input type="text" id="pastureNote" placeholder="Pollaio mobile spostato" style="margin:0">
-      <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" onclick="logMove()">🚜 Spostato Ora</button>
+      
+      <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" onclick="logMobileMoved()">🚜 Spostato Ora</button>
     </div>
   </div>
   <div class="card">
@@ -187,7 +187,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     </div>
     <div class="grid2" style="margin-bottom:4px">
       <div><label style="font-size:12px;color:var(--mut)">Tipo Pollaio</label>
-        <select id="cfgCoopType" onchange="onCoopTypeChange()">
+        <select id="cfgCoopType" onchange="onCoopTypeChange();syncMobileCoopVisibility()">
           <option value="mobile">🚜 Pollaio Mobile</option>
           <option value="fixed">🏠 Pollaio Fisso</option>
         </select>
@@ -247,6 +247,16 @@ function load(){
   try{ return {...def(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; }
   catch{ return def(); }
 }
+function logMobileMoved(){
+  if(!Array.isArray(db.moves)) db.moves = [];
+  const now = Date.now();
+  db.moves.unshift({id: now, ts: now, date: new Date(now).toLocaleDateString('it-IT'), note: 'Pollaio mobile spostato'});
+  db.moves = db.moves.slice(0, 30);
+  if(typeof save === 'function') save();
+  else localStorage.setItem(KEY, JSON.stringify(db));
+  if(typeof showToast === 'function') showToast('🚜 Pollaio mobile spostato (' + new Date(now).toLocaleDateString('it-IT') + ')');
+}
+
 function save(){
   try{
     const copy = Object.assign({}, db);
@@ -578,7 +588,17 @@ function updateSimAndProj(){
   runSim();
 }
 
+function syncMobileCoopVisibility(){
+  const tSel = document.getElementById('cfgCoopType');
+  const coopType = (tSel && tSel.value) ? tSel.value : ((db && db.cfg && db.cfg.coopType) || 'mobile');
+  const isMob = coopType === 'mobile';
+  const titleEl = document.getElementById('moveCardTitle');
+  const card = titleEl ? titleEl.closest('.card') : null;
+  if(card) card.style.display = isMob ? '' : 'none';
+}
+
 function render(){
+  syncMobileCoopVisibility();
   updateSimAndProj();
   renderCareAndAlerts();
   const hens = db.cfg.hens;
