@@ -148,7 +148,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.12</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.13</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -400,7 +400,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.12';
+const APP_VERSION = '2.13';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -970,7 +970,8 @@ function renderAutoCountdown(){
 
     const dailyFeedKg = (hens * gPerHen) / 1000;
     const feeds = (db && Array.isArray(db.feed)) ? db.feed : [];
-    const stockKg = feeds.reduce((s, x) => s + Math.max(0, Number(x.qty ?? x.kg ?? x.rem ?? x.amount ?? 0) || 0), 0);
+    const customFoodTank = Number(db && db.cfg && db.cfg.foodTankKg) || 0;
+    const stockKg = customFoodTank > 0 ? customFoodTank : feeds.reduce((s, x) => s + Math.max(0, Number(x.qty ?? x.kg ?? x.rem ?? x.amount ?? 0) || 0), 0);
     const feedDaysRem = dailyFeedKg > 0 ? (stockKg / dailyFeedKg) : 0;
     const feedHoursRem = Math.max(0, Math.floor(feedDaysRem * 24));
 
@@ -1189,6 +1190,7 @@ function openSettingsPopup(){
     const tSel = document.getElementById('smCoopType');
     const cInp = document.getElementById('smCycleDays');
     const wInp = document.getElementById('smWaterTankL');
+    const fInp = document.getElementById('smFoodTankKg');
 
     if(hInp) hInp.value = Math.max(1, Number(db.cfg.hens) || 1);
     if(tSel) tSel.value = isMob ? 'mobile' : 'fixed';
@@ -1196,6 +1198,10 @@ function openSettingsPopup(){
     if(wInp){
       const curW = Number(db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL) || 0;
       wInp.value = curW > 0 ? curW : '';
+    }
+    if(fInp){
+      const curF = Number(db.cfg.foodTankKg) || 0;
+      fInp.value = curF > 0 ? curF : '';
     }
     bd.classList.add('open');
   } catch(e){}
@@ -1216,6 +1222,7 @@ function saveSettingsPopup(){
     const tSel = document.getElementById('smCoopType');
     const cInp = document.getElementById('smCycleDays');
     const wInp = document.getElementById('smWaterTankL');
+    const fInp = document.getElementById('smFoodTankKg');
 
     if(hInp) db.cfg.hens = Math.max(1, parseInt(hInp.value, 10) || 1);
     if(tSel) db.cfg.coopType = (tSel.value === 'fixed') ? 'fixed' : 'mobile';
@@ -1223,6 +1230,10 @@ function saveSettingsPopup(){
     if(wInp){
       const wVal = Math.max(0, Number(wInp.value) || 0);
       db.cfg.waterTankLiters = wVal;
+    }
+    if(fInp){
+      const fVal = Math.max(0, Number(fInp.value) || 0);
+      db.cfg.foodTankKg = fVal;
     }
 
     if(typeof save === 'function') save();
@@ -1466,6 +1477,10 @@ async function forceAppUpdate(){
     <div class="sm-row">
       <label for="smWaterTankL">Capacità acqua / serbatoio (Litri)</label>
       <input id="smWaterTankL" type="number" min="0" step="0.5" placeholder="es. 20">
+    </div>
+    <div class="sm-row">
+      <label for="smFoodTankKg">Capacità cibo / tramoggia (kg)</label>
+      <input id="smFoodTankKg" type="number" min="0" step="0.5" placeholder="es. 15">
     </div>
     <div class="sm-actions">
       <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)">Annulla</button>
