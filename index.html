@@ -158,11 +158,46 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .hide-on-pollaio-v227 { display: none !important; }
   .hide-on-conti-v227 { display: none !important; }
 </style>
+<style id="coopReportV228Css">
+  .rep-period-bar { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
+  .rep-period-btn {
+    flex:1 1 auto;
+    min-width:68px;
+    padding:7px 8px;
+    border-radius:8px;
+    border:1px solid var(--bd);
+    background:rgba(255,255,255,0.04);
+    color:var(--txt);
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .rep-period-btn.active {
+    background:var(--acc);
+    color:#08120c;
+    border-color:var(--acc);
+  }
+  .rep-kpis {
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .rep-kpi {
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--bd);
+    border-radius:10px;
+    padding:8px;
+    text-align:center;
+  }
+  .rep-kpi .v { font-size:15px; font-weight:700; color:var(--txt); }
+  .rep-kpi .l { font-size:11px; color:var(--mut); margin-top:2px; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.27</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.28</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -391,7 +426,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.27';
+const APP_VERSION = '2.28';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1568,38 +1603,127 @@ function enforcePollaioCleanV226(){
 }
 
 
+
+var coopReportPeriodV228 = '7d';
+
+function setEggReportPeriodV228(period){
+  coopReportPeriodV228 = period || '7d';
+  renderEggReportV228();
+}
+
+function renderEggReportV228(){
+  try{
+    const wrap = document.getElementById('eggReportCardV228');
+    if(!wrap) return;
+
+    const periods = [
+      { id: '7d', label: '7 Giorni', days: 7 },
+      { id: 'week', label: 'Settimanale', days: 7 },
+      { id: 'month', label: 'Mensile', days: 30 },
+      { id: 'year', label: 'Annuale', days: 365 }
+    ];
+    const curP = periods.find(p => p.id === coopReportPeriodV228) || periods[0];
+
+    const now = new Date();
+    const startCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
+    startCutoff.setHours(0, 0, 0, 0);
+
+    const eggsArr = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+
+    const filtered = eggsArr.filter(item => {
+      if(!item || !item.date) return false;
+      const parts = String(item.date).split('-');
+      if(parts.length < 3) return true;
+      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      dt.setHours(0, 0, 0, 0);
+      return dt >= startCutoff;
+    });
+
+    const totalEggs = filtered.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
+    const avgPerDay = totalEggs / curP.days;
+    const avgResa = Math.min(100, Math.round((avgPerDay / hens) * 100));
+
+    const btnsHtml = periods.map(p =>
+      `<button type="button" class="rep-period-btn${p.id === curP.id ? ' active' : ''}" onclick="setEggReportPeriodV228('${p.id}')">${p.label}</button>`
+    ).join('');
+
+    const rowsHtml = filtered.slice(0, 12).map(r => {
+      const q = Number(r.qty) || 0;
+      const resa = Math.min(100, Math.round((q / hens) * 100));
+      return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resa}%</td></tr>`;
+    }).join('') || `<tr><td colspan="3" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>`;
+
+    wrap.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">📊 Report Uova (${curP.label})</h2>
+        <span style="font-size:12px;color:var(--mut)">Ultimi ${curP.days} gg</span>
+      </div>
+      <div class="rep-period-bar">${btnsHtml}</div>
+      <div class="rep-kpis">
+        <div class="rep-kpi"><div class="v">${totalEggs}</div><div class="l">Uova Totali</div></div>
+        <div class="rep-kpi"><div class="v">${avgPerDay.toFixed(1)}</div><div class="l">Media / Giorno</div></div>
+        <div class="rep-kpi"><div class="v">${avgResa}%</div><div class="l">Resa Media</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Data</th><th>Uova</th><th>Resa</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  } catch(e){}
+}
+
 function finalizePollaioAndContiV227(){
   try{
     const b1 = document.querySelector('nav button');
     const isPollaio = !b1 || b1.classList.contains('act');
     const cd = document.getElementById('autoCountdownCard');
-    const tbl = document.getElementById('eggTbl');
-    const histCard = tbl ? tbl.closest('.card') : null;
 
-    // Report / Storico Raccolte: sotto il Countdown su Pollaio, nascosto su Conti & Altro
-    if(histCard){
-      histCard.classList.toggle('hide-on-pollaio-v227', false);
-      histCard.classList.toggle('hide-on-conti-v227', !isPollaio);
-      histCard.style.display = isPollaio ? '' : 'none';
-      if(isPollaio && cd && histCard.parentElement === cd.parentElement){
-        const kids = Array.from(cd.parentElement.children);
-        if(kids.indexOf(histCard) < kids.indexOf(cd)){
-          cd.insertAdjacentElement('afterend', histCard);
-        }
+    // Crea o posiziona la card Report Uova SUBITO SOTTO il countdown di acqua e cibo
+    let repCard = document.getElementById('eggReportCardV228');
+    if(!repCard && cd && cd.parentElement){
+      repCard = document.createElement('div');
+      repCard.id = 'eggReportCardV228';
+      repCard.className = 'card';
+      cd.insertAdjacentElement('afterend', repCard);
+    } else if(repCard && cd && cd.parentElement === repCard.parentElement){
+      const kids = Array.from(cd.parentElement.children);
+      if(kids.indexOf(repCard) !== kids.indexOf(cd) + 1){
+        cd.insertAdjacentElement('afterend', repCard);
       }
     }
 
-    // Costo Reale, Proiezioni & Simulatore: visibile solo su Conti & Altro, nascosto su Pollaio
-    document.querySelectorAll('.card').forEach(card => {
-      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
-      if(h.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+    if(repCard){
+      repCard.classList.toggle('hide-on-pollaio-v227', !isPollaio);
+      repCard.style.display = isPollaio ? '' : 'none';
+      if(isPollaio) renderEggReportV228();
+    }
+
+    // Nasconde su Pollaio le card di Conti / Mangime / Simulatore / IA (incluso SACCHI & MOVIMENTI)
+    const hideOnPollaioTitles = [
+      'COSTO REALE, PROIEZIONI & SIMULATORE',
+      'SACCHI & MOVIMENTI',
+      'STATO MANGIME',
+      'CARICO NUOVO SACCO',
+      'SCARICO MANUALE MANGIME',
+      'CONTI & COSTO UOVO',
+      'REGISTRA VENDITA UOVA',
+      'MOVIMENTI ECONOMICI',
+      'REGISTRA SPESA EXTRA',
+      'ASSISTENTE IA'
+    ];
+
+    document.querySelectorAll('.card, details.ai-dropdown').forEach(card => {
+      if(card === repCard || card === cd) return;
+      const h = ((card.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
+      if(hideOnPollaioTitles.some(k => h.includes(k))){
         card.classList.toggle('hide-on-pollaio-v227', isPollaio);
-        card.classList.toggle('hide-on-conti-v227', false);
         card.style.display = isPollaio ? 'none' : '';
       }
     });
   } catch(e){}
 }
+
 
 function render(){
   try{ enforcePollaioCleanV226(); }catch(e){}
