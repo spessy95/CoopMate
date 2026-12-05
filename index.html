@@ -37,18 +37,30 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1c211c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style id="singleScreenCss">
+
+<style id="twoPageCss">
   nav { display: none !important; }
   body { padding-bottom: 24px !important; }
-  .sec { display: block !important; }
+  #twoPageBar { display: flex; gap: 8px; margin: 8px 0 12px; }
+  #twoPageBar button { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--bd); background: rgba(255,255,255,0.04); color: var(--txt); font-weight: 600; font-size: 13px; cursor: pointer; }
+  #twoPageBar button.active-page { background: var(--acc); color: #08120c; border-color: var(--acc); }
+  .coop-page { display: none; }
+  .coop-page.active-page { display: block; }
+  details.ai-dropdown { border: 1px solid var(--bd); border-radius: 10px; background: rgba(255,255,255,0.03); padding: 8px 10px; margin: 10px 0; }
+  details.ai-dropdown > summary { cursor: pointer; font-weight: 600; font-size: 13px; list-style: none; }
+  #costPerEggBox { font-size: 12px; color: var(--txt); background: rgba(255,255,255,0.04); border: 1px solid var(--bd); padding: 9px 12px; border-radius: 10px; margin: 8px 0; }
 </style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.6</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.7</span>
   </div></div>
+<div id="twoPageBar">
+  <button type="button" id="btnPage1" class="active-page" onclick="switchCoopPage(1)">🥚 Raccolta &amp; Pollaio</button>
+  <button type="button" id="btnPage2" onclick="switchCoopPage(2)">⚙️ Gestione &amp; IA</button>
+</div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
@@ -231,7 +243,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -711,7 +723,68 @@ function renderSeasonalWaterCard(){
   } catch(e){}
 }
 
+
+function switchCoopPage(p){
+  try{
+    const pageNum = (p === 2) ? 2 : 1;
+    const b1 = document.getElementById('btnPage1');
+    const b2 = document.getElementById('btnPage2');
+    if(b1) b1.classList.toggle('active-page', pageNum === 1);
+    if(b2) b2.classList.toggle('active-page', pageNum === 2);
+
+    const secs = Array.from(document.querySelectorAll('.sec'));
+    if(!secs.length) return;
+
+    // Identifica le sezioni di Pagina 1 (uova, storico, spostamento pollaio) e Pagina 2 (il resto)
+    secs.forEach((sec, idx) => {
+      const txt = (sec.textContent || '').toLowerCase();
+      const hasMove = !!sec.querySelector('#moveCardTitle, #moveBtn');
+      const hasEggs = !!sec.querySelector('#eggTbl, #eggHistRange');
+      const isPage1 = hasMove || hasEggs || (!sec.querySelector('#feedTbl, #apiKeyInp, #cfgCoopType') && idx === 0);
+      sec.style.display = (pageNum === 1) ? (isPage1 ? 'block' : 'none') : (!isPage1 ? 'block' : 'none');
+    });
+    window.scrollTo({top: 0, behavior: 'instant'});
+  } catch(e){}
+}
+
+function renderCostPerEgg(){
+  try{
+    const el = document.getElementById('costPerEggBox');
+    if(!el || !db) return;
+
+    const eggsArr = Array.isArray(db.eggs) ? db.eggs : [];
+    const totalEggs = eggsArr.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+
+    // Somma spese registrate in db.exp o db.expenses o acquisti in db.feed
+    const expSources = [db.exp, db.expenses, db.costs];
+    let totalCost = 0;
+    expSources.forEach(arr => {
+      if(Array.isArray(arr)){
+        totalCost += arr.reduce((s, item) => {
+          const v = Number(item.cost ?? item.amount ?? item.price ?? item.eur ?? item.total ?? 0);
+          return s + (isNaN(v) ? 0 : Math.max(0, v));
+        }, 0);
+      }
+    });
+    if(totalCost === 0 && Array.isArray(db.feed)){
+      totalCost += db.feed.reduce((s, f) => {
+        const v = Number(f.cost ?? f.price ?? f.total ?? 0);
+        return s + (isNaN(v) ? 0 : Math.max(0, v));
+      }, 0);
+    }
+
+    if(totalEggs <= 0){
+      el.innerHTML = '💰 <b>Costo per uovo:</b> registra almeno una raccolta uova per calcolarlo';
+      return;
+    }
+    const perEgg = totalCost / totalEggs;
+    const perDozen = perEgg * 12;
+    el.innerHTML = `💰 <b>Costo per uovo:</b> <b>€ ${perEgg.toFixed(2)}</b> / uovo · <b>€ ${perDozen.toFixed(2)}</b> / dozzina <span style="color:var(--mut)">(Spese: € ${totalCost.toFixed(2)} su ${totalEggs} uova)</span>`;
+  } catch(e){}
+}
+
 function render(){
+  try{ renderCostPerEgg(); }catch(e){}
   try{ renderSeasonalWaterCard(); }catch(e){}
   syncMobileCoopVisibility();
   updateSimAndProj();
@@ -870,6 +943,15 @@ async function forceAppUpdate(){
       else goCircular(-1);
     }
   }, {passive: true});
+})();
+
+
+(function initPage1Default(){
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => switchCoopPage(1), 0));
+  } else {
+    setTimeout(() => switchCoopPage(1), 0);
+  }
 })();
 
 </script>
