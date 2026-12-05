@@ -221,6 +221,16 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
+function goTab(n, btn){
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
+  const target = document.getElementById('tab' + n);
+  if(target) target.classList.add('act');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('act'));
+  if(btn) btn.classList.add('act');
+  if(typeof render === 'function') render();
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+
 const today = () => new Date().toISOString().slice(0,10);
 const def = () => ({
   cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:'',coopType:'mobile',cycleDays:3,minFeedKg:10,simpleMode:false},snaps:[],care:[],
