@@ -412,38 +412,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </section>
 
 <section id="tab2" class="sec">
-  <div class="card">
-    <h2>Stato Mangime</h2>
-    <div class="grid3">
-      <div class="kpi"><div class="v" id="kFeedKg">0</div><div class="l">Kg Residui</div></div>
-      <div class="kpi"><div class="v" id="kFeedDays">0g</div><div class="l">Autonomia</div></div>
-      <div class="kpi"><div class="v" id="kFeedCost">0€</div><div class="l">Speso Sacchi</div></div>
-    </div>
-  </div>
-  <div class="card">
-    <h2>Carico Nuovo Sacco</h2>
-    <input type="text" id="fName" placeholder="Tipo / Marca (es. Mangime ovaiolo bio)">
-    <div class="grid2">
-      <input type="number" id="fKg" placeholder="Peso sacco (kg, es. 25)" step="0.1">
-      <input type="number" id="fPrice" placeholder="Prezzo sacco (€)" step="0.01">
-    </div>
-    <button class="grn" onclick="addFeed()">+ Aggiungi Sacco a Magazzino</button>
-  </div>
-  <div class="card">
-    <div style="display:none"><h2>Scarico Manuale Mangime</h2>
-    <div class="row">
-      <input type="number" id="fUseKg" placeholder="Kg consumati (es. 3.6)" step="0.1" style="margin:0">
-      <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="useFeed()">Scarica Kg</button>
-    </div>
-  </div>
-  <div class="card">
-    </div><h2>Sacchi & Movimenti</h2>
-    <table><thead><tr><th>Mangime</th><th>Residuo</th><th>€/kg</th><th></th></tr></thead><tbody id="feedTbl"></tbody></table>
-  </div>
-</section>
-
-<section id="tab3" class="sec">
-  <div class="card">
+<div class="card">
     <h2>Conti & Costo Uovo</h2>
     <div class="grid2" style="margin-bottom:8px">
       <div class="kpi"><div class="v" id="kEggCost">0.00€</div><div class="l">Costo / Uovo</div></div>
@@ -479,7 +448,40 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     <button class="sec-btn" onclick="addExpense()">+ Registra Spesa</button>
   </div>
 
+<div class="card">
+    <h2>Stato Mangime</h2>
+    <div class="grid3">
+      <div class="kpi"><div class="v" id="kFeedKg">0</div><div class="l">Kg Residui</div></div>
+      <div class="kpi"><div class="v" id="kFeedDays">0g</div><div class="l">Autonomia</div></div>
+      <div class="kpi"><div class="v" id="kFeedCost">0€</div><div class="l">Speso Sacchi</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Carico Nuovo Sacco</h2>
+    <input type="text" id="fName" placeholder="Tipo / Marca (es. Mangime ovaiolo bio)">
+    <div class="grid2">
+      <input type="number" id="fKg" placeholder="Peso sacco (kg, es. 25)" step="0.1">
+      <input type="number" id="fPrice" placeholder="Prezzo sacco (€)" step="0.01">
+    </div>
+    <button class="grn" onclick="addFeed()">+ Aggiungi Sacco a Magazzino</button>
+  </div>
+  <div class="card">
+    <div style="display:none"><h2>Scarico Manuale Mangime</h2>
+    <div class="row">
+      <input type="number" id="fUseKg" placeholder="Kg consumati (es. 3.6)" step="0.1" style="margin:0">
+      <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="useFeed()">Scarica Kg</button>
+    </div>
+  </div>
+  <div class="card">
+      </div>
+  </div>
+  <div class="card">
+    <h2>Sacchi & Movimenti</h2>
+    <table><thead><tr><th>Mangime</th><th>Residuo</th><th>€/kg</th><th></th></tr></thead><tbody id="feedTbl"></tbody></table>
+  </div>
 </section>
+
+<section id="tab3" class="sec" style="display:none"></section>
 
 <section id="tab4" class="sec">
   <div class="card">
@@ -559,7 +561,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.41';
+const APP_VERSION = '2.42';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2469,73 +2471,43 @@ function applyCleanPageOrder(){
     const isPollaio = !b1 || b1.classList.contains('act');
     const report = document.getElementById('eggReportCardV230');
     const cd = document.getElementById('autoCountdownCard');
-    const moveCard = document.getElementById('moveCardTitle') ? document.getElementById('moveCardTitle').closest('.card') : null;
     const simCard = document.getElementById('simCard');
+    const moveCard = document.getElementById('moveCardTitle') ? document.getElementById('moveCardTitle').closest('.card') : null;
     const maintCard = Array.from(document.querySelectorAll('.card')).find(c => {
       const h2 = c.querySelector('h2');
       return h2 && h2.textContent.includes('Controlli & Manutenzione Rapida');
     });
 
-    const t1 = document.getElementById('tab1');
-    const t2 = document.getElementById('tab2');
-    const t3 = document.getElementById('tab3');
-    const t4 = document.getElementById('tab4');
-    const t4d = document.getElementById('tab4_dup2');
-
-    if(t1 && t2 && t3 && t4){
-      if(isPollaio){
-        t1.classList.add('act');
-        t1.style.display = 'block';
-        [t2, t3, t4, t4d].forEach(s => { if(s){ s.classList.remove('act'); s.style.display = 'none'; } });
-      }else{
-        t1.classList.remove('act');
-        t1.style.display = 'none';
-        const anchor = t4.parentElement;
-        if(anchor){
-          [t3, t2, t4, t4d].forEach(s => {
-            if(s && s.parentElement === anchor){
-              anchor.appendChild(s);
-              s.classList.add('act');
-              s.style.display = 'block';
-            }
-          });
-        }
-      }
-    }
-
     if(report){
       report.classList.remove('hide-on-pollaio-v227');
       report.style.display = isPollaio ? 'block' : 'none';
     }
-
     if(isPollaio && cd){
       if(report && report.parentElement === cd.parentElement && cd.previousElementSibling !== report){
         cd.insertAdjacentElement('beforebegin', report);
       }
-      const afterCd = (maintCard && maintCard.parentElement === cd.parentElement) ? maintCard : cd;
-      if(afterCd && cd.nextElementSibling !== maintCard && maintCard && maintCard.parentElement === cd.parentElement){
+      if(maintCard && maintCard.parentElement === cd.parentElement && cd.nextElementSibling !== maintCard){
         cd.insertAdjacentElement('afterend', maintCard);
       }
+      const afterCd = (maintCard && maintCard.parentElement === cd.parentElement) ? maintCard : cd;
       if(moveCard && afterCd && moveCard.parentElement === afterCd.parentElement && afterCd.nextElementSibling !== moveCard){
         afterCd.insertAdjacentElement('afterend', moveCard);
       }
     }
-
     if(simCard){
       simCard.style.display = isPollaio ? 'none' : 'block';
+      const t2 = document.getElementById('tab2');
+      const t4 = document.getElementById('tab4');
       if(!isPollaio && t2 && t4 && simCard.parentElement === t2.parentElement){
         t4.insertAdjacentElement('beforebegin', simCard);
       }
     }
-
     document.querySelectorAll('.card').forEach(c => {
       const h2 = c.querySelector('h2');
-      const title = h2 ? h2.textContent.trim() : '';
-      if(title.startsWith('Storico Raccolte')){
+      if(h2 && h2.textContent.trim().startsWith('Storico Raccolte')){
         c.style.display = 'none';
       }
     });
-
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
