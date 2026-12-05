@@ -47,7 +47,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.2</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.3</span>
   </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
@@ -231,7 +231,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -609,6 +609,62 @@ function syncMobileCoopVisibility(){
   const card = titleEl ? titleEl.closest('.card') : null;
   if(card) card.style.display = isMob ? '' : 'none';
 }
+
+
+function getSeasonalGramsPerHen(dateObj){
+  const m = (dateObj || new Date()).getMonth(); // 0=Gen .. 11=Dic
+  if(m === 11 || m === 0 || m === 1) return 135; // Inverno
+  if(m >= 5 && m <= 7) return 105;               // Estate
+  return 120;                                    // Primavera / Autunno
+}
+
+function getSeasonLabel(dateObj){
+  const m = (dateObj || new Date()).getMonth();
+  if(m === 11 || m === 0 || m === 1) return 'Inverno (135g/gg)';
+  if(m >= 5 && m <= 7) return 'Estate (105g/gg)';
+  return 'Mezza stagione (120g/gg)';
+}
+
+function applySeasonalFeedConsumption(){
+  try{
+    if(!db || !Array.isArray(db.feed) || !db.feed.length) return;
+    if(!db.cfg) db.cfg = {};
+    const hens = Math.max(1, Number(db.cfg.hens) || 1);
+    const now = Date.now();
+    const dayMs = 86400000;
+
+    if(!db.cfg.lastFeedTick){
+      db.cfg.lastFeedTick = now;
+      localStorage.setItem(KEY, JSON.stringify(db));
+      return;
+    }
+
+    const elapsedDays = Math.floor((now - Number(db.cfg.lastFeedTick)) / dayMs);
+    if(elapsedDays < 1) return;
+
+    let totalToDeductKg = 0;
+    for(let d = 0; d < elapsedDays; d++){
+      const dayDate = new Date(Number(db.cfg.lastFeedTick) + (d + 1) * dayMs);
+      const grams = getSeasonalGramsPerHen(dayDate);
+      totalToDeductKg += (hens * grams) / 1000;
+    }
+
+    let remToDeduct = totalToDeductKg;
+    for(let i = 0; i < db.feed.length && remToDeduct > 0; i++){
+      const curKg = Math.max(0, Number(db.feed[i].qty ?? db.feed[i].kg ?? db.feed[i].rem ?? 0));
+      const used = Math.min(curKg, remToDeduct);
+      const nextKg = Math.max(0, Number((curKg - used).toFixed(2)));
+      if('qty' in db.feed[i]) db.feed[i].qty = nextKg;
+      if('kg' in db.feed[i]) db.feed[i].kg = nextKg;
+      if('rem' in db.feed[i]) db.feed[i].rem = nextKg;
+      remToDeduct = Number((remToDeduct - used).toFixed(3));
+    }
+
+    db.cfg.lastFeedTick = Number(db.cfg.lastFeedTick) + elapsedDays * dayMs;
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch(e){}
+}
+
 
 function render(){
   syncMobileCoopVisibility();
