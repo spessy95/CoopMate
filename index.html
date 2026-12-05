@@ -242,7 +242,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.31</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.32</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -492,7 +492,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.31';
+const APP_VERSION = '2.32';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -505,7 +505,6 @@ function goTab(n, btn){
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('act'));
   if(btn) btn.classList.add('act');
   if(typeof render === 'function') render();
-    if(typeof showEggReportV231 === 'function') showEggReportV231();
     if(typeof enforcePollaioCleanV226 === 'function') enforcePollaioCleanV226();
     if(typeof syncPollaioVsContiV224 === 'function') syncPollaioVsContiV224();
   window.scrollTo({top: 0, behavior: 'instant'});
@@ -1746,26 +1745,6 @@ function finalizePollaioAndContiV227(){
     const isPollaio = !b1 || b1.classList.contains('act');
     const cd = document.getElementById('autoCountdownCard');
 
-    // Crea o posiziona la card Report Uova SUBITO SOTTO il countdown di acqua e cibo
-    let repCard = document.getElementById('eggReportCardV228');
-    if(!repCard && cd && cd.parentElement){
-      repCard = document.createElement('div');
-      repCard.id = 'eggReportCardV228';
-      repCard.className = 'card';
-      cd.insertAdjacentElement('afterend', repCard);
-    } else if(repCard && cd && cd.parentElement === repCard.parentElement){
-      const kids = Array.from(cd.parentElement.children);
-      if(kids.indexOf(repCard) !== kids.indexOf(cd) + 1){
-        cd.insertAdjacentElement('afterend', repCard);
-      }
-    }
-
-    if(repCard){
-      repCard.classList.toggle('hide-on-pollaio-v227', !isPollaio);
-      repCard.style.display = isPollaio ? '' : 'none';
-      if(isPollaio) renderEggReportV228();
-    }
-
     // Nasconde su Pollaio le card di Conti / Mangime / Simulatore / IA (incluso SACCHI & MOVIMENTI)
     const hideOnPollaioTitles = [
       'COSTO REALE, PROIEZIONI & SIMULATORE',
@@ -1919,8 +1898,13 @@ function setEggReportPeriodV230(p){
 }
 
 
-function showEggReportV231(){
+function syncEggReportV232(){
   try{
+    const stale228 = document.getElementById('eggReportCardV228');
+    if(stale228) stale228.remove();
+    const stale229 = document.getElementById('eggReportCardV229');
+    if(stale229) stale229.remove();
+
     const b1 = document.querySelector('nav button');
     const isPollaio = !b1 || b1.classList.contains('act');
     const card = document.getElementById('eggReportCardV230');
@@ -1928,7 +1912,9 @@ function showEggReportV231(){
       card.classList.remove('hide-on-pollaio-v227');
       card.style.display = isPollaio ? 'block' : 'none';
     }
-    if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+    if(isPollaio && typeof renderEggReportV230 === 'function'){
+      renderEggReportV230();
+    }
   } catch(e){}
 }
 
@@ -2095,7 +2081,7 @@ function render(){
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
 
-  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ mountEggReportBelowLogV229(); }catch(e){}  try{ showEggReportV231(); }catch(e){}
+  renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); }catch(e){}
 }
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
