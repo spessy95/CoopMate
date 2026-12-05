@@ -51,7 +51,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <div class="kpi"><div class="v" id="kEggsToday">0</div><div class="l">Uova Oggi</div></div>
       <div class="kpi"><div class="v" id="kLayRate">0%</div><div class="l">Resa Branco</div></div>
       <div class="kpi"><div class="v" id="kEggStock">0</div><div class="l">In Dispensa</div></div>
-      <div class="kpi"><div class="v" id="kMoveDays">0g</div><div class="l">Da Spostam.</div></div>
+      <div class="kpi"><div class="v" id="kMoveDays">0g</div><div class="l" id="kMoveLbl">Da Spostam.</div></div>
     </div>
   </div>
   <div class="card">
@@ -67,11 +67,11 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     </div>
   </div>
   <div class="card">
-    <h2>Pollaio Mobile & Pascolo</h2>
+    <h2 id="moveCardTitle">Pollaio Mobile & Pascolo</h2>
     <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px">Nessuno spostamento registrato</p>
     <div class="row">
       <input type="text" id="pastureNote" placeholder="Zona / Note (es. Lato sud frutteto)" style="margin:0">
-      <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="logMove()">🚜 Spostato Ora</button>
+      <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" onclick="logMove()">🚜 Spostato Ora</button>
     </div>
   </div>
   <div class="card">
@@ -170,9 +170,28 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   </div>
   <div class="card">
     <h2>Impostazioni Branco</h2>
+    <div style="margin-bottom:8px">
+      <label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px">Profilo Allevamento (Adatta l'app)</label>
+      <div class="grid3" style="gap:6px">
+        <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('small')">🐣 2–10</button>
+        <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('mid')">🐔 11–50</button>
+        <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('large')">🚜 50+</button>
+      </div>
+    </div>
     <div class="grid2">
       <div><label style="font-size:12px;color:var(--mut)">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
       <div><label style="font-size:12px;color:var(--mut)">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
+    </div>
+    <div class="grid2" style="margin-bottom:4px">
+      <div><label style="font-size:12px;color:var(--mut)">Tipo Pollaio</label>
+        <select id="cfgCoopType" onchange="onCoopTypeChange()">
+          <option value="mobile">🚜 Pollaio Mobile</option>
+          <option value="fixed">🏠 Pollaio Fisso</option>
+        </select>
+      </div>
+      <div><label style="font-size:12px;color:var(--mut)" id="cfgCycleLbl">Sposta ogni (giorni)</label>
+        <input type="number" id="cfgCycleDays" min="1" onchange="saveCfg()">
+      </div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
       <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> Scarico automatico mangime ogni giorno
@@ -199,7 +218,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 const KEY = 'coopmate_v1';
 const today = () => new Date().toISOString().slice(0,10);
 const def = () => ({
-  cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:''},snaps:[],
+  cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:'',coopType:'mobile',cycleDays:3},snaps:[],
   eggs:[], moves:[], feed:[], sales:[], exp:[],
   apiKey:'', chat:[]
 });
@@ -291,9 +310,32 @@ function addExpense(){
 function delSale(id){ db.sales = db.sales.filter(x=>x.id!==id); save(); }
 function delExp(id){ db.exp = db.exp.filter(x=>x.id!==id); save(); }
 
+function applyPreset(mode){
+  if(mode==='small'){
+    db.cfg.hens = db.cfg.hens > 10 ? 4 : db.cfg.hens;
+    db.cfg.grams = 110;
+    db.cfg.simpleMode = true;
+  } else if(mode==='mid'){
+    db.cfg.hens = db.cfg.hens < 11 || db.cfg.hens > 50 ? 25 : db.cfg.hens;
+    db.cfg.grams = 120;
+    db.cfg.simpleMode = false;
+  } else {
+    db.cfg.hens = db.cfg.hens <= 50 ? 60 : db.cfg.hens;
+    db.cfg.grams = 125;
+    db.cfg.simpleMode = false;
+  }
+  save();
+}
+function onCoopTypeChange(){
+  const t = document.getElementById('cfgCoopType').value;
+  document.getElementById('cfgCycleDays').value = (t==='mobile') ? 3 : 14;
+  saveCfg();
+}
 function saveCfg(){
   db.cfg.hens = Math.max(1, Number(document.getElementById('cfgHens').value)||30);
   db.cfg.grams = Math.max(20, Number(document.getElementById('cfgGrams').value)||120);
+  db.cfg.coopType = document.getElementById('cfgCoopType').value || 'mobile';
+  db.cfg.cycleDays = Math.max(1, Number(document.getElementById('cfgCycleDays').value)||3);
   db.cfg.autoFeed = document.getElementById('cfgAutoFeed').checked;
   save();
 }
@@ -401,12 +443,32 @@ function render(){
   document.getElementById('kEggsToday').textContent = todayEggs;
   document.getElementById('kLayRate').textContent = layPct + '%';
 
+  const isMob = (db.cfg.coopType || 'mobile') === 'mobile';
+  const cyc = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
+  document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
+  document.getElementById('cfgCycleDays').value = cyc;
+  document.getElementById('cfgCycleLbl').textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
+  document.getElementById('kMoveLbl').textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
+  document.getElementById('moveCardTitle').textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
+  document.getElementById('pastureNote').placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
+  document.getElementById('moveBtn').textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
+
+  const kMoveEl = document.getElementById('kMoveDays');
+  const mInfoEl = document.getElementById('moveInfo');
   if(db.moves.length){
     const days = Math.floor((Date.now() - db.moves[0].ts)/86400000);
-    document.getElementById('kMoveDays').textContent = days + 'g';
-    document.getElementById('moveInfo').textContent = `Ultimo spostamento: ${new Date(db.moves[0].ts).toLocaleDateString('it-IT')} (${days}g fa) — ${db.moves[0].note}`;
+    const due = days >= cyc;
+    kMoveEl.textContent = days + '/' + cyc + 'g';
+    kMoveEl.style.color = due ? 'var(--red)' : 'var(--acc)';
+    const actLbl = isMob ? 'Ultimo spostamento' : 'Ultima pulizia';
+    const warn = due ? (isMob ? ' ⚠️ DA SPOSTARE ORA!' : ' ⚠️ DA PULIRE ORA!') : ' ✅ OK';
+    mInfoEl.innerHTML = `${actLbl}: <b>${new Date(db.moves[0].ts).toLocaleDateString('it-IT')}</b> (${days}g fa)${warn} — ${db.moves[0].note}`;
+    mInfoEl.style.color = due ? 'var(--red)' : 'var(--mut)';
   } else {
-    document.getElementById('kMoveDays').textContent = '—';
+    kMoveEl.textContent = '0/' + cyc + 'g';
+    kMoveEl.style.color = 'var(--acc)';
+    mInfoEl.textContent = isMob ? 'Nessuno spostamento registrato' : 'Nessuna pulizia registrata';
+    mInfoEl.style.color = 'var(--mut)';
   }
 
   document.getElementById('eggTbl').innerHTML = db.eggs.slice(0,7).map(r=>
