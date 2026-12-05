@@ -45,13 +45,36 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .countdown-bar-bg { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
   .countdown-bar-fill { height: 100%; border-radius: 999px; background: var(--acc); transition: width 0.25s ease; }
 </style>
+<style id="quickGearCss">
+  #quickHensBadge { cursor: pointer; user-select: none; }
+  #quickGearBtn { width: auto !important; padding: 5px 8px !important; font-size: 13px !important; border-radius: 8px !important; background: rgba(255,255,255,0.08) !important; border: 1px solid var(--bd) !important; color: var(--txt) !important; }
+  #quickGearPanel { display: none; background: var(--card, #151a17); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; font-size: 12px; }
+  #quickGearPanel.open { display: block; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.8</span>
-  </div></div>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.9</span> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+  </div>
+<div id="quickGearPanel">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <b>⚙️ Impostazioni Rapide Pollaio</b>
+    <button type="button" onclick="toggleQuickGear()" style="width:auto;padding:2px 8px;font-size:11px;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:6px">Chiudi</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label style="font-size:12px">Tipo:
+      <select id="qCoopType" onchange="saveQuickGear()" style="width:auto;padding:4px 8px;font-size:12px">
+        <option value="mobile">Pollaio Mobile</option>
+        <option value="fixed">Pollaio Fisso</option>
+      </select>
+    </label>
+    <label style="font-size:12px">Ciclo (gg):
+      <input id="qCycleDays" type="number" min="1" max="90" onchange="saveQuickGear()" style="width:70px;padding:4px 8px;font-size:12px">
+    </label>
+  </div>
+</div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
@@ -195,7 +218,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   <div class="card">
     <h2>Impostazioni Branco</h2>
     <div style="margin-bottom:8px">
-      <label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px">Profilo Allevamento (Adatta l'app)</label>
+      <div style="display:none"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px">Profilo Allevamento (Adatta l'app)</label>
       <div class="grid3" style="gap:6px">
         <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('small')">🐣 2–10</button>
         <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('mid')">🐔 11–50</button>
@@ -219,9 +242,9 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     </div>
     <div style="margin-bottom:6px">
       <label style="font-size:12px;color:var(--mut)">Avviso scorta minima mangime (kg)</label>
-      <input type="number" id="cfgMinFeed" min="0" step="1" onchange="saveCfg()">
+      <input type="number" id="cfgMinFeed" min="0" step="1" onchange="saveCfg()"></div>
     </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
+    <div style="display:none"><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
       <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> Scarico automatico mangime ogni giorno
     </label>
     <div style="display:none">
@@ -244,7 +267,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -871,7 +894,73 @@ function renderAutoCountdown(){
   }, {passive: true});
 })();
 
+
+function editQuickHensCount(){
+  try{
+    if(!db) return;
+    if(!db.cfg) db.cfg = {};
+    const cur = Math.max(1, Number(db.cfg.hens) || 1);
+    const ans = prompt('Numero di galline:', String(cur));
+    if(ans === null) return;
+    const val = Math.max(1, parseInt(ans, 10) || cur);
+    db.cfg.hens = val;
+    if(typeof save === 'function') save();
+    else localStorage.setItem(KEY, JSON.stringify(db));
+    if(typeof render === 'function') render();
+    if(typeof showToast === 'function') showToast('🐔 Galline impostate a ' + val);
+  } catch(e){}
+}
+
+function toggleQuickGear(){
+  try{
+    const p = document.getElementById('quickGearPanel');
+    if(!p) return;
+    p.classList.toggle('open');
+    if(p.classList.contains('open') && db && db.cfg){
+      const t = document.getElementById('qCoopType');
+      const c = document.getElementById('qCycleDays');
+      const isMob = (db.cfg.coopType || 'mobile') === 'mobile';
+      if(t) t.value = isMob ? 'mobile' : 'fixed';
+      if(c) c.value = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
+    }
+  } catch(e){}
+}
+
+function saveQuickGear(){
+  try{
+    if(!db) return;
+    if(!db.cfg) db.cfg = {};
+    const t = document.getElementById('qCoopType');
+    const c = document.getElementById('qCycleDays');
+    if(t) db.cfg.coopType = (t.value === 'fixed') ? 'fixed' : 'mobile';
+    if(c) db.cfg.cycleDays = Math.max(1, parseInt(c.value, 10) || (db.cfg.coopType === 'mobile' ? 3 : 14));
+    if(typeof save === 'function') save();
+    else localStorage.setItem(KEY, JSON.stringify(db));
+    if(typeof render === 'function') render();
+    if(typeof showToast === 'function') showToast('⚙️ Impostazioni salvate');
+  } catch(e){}
+}
+
+function bindQuickHensClick(){
+  try{
+    const nodes = Array.from(document.querySelectorAll('span, div, button, a'));
+    const target = nodes.find(el => {
+      if(el.children.length > 0) return false;
+      const txt = (el.textContent || '').trim();
+      return /^\d+\s*gallin[ae]$/i.test(txt);
+    });
+    if(target && !target.dataset.quickHensBound){
+      target.id = target.id || 'quickHensBadge';
+      target.dataset.quickHensBound = '1';
+      target.style.cursor = 'pointer';
+      target.title = 'Tocca per modificare il numero di galline';
+      target.addEventListener('click', editQuickHensCount);
+    }
+  } catch(e){}
+}
+
 function render(){
+  try{ bindQuickHensClick(); }catch(e){}
   try{ renderAutoCountdown(); }catch(e){}
   try{ renderSeasonalWaterCard(); }catch(e){}
   syncMobileCoopVisibility();
@@ -1059,7 +1148,7 @@ async function forceAppUpdate(){
   <div style="border-top:1px solid var(--bd);padding-top:10px">
     <div style="font-size:12px;font-weight:600;margin-bottom:6px">🧪 Simulatore Scenari (non modifica i dati reali)</div>
     <div class="grid3" style="gap:6px;margin-bottom:6px">
-      <div><label style="font-size:11px;color:var(--mut)">Galline</label><input type="number" id="simHens" min="1" oninput="runSim()"></div>
+      <div><label style="font-size:11px;color:var(--mut)">Galline</label><input type="number" id="simHens" min="1" oninput="runSim()"></div></div>
       <div><label style="font-size:11px;color:var(--mut)">Uova / giorno</label><input type="number" id="simEggsDay" min="0" step="0.5" oninput="runSim()"></div>
       <div><label style="font-size:11px;color:var(--mut)">Sacco / € al kg</label><input type="number" id="simKgPrice" min="0" step="0.05" oninput="runSim()"></div>
     </div>
