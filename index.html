@@ -644,31 +644,14 @@ function addEggs(q){
   if(row) row.qty += q;
   else db.eggs.unshift({id:Date.now(), date:d, qty:q});
   document.getElementById('eggCustom').value='';
-  save();
+  save(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown();
   if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
   if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
   if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){}
 }
-function forceRepaintCoopMateV238(){
-  try{
-    const card = document.getElementById('eggReportCardV230');
-    if(card){
-      card.classList.remove('hide-on-pollaio-v227');
-      card.style.display = 'block';
-      void card.offsetHeight;
-    }
-    const t3 = document.getElementById('tab3');
-    if(t3) void t3.offsetHeight;
-    requestAnimationFrame(() => {
-      try{
-        if(typeof syncEggReportV232 === 'function') syncEggReportV232();
-        if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
-      }catch(e){}
-    });
-  }catch(e){}
-}
+function forceRepaintCoopMateV238(){}
 
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){} }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof keepEggReportVisibleAndUpdatedV238 === "function") try{ keepEggReportVisibleAndUpdatedV238(); }catch(e){} }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -878,7 +861,7 @@ async function askAI(){
   if(!db.apiKey) return alert('Inserisci prima la chiave API Gemini nella sezione IA.');
 
   db.chat.push({role:'u', text:prompt+(curPhoto?' [📷 Foto]':'')});
-  inp.value=''; renderChat();
+  inp.value=''; renderChat(); if(typeof lockEggReportAboveCountdown==="function") lockEggReportAboveCountdown();
 
   const hens = db.cfg.hens;
   const remKg = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.remKg,0);
@@ -1491,296 +1474,25 @@ function dedupCoopCards(){
 
 
 
-function normalizeReportAndCardsV218(){
-  try{
-    const cd = document.getElementById('autoCountdownCard');
-    const tbl = document.getElementById('eggTbl');
-
-    // Trova il contenitore card dello storico raccolte
-    let histCard = null;
-    if(tbl){
-      histCard = tbl.closest('.card');
-    }
-    if(!histCard){
-      histCard = Array.from(document.querySelectorAll('.card')).find(c =>
-        /STORICO\s+RACCOLTE/i.test((c.textContent || ''))
-      ) || null;
-    }
-
-    // Se cd e histCard esistono, li mettiamo come due card sorelle distinte (cd sopra, histCard sotto)
-    if(cd && histCard && cd !== histCard){
-      if(cd.contains(histCard)){
-        cd.insertAdjacentElement('afterend', histCard);
-      } else if(histCard.contains(cd)){
-        histCard.insertAdjacentElement('beforebegin', cd);
-      } else if(cd.parentElement === histCard.parentElement){
-        const kids = Array.from(cd.parentElement.children);
-        if(kids.indexOf(histCard) < kids.indexOf(cd)){
-          cd.insertAdjacentElement('afterend', histCard);
-        }
-      }
-      // Assicura che tutti i figli diretti di histCard siano visibili
-      Array.from(histCard.children).forEach(ch => {
-        if(ch.style && ch.style.display === 'none') ch.style.display = '';
-      });
-    }
-
-    // Nasconde la card Costo Reale / Simulatore quando si e' su Conti & Altro
-    const b1 = document.querySelector('nav button');
-    const isPage2 = !!(b1 && !b1.classList.contains('act'));
-    document.querySelectorAll('.card').forEach(card => {
-      const t = (card.textContent || '').toUpperCase();
-      if(t.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
-        card.style.display = isPage2 ? 'none' : '';
-      }
-    });
-  } catch(e){}
-}
+function normalizeReportAndCardsV218(){}
 
 
-function applyLayoutAndCleanV219(){
-  try{
-    // 1) Nasconde qualsiasi card/blocco relativo a Storico Raccolte / Ultimi Report / Tabella Uova
-    const tbl = document.getElementById('eggTbl');
-    if(tbl){
-      const c = tbl.closest('.card');
-      if(c) c.classList.add('show-egg-report-v224');
-    }
-    document.querySelectorAll('.card, .sec, div').forEach(el => {
-      if(el.id === 'autoCountdownCard' || el.closest('#autoCountdownCard')) return;
-      if(el.querySelector && el.querySelector('#autoCountdownCard')) return;
-      const txt = (el.textContent || '').toUpperCase();
-      const hasReportWords = txt.includes('STORICO RACCOLTE') || txt.includes('ULTIMI 7') || txt.includes('ULTIMI REPORT');
-      if(hasReportWords && (el.classList.contains('card') || el.querySelector('table'))){
-        el.classList.add('show-egg-report-v224');
-      }
-    });
-
-    // 2) Su Conti & Altro (e sezioni collegate), mette la parte Economica prima e il Mangime dopo
-    const t3 = document.getElementById('tab3');
-    const t2 = document.getElementById('tab2');
-    if(t3 && t3.parentElement){
-      t3.parentElement.style.display = 'flex';
-      t3.parentElement.style.flexDirection = 'column';
-      t3.classList.add('econ-first-v219');
-    }
-    if(t2){
-      t2.classList.add('feed-after-econ-v219');
-      // Se t2 e' annidato dentro t3, lo sposta subito dopo t3
-      if(t3 && t3.contains(t2)){
-        t3.insertAdjacentElement('afterend', t2);
-      }
-    }
-    document.querySelectorAll('.card').forEach(card => {
-      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').toUpperCase();
-      if(h.includes('MANGIME') && !h.includes('COUNTDOWN')){
-        card.classList.add('feed-after-econ-v219');
-      } else if(h.includes('CONTI') || h.includes('MOVIMENTI ECONOMICI') || h.includes('VENDITA UOVA') || h.includes('SPESA EXTRA')){
-        card.classList.add('econ-first-v219');
-      }
-    });
-  } catch(e){}
-}
+function applyLayoutAndCleanV219(){}
 
 
-function orderContiExactV221(){
-  try{
-    const rankMap = [
-      { key: 'CONTI & COSTO UOVO', order: 10 },
-      { key: 'REGISTRA VENDITA UOVA', order: 20 },
-      { key: 'MOVIMENTI ECONOMICI', order: 30 },
-      { key: 'REGISTRA SPESA EXTRA', order: 40 },
-      { key: 'STATO MANGIME', order: 50 },
-      { key: 'CARICO NUOVO SACCO', order: 60 },
-      { key: 'SACCHI & MOVIMENTI', order: 70 },
-      { key: 'COSTO REALE, PROIEZIONI & SIMULATORE', order: 80 },
-      { key: 'ASSISTENTE IA', order: 999 }
-    ];
-
-    const cards = Array.from(document.querySelectorAll('.card, details.ai-dropdown'));
-    cards.forEach(el => {
-      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
-      const full = (el.textContent || '').trim().toUpperCase();
-      const matched = rankMap.find(r => head.includes(r.key) || full.startsWith(r.key));
-      if(!matched) return;
-
-      el.style.order = String(matched.order);
-      if(el.parentElement){
-        el.parentElement.style.display = 'flex';
-        el.parentElement.style.flexDirection = 'column';
-      }
-
-      // Se e' l'Assistente IA, lo sposta fisicamente in fondo al contenitore padre per garantirne l'ultima posizione
-      if(matched.key === 'ASSISTENTE IA' && el.parentElement){
-        el.parentElement.appendChild(el);
-      }
-    });
-
-    // Assicura che Costo Reale / Simulatore resti visibile se fa parte della sequenza richiesta
-    document.querySelectorAll('.card').forEach(card => {
-      const t = (card.textContent || '').toUpperCase();
-      if(t.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
-        const b1 = document.querySelector('nav button');
-        const isContiPage = !!(b1 && !b1.classList.contains('act'));
-        card.style.display = isContiPage ? '' : 'none';
-      }
-    });
-  } catch(e){}
-}
+function orderContiExactV221(){}
 
 
-function applyCoopLayoutV222(){
-  try{
-    // A) Nasconde il report / storico raccolte nella prima pagina e ovunque compaia
-    const tbl = document.getElementById('eggTbl');
-    if(tbl){
-      const c = tbl.closest('.card, section, .sec');
-      if(c && c.id !== 'autoCountdownCard') c.classList.add('show-egg-report-v224');
-      else tbl.classList.add('show-egg-report-v224');
-    }
-
-    document.querySelectorAll('.card, .sec').forEach(box => {
-      if(box.id === 'autoCountdownCard' || box.querySelector('#autoCountdownCard')) return;
-      const h = ((box.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
-      const txt = (box.textContent || '').toUpperCase();
-      if(
-        h.includes('STORICO RACCOLTE') ||
-        h.includes('ULTIMI 7') ||
-        h.includes('ULTIMI REPORT') ||
-        (txt.includes('STORICO RACCOLTE') && box.querySelector('table'))
-      ){
-        box.classList.add('show-egg-report-v224');
-      }
-    });
-
-    // B) Ordina la pagina Conti & Altro secondo l'ordine delle 3 foto + IA all'ultimo posto
-    const orderRules = [
-      { match: 'CONTI & COSTO UOVO', ord: 10 },
-      { match: 'REGISTRA VENDITA UOVA', ord: 20 },
-      { match: 'MOVIMENTI ECONOMICI', ord: 30 },
-      { match: 'REGISTRA SPESA EXTRA', ord: 40 },
-      { match: 'STATO MANGIME', ord: 50 },
-      { match: 'CARICO NUOVO SACCO', ord: 60 },
-      { match: 'SACCHI & MOVIMENTI', ord: 70 },
-      { match: 'COSTO REALE, PROIEZIONI & SIMULATORE', ord: 80 },
-      { match: 'ASSISTENTE IA', ord: 999 }
-    ];
-
-    const parents = new Set();
-    document.querySelectorAll('.card, details.ai-dropdown, .sec').forEach(el => {
-      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
-      const firstLine = ((el.textContent || '').trim().split('\n')[0] || '').toUpperCase();
-      const found = orderRules.find(r => head.includes(r.match) || firstLine.includes(r.match));
-      if(!found) return;
-
-      el.style.order = String(found.ord);
-      if(el.parentElement){
-        el.parentElement.classList.add('coop-flex-col-v222');
-        parents.add(el.parentElement);
-      }
-      if(found.match === 'ASSISTENTE IA' && el.parentElement){
-        el.parentElement.appendChild(el);
-      }
-    });
-
-    parents.forEach(p => {
-      if(p && p.parentElement && (p.id === 'tab3' || p.id === 'tab2' || p.id === 'tab4')){
-        p.parentElement.classList.add('coop-flex-col-v222');
-      }
-    });
-  } catch(e){}
-}
+function applyCoopLayoutV222(){}
 
 
-function cleanCoopDomV223(){
-  try{
-    document.querySelectorAll('.card, .sec').forEach(el => {
-      const h = ((el.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
-      if(h.includes('STORICO RACCOLTE')){
-        el.style.display = 'none';
-      }
-    });
-    const b1 = document.querySelector('nav button');
-    const isP2 = !!(b1 && !b1.classList.contains('act'));
-    document.querySelectorAll('.card').forEach(card => {
-      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
-      if(h.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
-        card.style.display = isP2 ? 'none' : '';
-      }
-    });
-  } catch(e){}
-}
+function cleanCoopDomV223(){}
 
 
-function syncPollaioVsContiV224(){
-  try{
-    const b1 = document.querySelector('nav button');
-    const isPollaio = !b1 || b1.classList.contains('act');
-    const t1 = document.getElementById('tab1');
-    const t2 = document.getElementById('tab2');
-    const t3 = document.getElementById('tab3');
-    const t4 = document.getElementById('tab4');
-
-    if(t1){
-      t1.style.display = isPollaio ? 'block' : 'none';
-      t1.classList.toggle('act', isPollaio);
-      if(isPollaio){
-        // Riporta visibili tutte le card interne a #tab1 (registro uova, countdown, report)
-        t1.querySelectorAll('.card, table').forEach(el => {
-          if(el.style.display === 'none') el.style.display = '';
-        });
-      }
-    }
-
-    [t2, t3, t4].forEach(sec => {
-      if(!sec) return;
-      sec.style.display = isPollaio ? 'none' : 'block';
-      sec.classList.toggle('act', !isPollaio);
-    });
-  } catch(e){}
-}
+function syncPollaioVsContiV224(){}
 
 
-function enforcePollaioCleanV226(){
-  try{
-    const b1 = document.querySelector('nav button');
-    const isPollaio = !b1 || b1.classList.contains('act');
-    const cd = document.getElementById('autoCountdownCard');
-    const tbl = document.getElementById('eggTbl');
-    const histCard = tbl ? tbl.closest('.card') : null;
-
-    if(histCard){
-      histCard.style.display = isPollaio ? '' : 'none';
-      if(cd && histCard.parentElement === cd.parentElement){
-        const kids = Array.from(cd.parentElement.children);
-        if(kids.indexOf(histCard) > kids.indexOf(cd)){
-          cd.insertAdjacentElement('beforebegin', histCard);
-        }
-      }
-    }
-
-    const hideOnPollaioTitles = [
-      'CONTROLLI & MANUTENZIONE RAPIDA',
-      'COSTO REALE, PROIEZIONI & SIMULATORE',
-      'CONTI & COSTO UOVO',
-      'REGISTRA VENDITA UOVA',
-      'MOVIMENTI ECONOMICI',
-      'REGISTRA SPESA EXTRA',
-      'STATO MANGIME',
-      'CARICO NUOVO SACCO',
-      'SACCHI & MOVIMENTI',
-      'ASSISTENTE IA'
-    ];
-
-    document.querySelectorAll('.card, details.ai-dropdown').forEach(el => {
-      if(el === cd || el === histCard) return;
-      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
-      if(hideOnPollaioTitles.some(k => head.includes(k))){
-        el.style.display = isPollaio ? 'none' : '';
-      }
-    });
-  } catch(e){}
-}
+function enforcePollaioCleanV226(){}
 
 
 
@@ -1853,36 +1565,7 @@ function renderEggReportV228(){
   } catch(e){}
 }
 
-function finalizePollaioAndContiV227(){
-  try{
-    const b1 = document.querySelector('nav button');
-    const isPollaio = !b1 || b1.classList.contains('act');
-    const cd = document.getElementById('autoCountdownCard');
-
-    // Nasconde su Pollaio le card di Conti / Mangime / Simulatore / IA (incluso SACCHI & MOVIMENTI)
-    const hideOnPollaioTitles = [
-      'COSTO REALE, PROIEZIONI & SIMULATORE',
-      'SACCHI & MOVIMENTI',
-      'STATO MANGIME',
-      'CARICO NUOVO SACCO',
-      'SCARICO MANUALE MANGIME',
-      'CONTI & COSTO UOVO',
-      'REGISTRA VENDITA UOVA',
-      'MOVIMENTI ECONOMICI',
-      'REGISTRA SPESA EXTRA',
-      'ASSISTENTE IA'
-    ];
-
-    document.querySelectorAll('.card, details.ai-dropdown').forEach(card => {
-      if(card.id === 'eggReportCardV230' || card.id === 'eggReportCardV229' || card === cd) return;
-      const h = ((card.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
-      if(hideOnPollaioTitles.some(k => h.includes(k))){
-        card.classList.remove('hide-on-pollaio-v227'); card.style.display='block';
-        card.style.display = isPollaio ? 'none' : '';
-      }
-    });
-  } catch(e){}
-}
+function finalizePollaioAndContiV227(){}
 
 
 
@@ -2757,40 +2440,33 @@ function closeBackupModalV234(){
   if(m) m.classList.remove('open');
 }
 
-(function startLiveCountdownV238(){
-  if(window._coopLiveCdTimerV238) return;
-  window._coopLiveCdTimerV238 = setInterval(function(){
-    try{
-      if(typeof renderAutoCountdown === 'function') renderAutoCountdown();
-    }catch(e){}
-  }, 1000);
-})();
 
+function ensureEggReportOpenAndReadyV238(){}
+function keepEggReportVisibleAndUpdatedV238(){}
 
-function ensureEggReportOpenAndReadyV238(){
+function lockEggReportAboveCountdown(){
   try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
     const card = document.getElementById('eggReportCardV230');
+    const cd = document.getElementById('autoCountdownCard');
     if(card){
       card.classList.remove('hide-on-pollaio-v227');
-      card.style.display = 'block';
+      card.style.display = isPollaio ? 'block' : 'none';
+      if(isPollaio && cd && card.parentElement === cd.parentElement){
+        if(cd.previousElementSibling !== card){
+          cd.insertAdjacentElement('beforebegin', card);
+        }
+      }
     }
-    if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+    if(isPollaio && typeof renderEggReportV230 === 'function'){
+      renderEggReportV230();
+    }
   }catch(e){}
 }
-document.addEventListener('DOMContentLoaded', ensureEggReportOpenAndReadyV238);
-setTimeout(ensureEggReportOpenAndReadyV238, 0);
 
-
-function keepEggReportVisibleAndUpdatedV238(){
-  try{
-    const card = document.getElementById('eggReportCardV230');
-    if(card){
-      card.classList.remove('hide-on-pollaio-v227');
-      card.style.display = 'block';
-    }
-    if(typeof renderEggReportV230 === 'function') renderEggReportV230();
-  }catch(e){}
-}</script>
+setTimeout(lockEggReportAboveCountdown, 50);
+</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
