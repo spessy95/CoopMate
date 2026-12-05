@@ -559,7 +559,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.40';
+const APP_VERSION = '2.41';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2471,6 +2471,10 @@ function applyCleanPageOrder(){
     const cd = document.getElementById('autoCountdownCard');
     const moveCard = document.getElementById('moveCardTitle') ? document.getElementById('moveCardTitle').closest('.card') : null;
     const simCard = document.getElementById('simCard');
+    const maintCard = Array.from(document.querySelectorAll('.card')).find(c => {
+      const h2 = c.querySelector('h2');
+      return h2 && h2.textContent.includes('Controlli & Manutenzione Rapida');
+    });
 
     const t1 = document.getElementById('tab1');
     const t2 = document.getElementById('tab2');
@@ -2486,7 +2490,6 @@ function applyCleanPageOrder(){
       }else{
         t1.classList.remove('act');
         t1.style.display = 'none';
-        // Pagina 2: Conti (#tab3) sopra, Mangime (#tab2) sotto, IA & Altro (#tab4, #tab4_dup2) in fondo
         const anchor = t4.parentElement;
         if(anchor){
           [t3, t2, t4, t4d].forEach(s => {
@@ -2503,16 +2506,26 @@ function applyCleanPageOrder(){
     if(report){
       report.classList.remove('hide-on-pollaio-v227');
       report.style.display = isPollaio ? 'block' : 'none';
-      if(isPollaio && moveCard && report.parentElement === moveCard.parentElement && report.nextElementSibling !== moveCard){
-        report.insertAdjacentElement('afterend', moveCard);
+    }
+
+    if(isPollaio && cd){
+      if(report && report.parentElement === cd.parentElement && cd.previousElementSibling !== report){
+        cd.insertAdjacentElement('beforebegin', report);
       }
-      if(isPollaio && moveCard && cd && moveCard.parentElement === cd.parentElement && moveCard.nextElementSibling !== cd){
-        moveCard.insertAdjacentElement('afterend', cd);
+      const afterCd = (maintCard && maintCard.parentElement === cd.parentElement) ? maintCard : cd;
+      if(afterCd && cd.nextElementSibling !== maintCard && maintCard && maintCard.parentElement === cd.parentElement){
+        cd.insertAdjacentElement('afterend', maintCard);
+      }
+      if(moveCard && afterCd && moveCard.parentElement === afterCd.parentElement && afterCd.nextElementSibling !== moveCard){
+        afterCd.insertAdjacentElement('afterend', moveCard);
       }
     }
 
     if(simCard){
       simCard.style.display = isPollaio ? 'none' : 'block';
+      if(!isPollaio && t2 && t4 && simCard.parentElement === t2.parentElement){
+        t4.insertAdjacentElement('beforebegin', simCard);
+      }
     }
 
     document.querySelectorAll('.card').forEach(c => {
