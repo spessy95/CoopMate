@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CoopMate AI</title>
+<title>CoopMate</title>
 <style>
 :root{--bg:#121512;--card:#1c211c;--acc:#eab308;--acc2:#22c55e;--txt:#f3f4f6;--mut:#9ca3af;--bdr:#2e362e;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
@@ -40,7 +40,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </head>
 <body>
 <header>
-  <h1>🐔 CoopMate AI</h1>
+  <h1>🐔 CoopMate</h1>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
@@ -193,6 +193,10 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
         <input type="number" id="cfgCycleDays" min="1" onchange="saveCfg()">
       </div>
     </div>
+    <div style="margin-bottom:6px">
+      <label style="font-size:12px;color:var(--mut)">Avviso scorta minima mangime (kg)</label>
+      <input type="number" id="cfgMinFeed" min="0" step="1" onchange="saveCfg()">
+    </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
       <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> Scarico automatico mangime ogni giorno
     </label>
@@ -218,7 +222,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 const KEY = 'coopmate_v1';
 const today = () => new Date().toISOString().slice(0,10);
 const def = () => ({
-  cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:'',coopType:'mobile',cycleDays:3},snaps:[],
+  cfg:{hens:30,grams:120,autoFeed:true,lastAutoDate:'',coopType:'mobile',cycleDays:3,minFeedKg:10,simpleMode:false},snaps:[],care:[],
   eggs:[], moves:[], feed:[], sales:[], exp:[],
   apiKey:'', chat:[]
 });
@@ -331,11 +335,47 @@ function onCoopTypeChange(){
   document.getElementById('cfgCycleDays').value = (t==='mobile') ? 3 : 14;
   saveCfg();
 }
+
+function logCare(preset){
+  const inp = document.getElementById('careNote');
+  const txt = preset || (inp ? inp.value.trim() : '');
+  if(!txt) return;
+  db.care = [{id:Date.now(), txt, date:new Date().toLocaleDateString('it-IT')}, ...(db.care||[])].slice(0,8);
+  if(inp && !preset) inp.value = '';
+  save();
+}
+
+function renderCareAndAlerts(){
+  const minKg = Math.max(0, Number(db.cfg.minFeedKg ?? 10));
+  const mEl = document.getElementById('cfgMinFeed');
+  if(mEl) mEl.value = minKg;
+
+  const feedRem = (db.feed||[]).filter(x=>x.type==='in').reduce((s,x)=>s+(Number(x.remKg)||0),0);
+  const pEl = document.getElementById('projSummary');
+  if(pEl && feedRem <= minKg){
+    pEl.innerHTML += `<br><span style="color:var(--red);font-weight:700">⚠️ Scorta mangime sotto soglia (${feedRem.toFixed(1)} kg / min ${minKg} kg)!</span>`;
+  }
+
+  const cList = document.getElementById('careList');
+  if(cList){
+    const items = db.care || [];
+    cList.innerHTML = items.length
+      ? items.slice(0,4).map(c=>`• <b>${c.date}</b>: ${c.txt}`).join('<br>')
+      : 'Nessun controllo registrato';
+  }
+
+  const simC = document.getElementById('simCard');
+  if(simC){
+    simC.style.display = db.cfg.simpleMode ? 'none' : '';
+  }
+}
+
 function saveCfg(){
   db.cfg.hens = Math.max(1, Number(document.getElementById('cfgHens').value)||30);
   db.cfg.grams = Math.max(20, Number(document.getElementById('cfgGrams').value)||120);
   db.cfg.coopType = document.getElementById('cfgCoopType').value || 'mobile';
   db.cfg.cycleDays = Math.max(1, Number(document.getElementById('cfgCycleDays').value)||3);
+  db.cfg.minFeedKg = Math.max(0, Number(document.getElementById('cfgMinFeed')?.value)||0);
   db.cfg.autoFeed = document.getElementById('cfgAutoFeed').checked;
   save();
 }
@@ -401,7 +441,7 @@ async function askAI(){
   document.getElementById('kEggStock').textContent = Math.max(0, eggsTot - eggsOut);
   const costPerEgg = eggsTot>0 ? ((feedCost+expCost)/eggsTot).toFixed(2) : 'n/d';
 
-  const sys = `Sei CoopMate AI, assistente pratico per pollaio mobile e gestione ovaiole. Rispondi in italiano, chiaro e diretto. Contesto: ${hens} galline, consumo target ${db.cfg.grams}g/capo/gg, mangime residuo ${remKg.toFixed(1)}kg, uova raccolte ${eggsTot}, costo/uovo stimato ${costPerEgg}€, incassi ${revTot.toFixed(2)}€, spese ${((feedCost+expCost)).toFixed(2)}€.`;
+  const sys = `Sei CoopMate, assistente pratico per pollaio mobile e gestione ovaiole. Rispondi in italiano, chiaro e diretto. Contesto: ${hens} galline, consumo target ${db.cfg.grams}g/capo/gg, mangime residuo ${remKg.toFixed(1)}kg, uova raccolte ${eggsTot}, costo/uovo stimato ${costPerEgg}€, incassi ${revTot.toFixed(2)}€, spese ${((feedCost+expCost)).toFixed(2)}€.`;
 
   const parts = [{text: sys+'\n\nDomanda: '+prompt}];
   if(curPhoto) parts.push({inlineData:{mimeType:'image/jpeg', data:curPhoto}});
@@ -429,7 +469,69 @@ function renderChat(){
   ).join('');
 }
 
+
+function getAvgKgPrice(){
+  const lots = (db.feed||[]).filter(x=>x.type==='in' && (x.kg||0)>0 && (x.eur||0)>0);
+  if(!lots.length) return 0.85;
+  const totKg = lots.reduce((s,x)=>s+Number(x.kg||0),0);
+  const totEur = lots.reduce((s,x)=>s+Number(x.eur||0),0);
+  return totKg>0 ? totEur/totKg : 0.85;
+}
+
+function runSim(){
+  const h = Math.max(1, Number(document.getElementById('simHens')?.value) || db.cfg.hens || 12);
+  const grams = Math.max(20, Number(db.cfg.grams) || 120);
+  const eDay = Math.max(0, Number(document.getElementById('simEggsDay')?.value) || 0);
+  const kgEur = Math.max(0, Number(document.getElementById('simKgPrice')?.value) || getAvgKgPrice());
+  const dailyKg = (h * grams) / 1000;
+  const m30Kg = dailyKg * 30;
+  const m30Eur = m30Kg * kgEur;
+  const e30 = eDay * 30;
+  const costPerEgg = e30 > 0 ? (m30Eur / e30) : 0;
+  const sack17Days = dailyKg > 0 ? (17 / dailyKg) : 0;
+  const el = document.getElementById('simOut');
+  if(el){
+    el.innerHTML = `Con <b>${h} galline</b> e <b>${eDay} uova/gg</b>: in 30gg stimi <b>${Math.round(e30)} uova</b> e <b>${m30Kg.toFixed(1)} kg</b> mangime (<b>${m30Eur.toFixed(2)}€</b>). Costo mangime/uovo: <b>${costPerEgg.toFixed(2)}€</b> · Un sacco da 17 kg dura ~<b>${sack17Days.toFixed(1)} gg</b>.`;
+  }
+}
+
+function updateSimAndProj(){
+  const eggsTot = (db.eggs||[]).reduce((s,x)=>s+(Number(x.qty)||0),0);
+  const uniqueDays = new Set((db.eggs||[]).map(x=>x.date)).size;
+  const avgDaily = uniqueDays>0 ? (eggsTot / uniqueDays) : ((db.cfg.hens||12) * 0.65);
+  const kgPrice = getAvgKgPrice();
+  const dailyKg = ((db.cfg.hens||12) * (db.cfg.grams||120)) / 1000;
+  const expTot = (db.exp||[]).reduce((s,x)=>s+(Number(x.eur)||0),0);
+  const realCostPerEgg = eggsTot>0 ? (expTot / eggsTot) : (dailyKg>0 && avgDaily>0 ? (dailyKg*kgPrice)/avgDaily : 0);
+  const proj30Eggs = Math.round(avgDaily * 30);
+  const proj30Feed = (dailyKg * 30).toFixed(1);
+  const proj30Cost = (dailyKg * 30 * kgPrice).toFixed(2);
+  const feedRem = (db.feed||[]).filter(x=>x.type==='in').reduce((s,x)=>s+(Number(x.remKg)||0),0);
+  const autoDays = dailyKg>0 ? (feedRem / dailyKg).toFixed(1) : '—';
+
+  const cEl = document.getElementById('kRealEggCost');
+  const pEl = document.getElementById('kProj30Eggs');
+  const aEl = document.getElementById('kAvgDaily');
+  const sEl = document.getElementById('projSummary');
+  if(cEl) cEl.textContent = realCostPerEgg.toFixed(2) + '€';
+  if(pEl) pEl.textContent = proj30Eggs;
+  if(aEl) aEl.textContent = avgDaily.toFixed(1);
+  if(sEl){
+    sEl.innerHTML = `Proiezione 30gg: <b>${proj30Eggs} uova</b> · Mangime stimato: <b>${proj30Feed} kg</b> (<b>${proj30Cost}€</b> a ~<b>${kgPrice.toFixed(2)}€/kg</b>) · Scorta attuale: <b>${feedRem.toFixed(1)} kg</b> (~<b>${autoDays} gg</b>).`;
+  }
+
+  const hIn = document.getElementById('simHens');
+  const eIn = document.getElementById('simEggsDay');
+  const kIn = document.getElementById('simKgPrice');
+  if(hIn && !hIn.dataset.init){ hIn.value = db.cfg.hens || 12; hIn.dataset.init = '1'; }
+  if(eIn && !eIn.dataset.init){ eIn.value = Number(avgDaily.toFixed(1)) || 8; eIn.dataset.init = '1'; }
+  if(kIn && !kIn.dataset.init){ kIn.value = kgPrice.toFixed(2); kIn.dataset.init = '1'; }
+  runSim();
+}
+
 function render(){
+  updateSimAndProj();
+  renderCareAndAlerts();
   const hens = db.cfg.hens;
   document.getElementById('hdrBadge').textContent = hens + ' galline';
   document.getElementById('cfgHens').value = hens;
@@ -516,5 +618,37 @@ function render(){
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
 </script>
+<div class="card" id="careCard">
+  <h2>🩺 Controlli & Manutenzione Rapida</h2>
+  <div class="grid3" style="gap:6px;margin-bottom:8px">
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Cambio truciolo e nidi')">🪹 Truciolo</button>
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Pulizia abbeveratoi/mangiatoie')">💧 Acqua/Cibo</button>
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Controllo acari / antiparassitario')">🛡️ Antiparass.</button>
+  </div>
+  <div class="grid2" style="margin-bottom:6px">
+    <input type="text" id="careNote" placeholder="Altra nota (es. vitamine, controllo zampe)">
+    <button type="button" class="grn" onclick="logCare()">+ Registra</button>
+  </div>
+  <div id="careList" style="font-size:12px;color:var(--mut);line-height:1.45">Nessun controllo registrato</div>
+</div>
+
+<div class="card" id="simCard">
+  <h2>Costo Reale, Proiezioni & Simulatore</h2>
+  <div class="grid3" style="margin-bottom:8px">
+    <div class="kpi"><div class="v" id="kRealEggCost">0,00€</div><div class="l">Costo / Uovo</div></div>
+    <div class="kpi"><div class="v" id="kProj30Eggs">0</div><div class="l">Stima 30gg</div></div>
+    <div class="kpi"><div class="v" id="kAvgDaily">0.0</div><div class="l">Media / Giorno</div></div>
+  </div>
+  <div id="projSummary" style="font-size:12px;color:var(--mut);margin-bottom:10px;line-height:1.45"></div>
+  <div style="border-top:1px solid var(--bd);padding-top:10px">
+    <div style="font-size:12px;font-weight:600;margin-bottom:6px">🧪 Simulatore Scenari (non modifica i dati reali)</div>
+    <div class="grid3" style="gap:6px;margin-bottom:6px">
+      <div><label style="font-size:11px;color:var(--mut)">Galline</label><input type="number" id="simHens" min="1" oninput="runSim()"></div>
+      <div><label style="font-size:11px;color:var(--mut)">Uova / giorno</label><input type="number" id="simEggsDay" min="0" step="0.5" oninput="runSim()"></div>
+      <div><label style="font-size:11px;color:var(--mut)">Sacco / € al kg</label><input type="number" id="simKgPrice" min="0" step="0.05" oninput="runSim()"></div>
+    </div>
+    <div id="simOut" style="font-size:12px;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;line-height:1.45"></div>
+  </div>
+</div>
 </body>
 </html>

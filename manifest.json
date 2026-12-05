@@ -1,6 +1,6 @@
 {
-  "name": "CoopMate AI - Pollaio & Uova",
-  "short_name": "CoopMate AI",
+  "name": "CoopMate",
+  "short_name": "CoopMate",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#121512",
