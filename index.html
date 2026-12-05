@@ -47,7 +47,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.5</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.6</span>
   </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
@@ -231,7 +231,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -674,9 +674,26 @@ function getSeasonalMlWaterPerHen(dateObj){
   return 235;                                    // Primavera / Autunno (ml/gg)
 }
 
+
+function setWaterTankLiters(val){
+  try{
+    if(!db) return;
+    if(!db.cfg) db.cfg = {};
+    const num = Math.max(0, Number(val) || 0);
+    db.cfg.waterTankLiters = num;
+    if(typeof save === 'function') save();
+    else localStorage.setItem(KEY, JSON.stringify(db));
+    if(typeof renderSeasonalWaterCard === 'function') renderSeasonalWaterCard();
+    if(typeof showToast === 'function') showToast(num > 0 ? ('💧 Capacità acqua: ' + num + ' L') : '💧 Capacità acqua azzerata');
+  } catch(e){}
+}
+
 function renderSeasonalWaterCard(){
   try{
     const wEl = document.getElementById('seasonWaterStats');
+    const tInp = document.getElementById('cfgWaterTankL');
+    const curTank = Number(db && db.cfg && (db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL)) || 0;
+    if(tInp && document.activeElement !== tInp && curTank > 0 && tInp.value !== String(curTank)) tInp.value = curTank;
     if(!wEl) return;
 
     const now = new Date();
