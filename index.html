@@ -150,11 +150,15 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   .econ-first-v219 { order: 1 !important; }
   .feed-after-econ-v219 { order: 2 !important; }
 </style>
+<style id="coopV222FixCss">
+  .hide-report-v222 { display: none !important; }
+  .coop-flex-col-v222 { display: flex !important; flex-direction: column !important; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.21</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.22</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -407,7 +411,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.21';
+const APP_VERSION = '2.22';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1427,7 +1431,71 @@ function orderContiExactV221(){
   } catch(e){}
 }
 
+
+function applyCoopLayoutV222(){
+  try{
+    // A) Nasconde il report / storico raccolte nella prima pagina e ovunque compaia
+    const tbl = document.getElementById('eggTbl');
+    if(tbl){
+      const c = tbl.closest('.card, section, .sec');
+      if(c && c.id !== 'autoCountdownCard') c.classList.add('hide-report-v222');
+      else tbl.classList.add('hide-report-v222');
+    }
+
+    document.querySelectorAll('.card, .sec').forEach(box => {
+      if(box.id === 'autoCountdownCard' || box.querySelector('#autoCountdownCard')) return;
+      const h = ((box.querySelector('h1, h2, h3') || {}).textContent || '').trim().toUpperCase();
+      const txt = (box.textContent || '').toUpperCase();
+      if(
+        h.includes('STORICO RACCOLTE') ||
+        h.includes('ULTIMI 7') ||
+        h.includes('ULTIMI REPORT') ||
+        (txt.includes('STORICO RACCOLTE') && box.querySelector('table'))
+      ){
+        box.classList.add('hide-report-v222');
+      }
+    });
+
+    // B) Ordina la pagina Conti & Altro secondo l'ordine delle 3 foto + IA all'ultimo posto
+    const orderRules = [
+      { match: 'CONTI & COSTO UOVO', ord: 10 },
+      { match: 'REGISTRA VENDITA UOVA', ord: 20 },
+      { match: 'MOVIMENTI ECONOMICI', ord: 30 },
+      { match: 'REGISTRA SPESA EXTRA', ord: 40 },
+      { match: 'STATO MANGIME', ord: 50 },
+      { match: 'CARICO NUOVO SACCO', ord: 60 },
+      { match: 'SACCHI & MOVIMENTI', ord: 70 },
+      { match: 'COSTO REALE, PROIEZIONI & SIMULATORE', ord: 80 },
+      { match: 'ASSISTENTE IA', ord: 999 }
+    ];
+
+    const parents = new Set();
+    document.querySelectorAll('.card, details.ai-dropdown, .sec').forEach(el => {
+      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
+      const firstLine = ((el.textContent || '').trim().split('\n')[0] || '').toUpperCase();
+      const found = orderRules.find(r => head.includes(r.match) || firstLine.includes(r.match));
+      if(!found) return;
+
+      el.style.order = String(found.ord);
+      if(el.parentElement){
+        el.parentElement.classList.add('coop-flex-col-v222');
+        parents.add(el.parentElement);
+      }
+      if(found.match === 'ASSISTENTE IA' && el.parentElement){
+        el.parentElement.appendChild(el);
+      }
+    });
+
+    parents.forEach(p => {
+      if(p && p.parentElement && (p.id === 'tab3' || p.id === 'tab2' || p.id === 'tab4')){
+        p.parentElement.classList.add('coop-flex-col-v222');
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ applyCoopLayoutV222(); }catch(e){}
   try{ orderContiExactV221(); }catch(e){}
   try{ applyLayoutAndCleanV219(); }catch(e){}
   try{ normalizeReportAndCardsV218(); }catch(e){}
@@ -1663,6 +1731,13 @@ async function forceAppUpdate(){
   const run = () => { try{ orderContiExactV221(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
   else setTimeout(run, 50);
+})();
+
+
+(function bootV222(){
+  const run = () => { try{ applyCoopLayoutV222(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 60));
+  else setTimeout(run, 60);
 })();
 
 </script>
