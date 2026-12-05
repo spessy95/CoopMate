@@ -302,7 +302,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.37</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.38</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -361,6 +361,15 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <div class="rep-kpi"><div class="v" id="repTotV230">0</div><div class="l">Uova Totali</div></div>
       <div class="rep-kpi"><div class="v" id="repAvgV230">0.0</div><div class="l">Media / Giorno</div></div>
       <div class="rep-kpi"><div class="v" id="repResaV230">0%</div><div class="l">Resa Media</div></div>
+    </div>
+    <div class="rep-kpis" style="margin-top:8px">
+      <div class="rep-kpi"><div class="v" id="repFeedKgV238">0.0 kg</div><div class="l">Mangime Stima</div></div>
+      <div class="rep-kpi"><div class="v" id="repFeedCostV238">0.00 €</div><div class="l">Costo Mangime</div></div>
+      <div class="rep-kpi"><div class="v" id="repCostEggV238">0.00 €</div><div class="l">Costo / Uovo</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;margin-bottom:8px;flex-wrap:wrap">
+      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" onclick="shareEggReportV238()">📤 Condividi Report</button>
+      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" onclick="downloadEggReportCsvV238()">📥 Scarica CSV</button>
     </div>
     <table>
       <thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead>
@@ -552,7 +561,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.37';
+const APP_VERSION = '2.38';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2021,6 +2030,140 @@ function syncEggReportV232(){
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
+  } catch(e){}
+}
+
+
+var lastEggReportSummaryV238 = null;
+
+function getAvgFeedPricePerKgV238(){
+  try{
+    const feeds = (typeof db !== 'undefined' && db && Array.isArray(db.feed)) ? db.feed : [];
+    const ins = feeds.filter(f => f && f.type === 'in' && Number(f.kg) > 0 && Number(f.price) > 0);
+    if(!ins.length) return 0.65;
+    const totKg = ins.reduce((s, f) => s + Number(f.kg), 0);
+    const totEur = ins.reduce((s, f) => s + Number(f.price), 0);
+    return totKg > 0 ? (totEur / totKg) : 0.65;
+  } catch(e){
+    return 0.65;
+  }
+}
+
+function buildEggReportSummaryV238(){
+  const periods = [
+    { id: '7d', label: '7 Giorni', days: 7 },
+    { id: 'week', label: 'Settimanale', days: 7 },
+    { id: 'month', label: 'Mensile', days: 30 },
+    { id: 'year', label: 'Annuale', days: 365 }
+  ];
+  const curP = periods.find(x => x.id === (typeof coopReportPeriodV230 !== 'undefined' ? coopReportPeriodV230 : '7d')) || periods[0];
+  const now = new Date();
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
+  cutoff.setHours(0, 0, 0, 0);
+
+  const eggs = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
+  const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+
+  const items = eggs.filter(r => {
+    if(!r) return false;
+    const dt = (typeof parseEggDateV230 === 'function') ? parseEggDateV230(r.date) : new Date(r.date);
+    if(!dt || isNaN(dt.getTime())) return true;
+    dt.setHours(0, 0, 0, 0);
+    return dt >= cutoff;
+  });
+
+  const totEggs = items.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+  const avgEggs = totEggs / curP.days;
+  const resaMed = Math.min(100, Math.round((avgEggs / hens) * 100));
+
+  // Stima consumo mangime (135g/gallina/giorno in inverno o valore configurato se presente)
+  const gPerHen = Number(db && db.cfg && db.cfg.feedGramsPerHen) || 135;
+  const feedKg = (hens * gPerHen * curP.days) / 1000;
+  const priceKg = getAvgFeedPricePerKgV238();
+  const feedCost = feedKg * priceKg;
+  const costPerEgg = totEggs > 0 ? (feedCost / totEggs) : 0;
+
+  const summary = {
+    periodLabel: curP.label,
+    days: curP.days,
+    totEggs,
+    avgEggs,
+    resaMed,
+    feedKg,
+    priceKg,
+    feedCost,
+    costPerEgg,
+    items
+  };
+  lastEggReportSummaryV238 = summary;
+  return summary;
+}
+
+function updateEggReportCostsUiV238(){
+  try{
+    const s = buildEggReportSummaryV238();
+    const kgEl = document.getElementById('repFeedKgV238');
+    const costEl = document.getElementById('repFeedCostV238');
+    const eggCostEl = document.getElementById('repCostEggV238');
+    if(kgEl) kgEl.textContent = `${s.feedKg.toFixed(1)} kg`;
+    if(costEl) costEl.textContent = `${s.feedCost.toFixed(2)} €`;
+    if(eggCostEl) eggCostEl.textContent = s.totEggs > 0 ? `${s.costPerEgg.toFixed(2)} €` : '—';
+  } catch(e){}
+}
+
+function formatEggReportTextV238(){
+  const s = buildEggReportSummaryV238();
+  const lines = [
+    `🐔 CoopMate — Report Uova (${s.periodLabel}, ${s.days} gg)`,
+    `• Uova totali: ${s.totEggs} (media ${s.avgEggs.toFixed(1)}/gg · resa ${s.resaMed}%)`,
+    `• Mangime stimato: ${s.feedKg.toFixed(1)} kg a ${s.priceKg.toFixed(2)} €/kg (${s.feedCost.toFixed(2)} €)`,
+    `• Costo medio per uovo: ${s.totEggs > 0 ? s.costPerEgg.toFixed(2) + ' €' : 'N/D'}`
+  ];
+  return lines.join('\n');
+}
+
+async function shareEggReportV238(){
+  try{
+    const txt = formatEggReportTextV238();
+    if(navigator.share){
+      await navigator.share({ title: 'Report CoopMate', text: txt });
+      return;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(txt);
+      if(typeof showToast === 'function') showToast('📋 Report copiato negli appunti');
+      return;
+    }
+    alert(txt);
+  } catch(e){}
+}
+
+function downloadEggReportCsvV238(){
+  try{
+    const s = buildEggReportSummaryV238();
+    const rows = [
+      ['Periodo', 'Giorni', 'Uova Totali', 'Media Giorno', 'Resa %', 'Mangime Stimato (kg)', 'Prezzo Medio (EUR/kg)', 'Costo Mangime (EUR)', 'Costo Medio Uovo (EUR)'],
+      [s.periodLabel, s.days, s.totEggs, s.avgEggs.toFixed(1), s.resaMed, s.feedKg.toFixed(2), s.priceKg.toFixed(2), s.feedCost.toFixed(2), s.totEggs > 0 ? s.costPerEgg.toFixed(2) : '0.00'],
+      [],
+      ['Data', 'Uova', 'Resa %']
+    ];
+    s.items.forEach(r => {
+      const q = Number(r.qty) || 0;
+      const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+      const resa = Math.min(100, Math.round((q / hens) * 100));
+      rows.push([r.date || '', q, resa]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `coopmate_report_${s.periodLabel.toLowerCase().replace(/\s+/g, '_')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    if(typeof showToast === 'function') showToast('📥 Report CSV scaricato');
   } catch(e){}
 }
 
