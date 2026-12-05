@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CoopMate AI</title>
+<style>
+:root{--bg:#121512;--card:#1c211c;--acc:#eab308;--acc2:#22c55e;--txt:#f3f4f6;--mut:#9ca3af;--bdr:#2e362e;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:76px;font-size:15px}
+header{background:var(--card);padding:12px 14px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+header h1{font-size:18px;color:var(--acc);letter-spacing:.3px}
+.badge{background:#293029;color:var(--acc2);padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700}
+.sec{display:none;padding:12px}.sec.act{display:block}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;color:var(--mut);text-transform:uppercase;margin-bottom:8px;letter-spacing:.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.kpi{background:#151915;border:1px solid var(--bdr);border-radius:10px;padding:10px;text-align:center}
+.kpi .v{font-size:20px;font-weight:800;color:var(--acc)}.kpi .l{font-size:11px;color:var(--mut);margin-top:2px}
+input,select,textarea{width:100%;background:#111411;border:1px solid var(--bdr);color:var(--txt);padding:10px;border-radius:8px;font-size:15px;margin-bottom:8px}
+button{background:var(--acc);color:#111;border:none;padding:11px 12px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+button.sec-btn{background:#2a312a;color:var(--txt)}
+button.grn{background:var(--acc2);color:#09150c}
+button.red{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:7px 5px;border-bottom:1px solid var(--bdr);text-align:left}
+th{color:var(--mut);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bdr);display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+nav button{background:none;color:var(--mut);border-radius:0;padding:10px 4px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c17}
+.chip{display:inline-block;background:#262d26;border:1px solid var(--bdr);padding:6px 10px;border-radius:16px;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
+.msg{padding:9px 11px;border-radius:10px;margin-bottom:8px;font-size:14px;line-height:1.4;white-space:pre-wrap}
+.msg.u{background:#283028;margin-left:18%}.msg.a{background:#181e18;border:1px solid var(--bdr);margin-right:10%}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐔 CoopMate AI</h1>
+  <span class="badge" id="hdrBadge">30 galline</span>
+</header>
+
+<section id="tab1" class="sec act">
+  <div class="card">
+    <h2>Riepilogo Giornaliero</h2>
+    <div class="grid3">
+      <div class="kpi"><div class="v" id="kEggsToday">0</div><div class="l">Uova Oggi</div></div>
+      <div class="kpi"><div class="v" id="kLayRate">0%</div><div class="l">Resa Branco</div></div>
+      <div class="kpi"><div class="v" id="kMoveDays">0g</div><div class="l">Da Spostam.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Raccolta Uova Rapida</h2>
+    <div class="grid3" style="margin-bottom:8px">
+      <button onclick="addEggs(1)">+1 Uovo</button>
+      <button onclick="addEggs(6)">+6 (1 Scat.)</button>
+      <button onclick="addEggs(10)">+10 Uova</button>
+    </div>
+    <div class="row">
+      <input type="number" id="eggCustom" placeholder="Altra quantità (es. 24)" style="margin:0">
+      <button class="grn" style="width:auto;white-space:nowrap" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)">Salva</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Pollaio Mobile & Pascolo</h2>
+    <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px">Nessuno spostamento registrato</p>
+    <div class="row">
+      <input type="text" id="pastureNote" placeholder="Zona / Note (es. Lato sud frutteto)" style="margin:0">
+      <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="logMove()">🚜 Spostato Ora</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Storico Raccolte (Ultime 7)</h2>
+    <table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
+  </div>
+</section>
+
+<section id="tab2" class="sec">
+  <div class="card">
+    <h2>Stato Mangime</h2>
+    <div class="grid3">
+      <div class="kpi"><div class="v" id="kFeedKg">0</div><div class="l">Kg Residui</div></div>
+      <div class="kpi"><div class="v" id="kFeedDays">0g</div><div class="l">Autonomia</div></div>
+      <div class="kpi"><div class="v" id="kFeedCost">0€</div><div class="l">Speso Sacchi</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Carico Nuovo Sacco</h2>
+    <input type="text" id="fName" placeholder="Tipo / Marca (es. Mangime ovaiolo bio)">
+    <div class="grid2">
+      <input type="number" id="fKg" placeholder="Peso sacco (kg, es. 25)" step="0.1">
+      <input type="number" id="fPrice" placeholder="Prezzo sacco (€)" step="0.01">
+    </div>
+    <button class="grn" onclick="addFeed()">+ Aggiungi Sacco a Magazzino</button>
+  </div>
+  <div class="card">
+    <h2>Scarico Manuale Mangime</h2>
+    <div class="row">
+      <input type="number" id="fUseKg" placeholder="Kg consumati (es. 3.6)" step="0.1" style="margin:0">
+      <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="useFeed()">Scarica Kg</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Sacchi & Movimenti</h2>
+    <table><thead><tr><th>Mangime</th><th>Residuo</th><th>€/kg</th><th></th></tr></thead><tbody id="feedTbl"></tbody></table>
+  </div>
+</section>
+
+<section id="tab3" class="sec">
+  <div class="card">
+    <h2>Conti & Costo Uovo</h2>
+    <div class="grid2" style="margin-bottom:8px">
+      <div class="kpi"><div class="v" id="kEggCost">0.00€</div><div class="l">Costo / Uovo</div></div>
+      <div class="kpi"><div class="v" id="kNetProfit">0.00€</div><div class="l">Utile Netto</div></div>
+    </div>
+    <div class="grid2">
+      <div class="kpi"><div class="v" id="kEggsTot">0</div><div class="l">Uova Raccolte</div></div>
+      <div class="kpi"><div class="v" id="kRevTot">0.00€</div><div class="l">Incassi Vendite</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Registra Vendita Uova</h2>
+    <div class="grid2">
+      <input type="number" id="sQty" placeholder="N° uova vendute (es. 12)">
+      <input type="number" id="sEur" placeholder="Incasso totale (€)" step="0.01">
+    </div>
+    <input type="text" id="sNote" placeholder="Cliente / Note (es. Confezione 12 - Marco)">
+    <button class="grn" onclick="addSale()">+ Registra Vendita</button>
+  </div>
+  <div class="card">
+    <h2>Registra Spesa Extra (Lettiera / Varie)</h2>
+    <div class="grid2">
+      <input type="number" id="xEur" placeholder="Importo spesa (€)" step="0.01">
+      <input type="text" id="xNote" placeholder="Voce (es. Truciolo / Integratore)">
+    </div>
+    <button class="sec-btn" onclick="addExpense()">+ Registra Spesa</button>
+  </div>
+  <div class="card">
+    <h2>Movimenti Economici</h2>
+    <table><thead><tr><th>Voce</th><th>Tipo</th><th>€</th><th></th></tr></thead><tbody id="finTbl"></tbody></table>
+  </div>
+</section>
+
+<section id="tab4" class="sec">
+  <div class="card">
+    <h2>Assistente IA CoopMate (Gemini)</h2>
+    <input type="password" id="apiKeyInp" placeholder="Incolla chiave API Gemini (AIza...)" onchange="saveKey()">
+    <div class="row" style="margin-bottom:8px">
+      <button class="sec-btn" style="width:auto" onclick="document.getElementById('camInp').click()">📷 Foto</button>
+      <button class="sec-btn" style="width:auto" id="micBtn" onclick="toggleVoice()">🎤 Voce</button>
+      <input type="text" id="aiInp" placeholder="Chiedi al pollaio (es. gusci sottili o consumo)" style="margin:0">
+      <button style="width:auto" onclick="askAI()">Invia</button>
+    </div>
+    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
+    <img id="photoPrev" style="display:none;max-height:150px;border-radius:8px;margin-bottom:8px;border:1px solid var(--bdr)">
+    <div>
+      <span class="chip" onclick="quickAsk('Analizza resa uova, mangime residuo e margine attuale e dammi 3 consigli pratici.')">📊 Analisi Stato</span>
+      <span class="chip" onclick="quickAsk('Come regolo la razione e il calcio se noto gusci fragili o cali di deposizione?')">🥚 Gusci & Razione</span>
+      <span class="chip" onclick="quickAsk('Ogni quanto spostare un pollaio mobile su erba e quali controlli fare sul branco?')">🚜 Gestione Mobile</span>
+    </div>
+    <div id="chatBox" style="margin-top:10px;max-height:260px;overflow-y:auto"></div>
+  </div>
+  <div class="card">
+    <h2>Impostazioni Branco</h2>
+    <div class="grid2">
+      <div><label style="font-size:12px;color:var(--mut)">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
+      <div><label style="font-size:12px;color:var(--mut)">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
+    </div>
+    <div class="row">
+      <button class="sec-btn" onclick="exportData()">⬇️ Backup JSON</button>
+      <button class="sec-btn" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
+      <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</section>
+
+<nav>
+  <button class="act" onclick="goTab(1,this)">🥚<span>Oggi</span></button>
+  <button onclick="goTab(2,this)">🌾<span>Mangime</span></button>
+  <button onclick="goTab(3,this)">💶<span>Conti</span></button>
+  <button onclick="goTab(4,this)">🤖<span>IA & App</span></button>
+</nav>
+<script>
+const KEY = 'coopmate_v1';
+const today = () => new Date().toISOString().slice(0,10);
+const def = () => ({
+  cfg:{hens:30,grams:120},
+  eggs:[], moves:[], feed:[], sales:[], exp:[],
+  apiKey:'', chat:[]
+});
+let db = load();
+let curPhoto = null;
+
+function load(){
+  try{ return {...def(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; }
+  catch{ return def(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+
+function goTab(n,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('act'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));
+  document.getElementById('tab'+n).classList.add('act');
+  if(btn) btn.classList.add('act');
+}
+
+function addEggs(q){
+  q = Math.round(Number(q)||0);
+  if(q<=0) return;
+  const d = today();
+  const row = db.eggs.find(x=>x.date===d);
+  if(row) row.qty += q;
+  else db.eggs.unshift({id:Date.now(), date:d, qty:q});
+  document.getElementById('eggCustom').value='';
+  save();
+}
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); }
+
+function logMove(){
+  const note = document.getElementById('pastureNote').value.trim() || 'Nuova piazzola';
+  db.moves.unshift({id:Date.now(), ts:Date.now(), note});
+  document.getElementById('pastureNote').value='';
+  save();
+}
+
+function addFeed(){
+  const name = document.getElementById('fName').value.trim() || 'Mangime ovaiolo';
+  const kg = Number(document.getElementById('fKg').value)||0;
+  const price = Number(document.getElementById('fPrice').value)||0;
+  if(kg<=0) return;
+  db.feed.unshift({id:Date.now(), type:'in', name, kg, remKg:kg, price, date:today()});
+  ['fName','fKg','fPrice'].forEach(id=>document.getElementById(id).value='');
+  save();
+}
+function useFeed(){
+  let need = Number(document.getElementById('fUseKg').value)||0;
+  if(need<=0) return;
+  const usedTot = need;
+  for(const b of db.feed){
+    if(b.type==='in' && b.remKg>0 && need>0){
+      const take = Math.min(b.remKg, need);
+      b.remKg = Number((b.remKg - take).toFixed(2));
+      need = Number((need - take).toFixed(2));
+    }
+  }
+  db.feed.unshift({id:Date.now(), type:'out', name:'Consumo diretto', kg:usedTot, remKg:0, price:0, date:today()});
+  document.getElementById('fUseKg').value='';
+  save();
+}
+function delFeed(id){ db.feed = db.feed.filter(x=>x.id!==id); save(); }
+
+function addSale(){
+  const qty = Math.round(Number(document.getElementById('sQty').value)||0);
+  const eur = Number(document.getElementById('sEur').value)||0;
+  const note = document.getElementById('sNote').value.trim() || 'Vendita uova';
+  if(qty<=0 || eur<=0) return;
+  db.sales.unshift({id:Date.now(), qty, eur, note, date:today()});
+  ['sQty','sEur','sNote'].forEach(id=>document.getElementById(id).value='');
+  save();
+}
+function addExpense(){
+  const eur = Number(document.getElementById('xEur').value)||0;
+  const note = document.getElementById('xNote').value.trim() || 'Spesa varia';
+  if(eur<=0) return;
+  db.exp.unshift({id:Date.now(), eur, note, date:today()});
+  ['xEur','xNote'].forEach(id=>document.getElementById(id).value='');
+  save();
+}
+function delSale(id){ db.sales = db.sales.filter(x=>x.id!==id); save(); }
+function delExp(id){ db.exp = db.exp.filter(x=>x.id!==id); save(); }
+
+function saveCfg(){
+  db.cfg.hens = Math.max(1, Number(document.getElementById('cfgHens').value)||30);
+  db.cfg.grams = Math.max(20, Number(document.getElementById('cfgGrams').value)||120);
+  save();
+}
+function saveKey(){ db.apiKey = document.getElementById('apiKeyInp').value.trim(); save(); }
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'coopmate-backup-'+today()+'.json';
+  a.click();
+}
+function importData(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { try{ db={...def(),...JSON.parse(r.result)}; save(); alert('Backup ripristinato'); }catch{ alert('File non valido'); } };
+  r.readAsText(f);
+}
+
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return alert('Riconoscimento vocale non supportato su questo browser.');
+  const rec = new SR(); rec.lang = 'it-IT';
+  const btn = document.getElementById('micBtn'); btn.textContent = '🔴 Ascolto...';
+  rec.onresult = ev => {
+    const txt = ev.results[0][0].transcript;
+    const m = txt.match(/(\d+)\s*uov/i);
+    if(m && /raccolt|pres|fatt/i.test(txt)) addEggs(Number(m[1]));
+    else document.getElementById('aiInp').value = txt;
+  };
+  rec.onend = () => btn.textContent = '🎤 Voce';
+  rec.start();
+}
+
+function onPhoto(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    curPhoto = r.result.split(',')[1];
+    const img = document.getElementById('photoPrev');
+    img.src = r.result; img.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+function quickAsk(t){ document.getElementById('aiInp').value = t; askAI(); }
+
+async function askAI(){
+  const inp = document.getElementById('aiInp');
+  const prompt = inp.value.trim() || (curPhoto ? 'Analizza questa foto dal pollaio e dimmi cosa controllare.' : '');
+  if(!prompt && !curPhoto) return;
+  if(!db.apiKey) return alert('Inserisci prima la chiave API Gemini nella sezione IA.');
+
+  db.chat.push({role:'u', text:prompt+(curPhoto?' [📷 Foto]':'')});
+  inp.value=''; renderChat();
+
+  const hens = db.cfg.hens;
+  const remKg = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.remKg,0);
+  const eggsTot = db.eggs.reduce((s,x)=>s+x.qty,0);
+  const feedCost = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.price,0);
+  const expCost = db.exp.reduce((s,x)=>s+x.eur,0);
+  const revTot = db.sales.reduce((s,x)=>s+x.eur,0);
+  const costPerEgg = eggsTot>0 ? ((feedCost+expCost)/eggsTot).toFixed(2) : 'n/d';
+
+  const sys = `Sei CoopMate AI, assistente pratico per pollaio mobile e gestione ovaiole. Rispondi in italiano, chiaro e diretto. Contesto: ${hens} galline, consumo target ${db.cfg.grams}g/capo/gg, mangime residuo ${remKg.toFixed(1)}kg, uova raccolte ${eggsTot}, costo/uovo stimato ${costPerEgg}€, incassi ${revTot.toFixed(2)}€, spese ${((feedCost+expCost)).toFixed(2)}€.`;
+
+  const parts = [{text: sys+'\n\nDomanda: '+prompt}];
+  if(curPhoto) parts.push({inlineData:{mimeType:'image/jpeg', data:curPhoto}});
+
+  try{
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(db.apiKey)}`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user', parts}]})
+    });
+    const data = await res.json();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || data.error?.message || 'Nessuna risposta';
+    db.chat.push({role:'a', text:reply});
+  }catch(err){
+    db.chat.push({role:'a', text:'Errore di rete: '+err.message});
+  }
+  curPhoto = null;
+  document.getElementById('photoPrev').style.display='none';
+  document.getElementById('camInp').value='';
+  save();
+}
+
+function renderChat(){
+  document.getElementById('chatBox').innerHTML = db.chat.slice(-12).map(m=>
+    `<div class="msg ${m.role}">${m.text.replace(/</g,'&lt;')}</div>`
+  ).join('');
+}
+
+function render(){
+  const hens = db.cfg.hens;
+  document.getElementById('hdrBadge').textContent = hens + ' galline';
+  document.getElementById('cfgHens').value = hens;
+  document.getElementById('cfgGrams').value = db.cfg.grams;
+  document.getElementById('apiKeyInp').value = db.apiKey || '';
+
+  const d = today();
+  const todayEggs = db.eggs.find(x=>x.date===d)?.qty || 0;
+  const layPct = Math.round((todayEggs / hens) * 100);
+  document.getElementById('kEggsToday').textContent = todayEggs;
+  document.getElementById('kLayRate').textContent = layPct + '%';
+
+  if(db.moves.length){
+    const days = Math.floor((Date.now() - db.moves[0].ts)/86400000);
+    document.getElementById('kMoveDays').textContent = days + 'g';
+    document.getElementById('moveInfo').textContent = `Ultimo spostamento: ${new Date(db.moves[0].ts).toLocaleDateString('it-IT')} (${days}g fa) — ${db.moves[0].note}`;
+  } else {
+    document.getElementById('kMoveDays').textContent = '—';
+  }
+
+  document.getElementById('eggTbl').innerHTML = db.eggs.slice(0,7).map(r=>
+    `<tr><td>${r.date}</td><td><b>${r.qty}</b></td><td>${Math.round(r.qty/hens*100)}%</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="delEgg(${r.id})">✕</button></td></tr>`
+  ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessuna raccolta</td></tr>';
+
+  const remKg = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.remKg,0);
+  const dailyKg = (hens * db.cfg.grams) / 1000;
+  const autoDays = dailyKg>0 ? Math.floor(remKg / dailyKg) : 0;
+  const feedCost = db.feed.filter(x=>x.type==='in').reduce((s,x)=>s+x.price,0);
+  document.getElementById('kFeedKg').textContent = remKg.toFixed(1) + 'kg';
+  document.getElementById('kFeedDays').textContent = autoDays + 'g';
+  document.getElementById('kFeedCost').textContent = feedCost.toFixed(0) + '€';
+
+  document.getElementById('feedTbl').innerHTML = db.feed.slice(0,10).map(f=>
+    f.type==='in'
+      ? `<tr><td>${f.name}</td><td><b>${f.remKg.toFixed(1)}</b>/${f.kg}kg</td><td>${(f.price/f.kg).toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="delFeed(${f.id})">✕</button></td></tr>`
+      : `<tr><td><i>${f.name}</i></td><td>-${f.kg}kg</td><td>—</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="delFeed(${f.id})">✕</button></td></tr>`
+  ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento mangime</td></tr>';
+
+  const eggsTot = db.eggs.reduce((s,x)=>s+x.qty,0);
+  const expCost = db.exp.reduce((s,x)=>s+x.eur,0);
+  const totCost = feedCost + expCost;
+  const revTot = db.sales.reduce((s,x)=>s+x.eur,0);
+  const net = revTot - totCost;
+  const unitCost = eggsTot>0 ? (totCost/eggsTot).toFixed(2)+'€' : '—';
+
+  document.getElementById('kEggCost').textContent = unitCost;
+  document.getElementById('kNetProfit').textContent = (net>=0?'+':'')+net.toFixed(2)+'€';
+  document.getElementById('kNetProfit').style.color = net>=0 ? 'var(--acc2)' : 'var(--red)';
+  document.getElementById('kEggsTot').textContent = eggsTot;
+  document.getElementById('kRevTot').textContent = revTot.toFixed(2)+'€';
+
+  const finRows = [
+    ...db.sales.map(s=>({id:s.id,t:'sale',note:s.note+' ('+s.qty+' u.)',eur:s.eur})),
+    ...db.exp.map(x=>({id:x.id,t:'exp',note:x.note,eur:-x.eur}))
+  ].slice(0,10);
+  document.getElementById('finTbl').innerHTML = finRows.map(r=>
+    `<tr><td>${r.note}</td><td>${r.t==='sale'?'🟢 Vendita':'🔴 Spesa'}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
+  ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
+
+  renderChat();
+}
+
+render();
+</script>
+</body>
+</html>
