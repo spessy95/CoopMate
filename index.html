@@ -144,11 +144,17 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     cursor: pointer;
   }
 </style>
+<style id="coopV219CleanCss">
+  .hide-egg-report-v219 { display: none !important; }
+  #tab3, #tab2, #tab4 { flex-direction: column; }
+  .econ-first-v219 { order: 1 !important; }
+  .feed-after-econ-v219 { order: 2 !important; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.18</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.19</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -401,7 +407,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.18';
+const APP_VERSION = '2.19';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1330,7 +1336,53 @@ function normalizeReportAndCardsV218(){
   } catch(e){}
 }
 
+
+function applyLayoutAndCleanV219(){
+  try{
+    // 1) Nasconde qualsiasi card/blocco relativo a Storico Raccolte / Ultimi Report / Tabella Uova
+    const tbl = document.getElementById('eggTbl');
+    if(tbl){
+      const c = tbl.closest('.card');
+      if(c) c.classList.add('hide-egg-report-v219');
+    }
+    document.querySelectorAll('.card, .sec, div').forEach(el => {
+      if(el.id === 'autoCountdownCard' || el.closest('#autoCountdownCard')) return;
+      if(el.querySelector && el.querySelector('#autoCountdownCard')) return;
+      const txt = (el.textContent || '').toUpperCase();
+      const hasReportWords = txt.includes('STORICO RACCOLTE') || txt.includes('ULTIMI 7') || txt.includes('ULTIMI REPORT');
+      if(hasReportWords && (el.classList.contains('card') || el.querySelector('table'))){
+        el.classList.add('hide-egg-report-v219');
+      }
+    });
+
+    // 2) Su Conti & Altro (e sezioni collegate), mette la parte Economica prima e il Mangime dopo
+    const t3 = document.getElementById('tab3');
+    const t2 = document.getElementById('tab2');
+    if(t3 && t3.parentElement){
+      t3.parentElement.style.display = 'flex';
+      t3.parentElement.style.flexDirection = 'column';
+      t3.classList.add('econ-first-v219');
+    }
+    if(t2){
+      t2.classList.add('feed-after-econ-v219');
+      // Se t2 e' annidato dentro t3, lo sposta subito dopo t3
+      if(t3 && t3.contains(t2)){
+        t3.insertAdjacentElement('afterend', t2);
+      }
+    }
+    document.querySelectorAll('.card').forEach(card => {
+      const h = ((card.querySelector('h1, h2, h3') || {}).textContent || '').toUpperCase();
+      if(h.includes('MANGIME') && !h.includes('COUNTDOWN')){
+        card.classList.add('feed-after-econ-v219');
+      } else if(h.includes('CONTI') || h.includes('MOVIMENTI ECONOMICI') || h.includes('VENDITA UOVA') || h.includes('SPESA EXTRA')){
+        card.classList.add('econ-first-v219');
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ applyLayoutAndCleanV219(); }catch(e){}
   try{ normalizeReportAndCardsV218(); }catch(e){}
     try{ dedupCoopCards(); }catch(e){}
   try{ setupTwoBottomTabs(); }catch(e){}
@@ -1550,6 +1602,13 @@ async function forceAppUpdate(){
   const run = () => { try{ normalizeReportAndCardsV218(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
   else setTimeout(run, 50);
+})();
+
+
+(function bootV219(){
+  const run = () => { try{ applyLayoutAndCleanV219(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 40));
+  else setTimeout(run, 40);
 })();
 
 </script>
