@@ -154,7 +154,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.19</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.21</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -407,7 +407,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.19';
+const APP_VERSION = '2.21';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1381,7 +1381,54 @@ function applyLayoutAndCleanV219(){
   } catch(e){}
 }
 
+
+function orderContiExactV221(){
+  try{
+    const rankMap = [
+      { key: 'CONTI & COSTO UOVO', order: 10 },
+      { key: 'REGISTRA VENDITA UOVA', order: 20 },
+      { key: 'MOVIMENTI ECONOMICI', order: 30 },
+      { key: 'REGISTRA SPESA EXTRA', order: 40 },
+      { key: 'STATO MANGIME', order: 50 },
+      { key: 'CARICO NUOVO SACCO', order: 60 },
+      { key: 'SACCHI & MOVIMENTI', order: 70 },
+      { key: 'COSTO REALE, PROIEZIONI & SIMULATORE', order: 80 },
+      { key: 'ASSISTENTE IA', order: 999 }
+    ];
+
+    const cards = Array.from(document.querySelectorAll('.card, details.ai-dropdown'));
+    cards.forEach(el => {
+      const head = ((el.querySelector('h1, h2, h3, summary') || {}).textContent || '').trim().toUpperCase();
+      const full = (el.textContent || '').trim().toUpperCase();
+      const matched = rankMap.find(r => head.includes(r.key) || full.startsWith(r.key));
+      if(!matched) return;
+
+      el.style.order = String(matched.order);
+      if(el.parentElement){
+        el.parentElement.style.display = 'flex';
+        el.parentElement.style.flexDirection = 'column';
+      }
+
+      // Se e' l'Assistente IA, lo sposta fisicamente in fondo al contenitore padre per garantirne l'ultima posizione
+      if(matched.key === 'ASSISTENTE IA' && el.parentElement){
+        el.parentElement.appendChild(el);
+      }
+    });
+
+    // Assicura che Costo Reale / Simulatore resti visibile se fa parte della sequenza richiesta
+    document.querySelectorAll('.card').forEach(card => {
+      const t = (card.textContent || '').toUpperCase();
+      if(t.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+        const b1 = document.querySelector('nav button');
+        const isContiPage = !!(b1 && !b1.classList.contains('act'));
+        card.style.display = isContiPage ? '' : 'none';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ orderContiExactV221(); }catch(e){}
   try{ applyLayoutAndCleanV219(); }catch(e){}
   try{ normalizeReportAndCardsV218(); }catch(e){}
     try{ dedupCoopCards(); }catch(e){}
@@ -1609,6 +1656,13 @@ async function forceAppUpdate(){
   const run = () => { try{ applyLayoutAndCleanV219(); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 40));
   else setTimeout(run, 40);
+})();
+
+
+(function bootV221(){
+  const run = () => { try{ orderContiExactV221(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
+  else setTimeout(run, 50);
 })();
 
 </script>
