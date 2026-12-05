@@ -47,7 +47,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.3</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.5</span>
   </div></div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
@@ -231,7 +231,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.5';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -666,7 +666,36 @@ function applySeasonalFeedConsumption(){
 }
 
 
+
+function getSeasonalMlWaterPerHen(dateObj){
+  const m = (dateObj || new Date()).getMonth();
+  if(m === 11 || m === 0 || m === 1) return 190; // Inverno (ml/gg)
+  if(m >= 5 && m <= 7) return 310;               // Estate (ml/gg)
+  return 235;                                    // Primavera / Autunno (ml/gg)
+}
+
+function renderSeasonalWaterCard(){
+  try{
+    const wEl = document.getElementById('seasonWaterStats');
+    if(!wEl) return;
+
+    const now = new Date();
+    const mlPerHen = getSeasonalMlWaterPerHen(now);
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+    const dailyLiters = (hens * mlPerHen) / 1000;
+    const weeklyLiters = dailyLiters * 7;
+
+    const tankLiters = Number(db && db.cfg && (db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL)) || 0;
+    const extraTxt = tankLiters > 0
+      ? ` · Serbatoio: <b>${tankLiters.toFixed(1)} L</b> (~<b>${Math.floor(tankLiters / Math.max(0.01, dailyLiters))} gg</b>)`
+      : ` · Settimana stimata: <b>${weeklyLiters.toFixed(1)} L</b>`;
+
+    wEl.innerHTML = `💧 <b>Acqua stagionale:</b> <b>${dailyLiters.toFixed(2)} L/gg</b> (${mlPerHen} ml/cad)${extraTxt}`;
+  } catch(e){}
+}
+
 function render(){
+  try{ renderSeasonalWaterCard(); }catch(e){}
   syncMobileCoopVisibility();
   updateSimAndProj();
   renderCareAndAlerts();
