@@ -647,7 +647,7 @@ function addEggs(q){
   save();
   if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){}
   if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){}
-  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){}
+  if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof renderEggReportV230 === "function") try{ renderEggReportV230(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){}
 }
 function forceRepaintCoopMateV238(){
   try{
@@ -668,7 +668,7 @@ function forceRepaintCoopMateV238(){
   }catch(e){}
 }
 
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){} }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof finalizePollaioAndContiV227 === "function") try{ finalizePollaioAndContiV227(); }catch(e){} if(typeof syncEggReportV232 === "function") try{ syncEggReportV232(); }catch(e){} if(typeof updateEggReportCostsUiV238 === "function") try{ updateEggReportCostsUiV238(); }catch(e){} if(typeof renderEggReportV230 === "function") try{ renderEggReportV230(); }catch(e){} if(typeof forceRepaintCoopMateV238 === "function") try{ forceRepaintCoopMateV238(); }catch(e){} }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -2046,7 +2046,7 @@ function syncEggReportV232(){
     const card = document.getElementById('eggReportCardV230');
     if(card){
       card.classList.remove('hide-on-pollaio-v227');
-      card.style.display = isPollaio ? 'block' : 'none';
+      card.classList.remove('hide-on-pollaio-v227'); card.style.display = isPollaio ? 'block' : 'none';
     }
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
@@ -2765,6 +2765,22 @@ function closeBackupModalV234(){
     }catch(e){}
   }, 1000);
 })();
+
+
+function ensureEggReportOpenAndReadyV238(){
+  try{
+    const card = document.getElementById('eggReportCardV230');
+    if(card){
+      card.classList.remove('hide-on-pollaio-v227');
+      card.style.display = 'block';
+    }
+    if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+    if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
+    if(typeof forceRepaintCoopMateV238 === 'function') forceRepaintCoopMateV238();
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', ensureEggReportOpenAndReadyV238);
+setTimeout(ensureEggReportOpenAndReadyV238, 0);
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
