@@ -38,29 +38,20 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <meta name="theme-color" content="#1c211c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 
-<style id="twoPageCss">
-  nav { display: none !important; }
-  body { padding-bottom: 24px !important; }
-  #twoPageBar { display: flex; gap: 8px; margin: 8px 0 12px; }
-  #twoPageBar button { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--bd); background: rgba(255,255,255,0.04); color: var(--txt); font-weight: 600; font-size: 13px; cursor: pointer; }
-  #twoPageBar button.active-page { background: var(--acc); color: #08120c; border-color: var(--acc); }
-  .coop-page { display: none; }
-  .coop-page.active-page { display: block; }
-  details.ai-dropdown { border: 1px solid var(--bd); border-radius: 10px; background: rgba(255,255,255,0.03); padding: 8px 10px; margin: 10px 0; }
-  details.ai-dropdown > summary { cursor: pointer; font-weight: 600; font-size: 13px; list-style: none; }
-  #costPerEggBox { font-size: 12px; color: var(--txt); background: rgba(255,255,255,0.04); border: 1px solid var(--bd); padding: 9px 12px; border-radius: 10px; margin: 8px 0; }
+<style id="bottomNavSwipeCss">
+  nav { display: flex !important; }
+  body { padding-bottom: 76px !important; }
+  .countdown-box { font-size: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; margin: 8px 0; line-height: 1.45; }
+  .countdown-bar-bg { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+  .countdown-bar-fill { height: 100%; border-radius: 999px; background: var(--acc); transition: width 0.25s ease; }
 </style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.7</span>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.8</span>
   </div></div>
-<div id="twoPageBar">
-  <button type="button" id="btnPage1" class="active-page" onclick="switchCoopPage(1)">🥚 Raccolta &amp; Pollaio</button>
-  <button type="button" id="btnPage2" onclick="switchCoopPage(2)">⚙️ Gestione &amp; IA</button>
-</div>
   <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
@@ -96,7 +87,17 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   </div>
   <div class="card">
     <h2>Storico Raccolte (Ultime 7)</h2>
-    <table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
+    <div id="autoCountdownBox" class="countdown-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <b>⏳ Countdown Consumo Automatico</b>
+    <span id="cdSeasonLabel" style="color:var(--acc);font-weight:600"></span>
+  </div>
+  <div id="cdFeedText" style="margin-top:5px"></div>
+  <div class="countdown-bar-bg"><div id="cdFeedBar" class="countdown-bar-fill" style="width:0%"></div></div>
+  <div id="cdWaterText" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd)"></div>
+  <div class="countdown-bar-bg"><div id="cdWaterBar" class="countdown-bar-fill" style="width:0%"></div></div>
+</div>
+<table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
   </div>
 </section>
 
@@ -119,14 +120,14 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     <button class="grn" onclick="addFeed()">+ Aggiungi Sacco a Magazzino</button>
   </div>
   <div class="card">
-    <h2>Scarico Manuale Mangime</h2>
+    <div style="display:none"><h2>Scarico Manuale Mangime</h2>
     <div class="row">
       <input type="number" id="fUseKg" placeholder="Kg consumati (es. 3.6)" step="0.1" style="margin:0">
       <button class="sec-btn" style="width:auto;white-space:nowrap" onclick="useFeed()">Scarica Kg</button>
     </div>
   </div>
   <div class="card">
-    <h2>Sacchi & Movimenti</h2>
+    </div><h2>Sacchi & Movimenti</h2>
     <table><thead><tr><th>Mangime</th><th>Residuo</th><th>€/kg</th><th></th></tr></thead><tbody id="feedTbl"></tbody></table>
   </div>
 </section>
@@ -243,7 +244,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -724,67 +725,154 @@ function renderSeasonalWaterCard(){
 }
 
 
-function switchCoopPage(p){
-  try{
-    const pageNum = (p === 2) ? 2 : 1;
-    const b1 = document.getElementById('btnPage1');
-    const b2 = document.getElementById('btnPage2');
-    if(b1) b1.classList.toggle('active-page', pageNum === 1);
-    if(b2) b2.classList.toggle('active-page', pageNum === 2);
-
-    const secs = Array.from(document.querySelectorAll('.sec'));
-    if(!secs.length) return;
-
-    // Identifica le sezioni di Pagina 1 (uova, storico, spostamento pollaio) e Pagina 2 (il resto)
-    secs.forEach((sec, idx) => {
-      const txt = (sec.textContent || '').toLowerCase();
-      const hasMove = !!sec.querySelector('#moveCardTitle, #moveBtn');
-      const hasEggs = !!sec.querySelector('#eggTbl, #eggHistRange');
-      const isPage1 = hasMove || hasEggs || (!sec.querySelector('#feedTbl, #apiKeyInp, #cfgCoopType') && idx === 0);
-      sec.style.display = (pageNum === 1) ? (isPage1 ? 'block' : 'none') : (!isPage1 ? 'block' : 'none');
-    });
-    window.scrollTo({top: 0, behavior: 'instant'});
-  } catch(e){}
+function getSeasonalGramsPerHen(dateObj){
+  const m = (dateObj || new Date()).getMonth();
+  if(m === 11 || m === 0 || m === 1) return 135;
+  if(m >= 5 && m <= 7) return 105;
+  return 120;
 }
 
-function renderCostPerEgg(){
+function getSeasonalMlWaterPerHen(dateObj){
+  const m = (dateObj || new Date()).getMonth();
+  if(m === 11 || m === 0 || m === 1) return 190;
+  if(m >= 5 && m <= 7) return 310;
+  return 235;
+}
+
+function getSeasonLabel(dateObj){
+  const m = (dateObj || new Date()).getMonth();
+  if(m === 11 || m === 0 || m === 1) return 'Inverno (135g cibo · 190ml acqua)';
+  if(m >= 5 && m <= 7) return 'Estate (105g cibo · 310ml acqua)';
+  return 'Mezza stagione (120g cibo · 235ml acqua)';
+}
+
+function applyLiveAutoConsumption(){
   try{
-    const el = document.getElementById('costPerEggBox');
-    if(!el || !db) return;
+    if(!db) return;
+    if(!db.cfg) db.cfg = {};
+    const now = Date.now();
+    const dayMs = 86400000;
+    const hens = Math.max(1, Number(db.cfg.hens) || 1);
 
-    const eggsArr = Array.isArray(db.eggs) ? db.eggs : [];
-    const totalEggs = eggsArr.reduce((s, x) => s + (Number(x.qty) || 0), 0);
-
-    // Somma spese registrate in db.exp o db.expenses o acquisti in db.feed
-    const expSources = [db.exp, db.expenses, db.costs];
-    let totalCost = 0;
-    expSources.forEach(arr => {
-      if(Array.isArray(arr)){
-        totalCost += arr.reduce((s, item) => {
-          const v = Number(item.cost ?? item.amount ?? item.price ?? item.eur ?? item.total ?? 0);
-          return s + (isNaN(v) ? 0 : Math.max(0, v));
-        }, 0);
-      }
-    });
-    if(totalCost === 0 && Array.isArray(db.feed)){
-      totalCost += db.feed.reduce((s, f) => {
-        const v = Number(f.cost ?? f.price ?? f.total ?? 0);
-        return s + (isNaN(v) ? 0 : Math.max(0, v));
-      }, 0);
-    }
-
-    if(totalEggs <= 0){
-      el.innerHTML = '💰 <b>Costo per uovo:</b> registra almeno una raccolta uova per calcolarlo';
+    if(!db.cfg.lastAutoTick){
+      db.cfg.lastAutoTick = now;
+      localStorage.setItem(KEY, JSON.stringify(db));
       return;
     }
-    const perEgg = totalCost / totalEggs;
-    const perDozen = perEgg * 12;
-    el.innerHTML = `💰 <b>Costo per uovo:</b> <b>€ ${perEgg.toFixed(2)}</b> / uovo · <b>€ ${perDozen.toFixed(2)}</b> / dozzina <span style="color:var(--mut)">(Spese: € ${totalCost.toFixed(2)} su ${totalEggs} uova)</span>`;
+
+    const elapsedMs = Math.max(0, now - Number(db.cfg.lastAutoTick));
+    if(elapsedMs < 60000) return; // aggiorna almeno ogni minuto trascorso
+
+    const elapsedDays = elapsedMs / dayMs;
+    const gramsPerHen = getSeasonalGramsPerHen(new Date(now));
+    const usedKg = (hens * gramsPerHen * elapsedDays) / 1000;
+
+    if(Array.isArray(db.feed) && db.feed.length && usedKg > 0){
+      let rem = usedKg;
+      for(let i = 0; i < db.feed.length && rem > 0; i++){
+        const cur = Math.max(0, Number(db.feed[i].qty ?? db.feed[i].kg ?? db.feed[i].rem ?? 0));
+        const take = Math.min(cur, rem);
+        const nxt = Math.max(0, Number((cur - take).toFixed(3)));
+        if('qty' in db.feed[i]) db.feed[i].qty = nxt;
+        if('kg' in db.feed[i]) db.feed[i].kg = nxt;
+        if('rem' in db.feed[i]) db.feed[i].rem = nxt;
+        rem = Number((rem - take).toFixed(4));
+      }
+    }
+
+    const tankL = Number(db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL) || 0;
+    if(tankL > 0){
+      const mlPerHen = getSeasonalMlWaterPerHen(new Date(now));
+      const usedL = (hens * mlPerHen * elapsedDays) / 1000;
+      db.cfg.waterTankLiters = Math.max(0, Number((tankL - usedL).toFixed(2)));
+    }
+
+    db.cfg.lastAutoTick = now;
+    localStorage.setItem(KEY, JSON.stringify(db));
   } catch(e){}
 }
 
+function renderAutoCountdown(){
+  try{
+    applyLiveAutoConsumption();
+    const sLbl = document.getElementById('cdSeasonLabel');
+    const fTxt = document.getElementById('cdFeedText');
+    const fBar = document.getElementById('cdFeedBar');
+    const wTxt = document.getElementById('cdWaterText');
+    const wBar = document.getElementById('cdWaterBar');
+    if(!fTxt && !wTxt) return;
+
+    const now = new Date();
+    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
+    const gPerHen = getSeasonalGramsPerHen(now);
+    const mlPerHen = getSeasonalMlWaterPerHen(now);
+
+    if(sLbl) sLbl.textContent = getSeasonLabel(now);
+
+    const dailyFeedKg = (hens * gPerHen) / 1000;
+    const feeds = (db && Array.isArray(db.feed)) ? db.feed : [];
+    const stockKg = feeds.reduce((s, x) => s + Math.max(0, Number(x.qty ?? x.kg ?? x.rem ?? x.amount ?? 0) || 0), 0);
+    const feedDaysRem = dailyFeedKg > 0 ? (stockKg / dailyFeedKg) : 0;
+    const feedHoursRem = Math.max(0, Math.floor(feedDaysRem * 24));
+
+    if(fTxt){
+      fTxt.innerHTML = `🌾 <b>Mangime residuo:</b> <b>${stockKg.toFixed(2)} kg</b> · Countdown: <b>${feedDaysRem.toFixed(1)} gg</b> (${feedHoursRem} ore) · Ritmo: <b>${dailyFeedKg.toFixed(2)} kg/gg</b>`;
+    }
+    if(fBar){
+      const pct = Math.max(0, Math.min(100, (feedDaysRem / 30) * 100));
+      fBar.style.width = pct.toFixed(1) + '%';
+    }
+
+    const dailyWaterL = (hens * mlPerHen) / 1000;
+    const waterL = Number(db && db.cfg && (db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL)) || 0;
+    const waterDaysRem = dailyWaterL > 0 ? (waterL / dailyWaterL) : 0;
+    const waterHoursRem = Math.max(0, Math.floor(waterDaysRem * 24));
+
+    if(wTxt){
+      if(waterL > 0){
+        wTxt.innerHTML = `💧 <b>Acqua residua:</b> <b>${waterL.toFixed(2)} L</b> · Countdown: <b>${waterDaysRem.toFixed(1)} gg</b> (${waterHoursRem} ore) · Ritmo: <b>${dailyWaterL.toFixed(2)} L/gg</b>`;
+      } else {
+        wTxt.innerHTML = `💧 <b>Acqua stimata:</b> <b>${dailyWaterL.toFixed(2)} L/gg</b> (${mlPerHen} ml/cad) · Imposta i litri in configurazione per attivare il countdown acqua`;
+      }
+    }
+    if(wBar){
+      const wPct = waterL > 0 ? Math.max(0, Math.min(100, (waterDaysRem / 14) * 100)) : 0;
+      wBar.style.width = wPct.toFixed(1) + '%';
+    }
+  } catch(e){}
+}
+
+(function initCircularSwipeV28(){
+  let startX = 0, startY = 0, tracking = false;
+  document.addEventListener('touchstart', e => {
+    if(!e.touches || e.touches.length !== 1) return;
+    const t = e.target;
+    if(t && t.closest('input, textarea, select, table, .table-wrap, button')) {
+      tracking = false;
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, {passive: true});
+
+  document.addEventListener('touchend', e => {
+    if(!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if(Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && typeof goTab === 'function'){
+      const btns = Array.from(document.querySelectorAll('nav button'));
+      const total = btns.length || 4;
+      const actIdx = Math.max(0, btns.findIndex(b => b.classList.contains('act')));
+      const nextIdx = dx < 0 ? (actIdx + 1) % total : (actIdx - 1 + total) % total;
+      goTab(nextIdx + 1, btns[nextIdx] || null);
+    }
+  }, {passive: true});
+})();
+
 function render(){
-  try{ renderCostPerEgg(); }catch(e){}
+  try{ renderAutoCountdown(); }catch(e){}
   try{ renderSeasonalWaterCard(); }catch(e){}
   syncMobileCoopVisibility();
   updateSimAndProj();
@@ -943,15 +1031,6 @@ async function forceAppUpdate(){
       else goCircular(-1);
     }
   }, {passive: true});
-})();
-
-
-(function initPage1Default(){
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', () => setTimeout(() => switchCoopPage(1), 0));
-  } else {
-    setTimeout(() => switchCoopPage(1), 0);
-  }
 })();
 
 </script>
