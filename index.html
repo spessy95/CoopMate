@@ -148,7 +148,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.15</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.16</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -401,7 +401,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.15';
+const APP_VERSION = '2.16';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1281,7 +1281,40 @@ function dedupCoopCards(){
   } catch(e){}
 }
 
+
+function fixCountdownAndReportLayout(){
+  try{
+    const cdCard = document.getElementById('autoCountdownCard');
+    const eggTbl = document.getElementById('eggTbl');
+    const reportCard = eggTbl ? eggTbl.closest('.card, .sec, div') : null;
+    if(!cdCard || !reportCard) return;
+
+    // Se una delle due e' dentro l'altra, estrae cdCard fuori da reportCard
+    if(reportCard.contains(cdCard)){
+      reportCard.insertAdjacentElement('afterend', cdCard);
+    } else if(cdCard.contains(reportCard)){
+      cdCard.insertAdjacentElement('beforebegin', reportCard);
+    }
+
+    // Assicura che reportCard stia intera SOPRA cdCard
+    if(reportCard.parentElement === cdCard.parentElement){
+      const nodes = Array.from(cdCard.parentElement.children);
+      if(nodes.indexOf(reportCard) > nodes.indexOf(cdCard)){
+        cdCard.insertAdjacentElement('beforebegin', reportCard);
+      }
+    }
+
+    // Ripristina visibilita' di eventuali elementi interni di reportCard nascosti per errore
+    reportCard.querySelectorAll('*').forEach(el => {
+      if(el.style && el.style.display === 'none' && !el.closest('[style*="display: none"]')){
+        el.style.display = '';
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ fixCountdownAndReportLayout(); }catch(e){}
   try{ dedupCoopCards(); }catch(e){}
   try{ setupTwoBottomTabs(); }catch(e){}
   try{ bindQuickHensClick(); }catch(e){}
@@ -1451,6 +1484,13 @@ async function forceAppUpdate(){
   const boot = () => { try{ setupTwoBottomTabs(); goTab2(1, document.querySelector('nav button')); }catch(e){} };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0));
   else setTimeout(boot, 0);
+})();
+
+
+(function bootFixV216(){
+  const run = () => { try{ fixCountdownAndReportLayout(); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(run, 0));
+  else setTimeout(run, 0);
 })();
 
 </script>
