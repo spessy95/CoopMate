@@ -66,8 +66,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.10</span> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.11</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -204,6 +203,10 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
     </div>
   </div>
   <div class="card">
+    <h2>Movimenti Economici</h2>
+    <table><thead><tr><th>Voce</th><th>Tipo</th><th>€</th><th></th></tr></thead><tbody id="finTbl"></tbody></table>
+  </div>
+<div class="card">
     <h2>Registra Spesa Extra (Lettiera / Varie)</h2>
     <div class="grid2">
       <input type="number" id="xEur" placeholder="Importo spesa (€)" step="0.01">
@@ -214,6 +217,30 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   <div class="card">
     <h2>Movimenti Economici</h2>
     <table><thead><tr><th>Voce</th><th>Tipo</th><th>€</th><th></th></tr></thead><tbody id="finTbl"></tbody></table>
+  </div>
+</section>
+
+<section id="tab4" class="sec">
+  <div class="card">
+    <h2>Assistente IA CoopMate (Gemini)</h2>
+    <div id="apiPrivacyNote" style="font-size:12px;color:var(--mut);background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45">
+  🔒 <b>Chiave API personale (BYOK):</b> ogni utente inserisce la <b>propria</b> chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l'app funziona comunque in locale.
+</div>
+<input type="password" id="apiKeyInp" placeholder="Incolla chiave API Gemini (AIza...)" onchange="saveKey()">
+    <div class="row" style="margin-bottom:8px">
+      <button class="sec-btn" style="width:auto" onclick="document.getElementById('camInp').click()">📷 Foto</button>
+      <button class="sec-btn" style="width:auto" id="micBtn" onclick="toggleVoice()">🎤 Voce</button>
+      <input type="text" id="aiInp" placeholder="Chiedi al pollaio (es. gusci sottili o consumo)" style="margin:0">
+      <button style="width:auto" onclick="askAI()">Invia</button>
+    </div>
+    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
+    <img id="photoPrev" style="display:none;max-height:150px;border-radius:8px;margin-bottom:8px;border:1px solid var(--bdr)">
+    <div>
+      <span class="chip" onclick="quickAsk('Analizza resa uova, mangime residuo e margine attuale e dammi 3 consigli pratici.')">📊 Analisi Stato</span>
+      <span class="chip" onclick="quickAsk('Come regolo la razione e il calcio se noto gusci fragili o cali di deposizione?')">🥚 Gusci & Razione</span>
+      <span class="chip" onclick="quickAsk('Ogni quanto spostare un pollaio mobile su erba e quali controlli fare sul branco?')">🚜 Gestione Mobile</span>
+    </div>
+    <div id="chatBox" style="margin-top:10px;max-height:260px;overflow-y:auto"></div>
   </div>
 </section>
 
@@ -291,7 +318,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.10';
+const APP_VERSION = '2.11';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -920,11 +947,11 @@ function renderAutoCountdown(){
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     if(Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && typeof goTab === 'function'){
-      const btns = Array.from(document.querySelectorAll('nav button'));
+      const btns = Array.from(document.querySelectorAll('nav button')).slice(0, 2);
       const total = btns.length || 4;
       const actIdx = Math.max(0, btns.findIndex(b => b.classList.contains('act')));
       const nextIdx = dx < 0 ? (actIdx + 1) % total : (actIdx - 1 + total) % total;
-      goTab(nextIdx + 1, btns[nextIdx] || null);
+      if(typeof goTab2 === 'function') goTab2(nextIdx + 1, btns[nextIdx] || null); else goTab(nextIdx + 1, btns[nextIdx] || null);
     }
   }, {passive: true});
 })();
@@ -994,7 +1021,83 @@ function bindQuickHensClick(){
   } catch(e){}
 }
 
+
+function setupTwoBottomTabs(){
+  try{
+    // Allinea header: titolo CoopMate a sinistra, 🔄 vX.X + Galline + ⚙️ a destra sulla stessa riga
+    const h1 = document.querySelector('h1');
+    const updBtn = document.getElementById('topUpdateBtn');
+    const gearBtn = document.getElementById('quickGearBtn');
+    const hensEl = Array.from(document.querySelectorAll('span, div, button, a')).find(el => {
+      if(el.children.length > 0) return false;
+      return /^\d+\s*gallin[ae]$/i.test((el.textContent || '').trim());
+    });
+    if(h1 && updBtn){
+      const row = h1.parentElement;
+      if(row){
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.gap = '6px';
+        row.style.flexWrap = 'nowrap';
+      }
+      let rightGrp = document.getElementById('topRightCompact');
+      if(!rightGrp){
+        rightGrp = document.createElement('div');
+        rightGrp.id = 'topRightCompact';
+        rightGrp.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0';
+        h1.insertAdjacentElement('afterend', rightGrp);
+      }
+      rightGrp.appendChild(updBtn);
+      if(hensEl){
+        hensEl.style.margin = '0';
+        hensEl.style.whiteSpace = 'nowrap';
+        rightGrp.appendChild(hensEl);
+      }
+      if(gearBtn) rightGrp.appendChild(gearBtn);
+    }
+
+    // Trasforma la barra in basso da 4 pulsanti a 2 soli pulsanti: Pollaio (1) e Conti & Altro (2)
+    const nav = document.querySelector('nav');
+    if(nav){
+      const btns = Array.from(nav.querySelectorAll('button'));
+      if(btns.length >= 2){
+        btns[0].innerHTML = '🥚<span>Pollaio</span>';
+        btns[0].setAttribute('onclick', 'goTab2(1, this)');
+        btns[1].innerHTML = '💶<span>Conti &amp; Altro</span>';
+        btns[1].setAttribute('onclick', 'goTab2(2, this)');
+        for(let i = 2; i < btns.length; i++){
+          btns[i].style.display = 'none';
+        }
+      }
+    }
+  } catch(e){}
+}
+
+function goTab2(n, btn){
+  try{
+    const page = (n === 2) ? 2 : 1;
+    const t1 = document.getElementById('tab1');
+    const t2 = document.getElementById('tab2');
+    const t3 = document.getElementById('tab3');
+    const t4 = document.getElementById('tab4');
+
+    // Pagina 1 = Oggi (#tab1); Pagina 2 = Conti (#tab3) + Mangime (#tab2) + IA & App (#tab4)
+    if(t1){ t1.classList.toggle('act', page === 1); t1.style.display = (page === 1) ? 'block' : 'none'; }
+    if(t3){ t3.classList.toggle('act', page === 2); t3.style.display = (page === 2) ? 'block' : 'none'; }
+    if(t2){ t2.classList.toggle('act', page === 2); t2.style.display = (page === 2) ? 'block' : 'none'; }
+    if(t4){ t4.classList.toggle('act', page === 2); t4.style.display = (page === 2) ? 'block' : 'none'; }
+
+    const navBtns = Array.from(document.querySelectorAll('nav button')).slice(0, 2);
+    navBtns.forEach((b, idx) => b.classList.toggle('act', (idx + 1) === page));
+
+    if(typeof render === 'function') render();
+    window.scrollTo({top: 0, behavior: 'instant'});
+  } catch(e){}
+}
+
 function render(){
+  try{ setupTwoBottomTabs(); }catch(e){}
   try{ bindQuickHensClick(); }catch(e){}
   try{ renderAutoCountdown(); }catch(e){}
   try{ renderSeasonalWaterCard(); }catch(e){}
@@ -1155,6 +1258,13 @@ async function forceAppUpdate(){
       else goCircular(-1);
     }
   }, {passive: true});
+})();
+
+
+(function initTwoTabsBoot(){
+  const boot = () => { try{ setupTwoBottomTabs(); goTab2(1, document.querySelector('nav button')); }catch(e){} };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0));
+  else setTimeout(boot, 0);
 })();
 
 </script>
