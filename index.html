@@ -206,6 +206,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
       <button class="sec-btn" onclick="exportData()">⬇️ JSON</button>
       <button class="sec-btn" onclick="exportCSV()">📊 CSV</button>
       <button class="sec-btn" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
+      <button class="sec-btn" onclick="forceAppUpdate()">🔄 Aggiorna App</button>
       <button class="sec-btn" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
       <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
     </div>
@@ -640,6 +641,45 @@ function render(){
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
+
+async function forceAppUpdate(){
+  try{
+    if(typeof showToast === 'function') showToast('🔄 Controllo aggiornamenti...');
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for(const r of regs){ await r.update(); }
+    }
+    if('caches' in window){
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', Date.now());
+    window.location.replace(url.toString());
+  } catch(e){
+    window.location.reload(true);
+  }
+}
+
+(function initAutoUpdateCheck(){
+  if(!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.update().catch(() => {});
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', () => {
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            if(typeof showToast === 'function') showToast('✨ Nuova versione pronta, aggiorno...');
+            setTimeout(() => window.location.reload(), 700);
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+})();
+
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
