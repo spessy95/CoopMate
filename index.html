@@ -51,12 +51,23 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   #quickGearPanel { display: none; background: var(--card, #151a17); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; font-size: 12px; }
   #quickGearPanel.open { display: block; }
 </style>
+<style id="cdCardV210Css">
+  .cd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  @media (max-width: 520px) { .cd-grid { grid-template-columns: 1fr; } }
+  .cd-tile { background: rgba(255,255,255,0.035); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; }
+  .cd-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--mut); }
+  .cd-big { font-size: 20px; font-weight: 700; color: var(--txt); margin: 4px 0 2px; }
+  .cd-sub { font-size: 11px; color: var(--mut); line-height: 1.35; }
+  .cd-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+  .cd-fill-food { height: 100%; border-radius: 999px; background: var(--acc); transition: width 0.25s ease; }
+  .cd-fill-water { height: 100%; border-radius: 999px; background: #38bdf8; transition: width 0.25s ease; }
+</style>
 </head>
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">🔄 Aggiorna App</button>
-    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.9</span> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <span id="appVersionBadge" style="font-size:12px;font-weight:600;color:var(--acc);padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,0.03)">v2.10</span> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -110,15 +121,28 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
   </div>
   <div class="card">
     <h2>Storico Raccolte (Ultime 7)</h2>
-    <div id="autoCountdownBox" class="countdown-box">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-    <b>⏳ Countdown Consumo Automatico</b>
-    <span id="cdSeasonLabel" style="color:var(--acc);font-weight:600"></span>
-  </div>
-  <div id="cdFeedText" style="margin-top:5px"></div>
-  <div class="countdown-bar-bg"><div id="cdFeedBar" class="countdown-bar-fill" style="width:0%"></div></div>
-  <div id="cdWaterText" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd)"></div>
+    <div id="cdWaterText" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd)"></div>
   <div class="countdown-bar-bg"><div id="cdWaterBar" class="countdown-bar-fill" style="width:0%"></div></div>
+</div>
+<div id="autoCountdownCard" class="card" style="margin-bottom:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <h2 style="margin:0">⏳ Countdown Cibo &amp; Acqua</h2>
+    <span id="cdSeasonLabel" style="font-size:12px;color:var(--acc);font-weight:600"></span>
+  </div>
+  <div class="cd-grid">
+    <div class="cd-tile">
+      <div class="cd-tile-top"><span>🌾 Mangime</span><span id="cdFeedRate"></span></div>
+      <div class="cd-big" id="cdFeedDaysBig">-- gg</div>
+      <div class="cd-sub" id="cdFeedDetail"></div>
+      <div class="cd-track"><div id="cdFeedBar" class="cd-fill-food" style="width:0%"></div></div>
+    </div>
+    <div class="cd-tile">
+      <div class="cd-tile-top"><span>💧 Acqua</span><span id="cdWaterRate"></span></div>
+      <div class="cd-big" id="cdWaterDaysBig">-- gg</div>
+      <div class="cd-sub" id="cdWaterDetail"></div>
+      <div class="cd-track"><div id="cdWaterBar" class="cd-fill-water" style="width:0%"></div></div>
+    </div>
+  </div>
 </div>
 <table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
   </div>
@@ -267,7 +291,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.9';
+const APP_VERSION = '2.10';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -815,22 +839,25 @@ function applyLiveAutoConsumption(){
   } catch(e){}
 }
 
+
 function renderAutoCountdown(){
   try{
-    applyLiveAutoConsumption();
+    if(typeof applyLiveAutoConsumption === 'function') applyLiveAutoConsumption();
     const sLbl = document.getElementById('cdSeasonLabel');
-    const fTxt = document.getElementById('cdFeedText');
+    const fBig = document.getElementById('cdFeedDaysBig');
+    const fRate = document.getElementById('cdFeedRate');
+    const fDet = document.getElementById('cdFeedDetail');
     const fBar = document.getElementById('cdFeedBar');
-    const wTxt = document.getElementById('cdWaterText');
+    const wBig = document.getElementById('cdWaterDaysBig');
+    const wRate = document.getElementById('cdWaterRate');
+    const wDet = document.getElementById('cdWaterDetail');
     const wBar = document.getElementById('cdWaterBar');
-    if(!fTxt && !wTxt) return;
 
     const now = new Date();
     const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
-    const gPerHen = getSeasonalGramsPerHen(now);
-    const mlPerHen = getSeasonalMlWaterPerHen(now);
-
-    if(sLbl) sLbl.textContent = getSeasonLabel(now);
+    const gPerHen = (typeof getSeasonalGramsPerHen === 'function') ? getSeasonalGramsPerHen(now) : 120;
+    const mlPerHen = (typeof getSeasonalMlWaterPerHen === 'function') ? getSeasonalMlWaterPerHen(now) : 235;
+    if(sLbl && typeof getSeasonLabel === 'function') sLbl.textContent = getSeasonLabel(now);
 
     const dailyFeedKg = (hens * gPerHen) / 1000;
     const feeds = (db && Array.isArray(db.feed)) ? db.feed : [];
@@ -838,32 +865,40 @@ function renderAutoCountdown(){
     const feedDaysRem = dailyFeedKg > 0 ? (stockKg / dailyFeedKg) : 0;
     const feedHoursRem = Math.max(0, Math.floor(feedDaysRem * 24));
 
-    if(fTxt){
-      fTxt.innerHTML = `🌾 <b>Mangime residuo:</b> <b>${stockKg.toFixed(2)} kg</b> · Countdown: <b>${feedDaysRem.toFixed(1)} gg</b> (${feedHoursRem} ore) · Ritmo: <b>${dailyFeedKg.toFixed(2)} kg/gg</b>`;
-    }
-    if(fBar){
-      const pct = Math.max(0, Math.min(100, (feedDaysRem / 30) * 100));
-      fBar.style.width = pct.toFixed(1) + '%';
-    }
+    if(fBig) fBig.textContent = feedDaysRem.toFixed(1) + ' gg';
+    if(fRate) fRate.textContent = dailyFeedKg.toFixed(2) + ' kg/gg';
+    if(fDet) fDet.innerHTML = `Restano <b>${stockKg.toFixed(2)} kg</b> · ~<b>${feedHoursRem} ore</b>`;
+    if(fBar) fBar.style.width = Math.max(0, Math.min(100, (feedDaysRem / 30) * 100)).toFixed(1) + '%';
 
     const dailyWaterL = (hens * mlPerHen) / 1000;
     const waterL = Number(db && db.cfg && (db.cfg.waterTankLiters || db.cfg.waterLiters || db.cfg.tankL)) || 0;
     const waterDaysRem = dailyWaterL > 0 ? (waterL / dailyWaterL) : 0;
     const waterHoursRem = Math.max(0, Math.floor(waterDaysRem * 24));
 
-    if(wTxt){
-      if(waterL > 0){
-        wTxt.innerHTML = `💧 <b>Acqua residua:</b> <b>${waterL.toFixed(2)} L</b> · Countdown: <b>${waterDaysRem.toFixed(1)} gg</b> (${waterHoursRem} ore) · Ritmo: <b>${dailyWaterL.toFixed(2)} L/gg</b>`;
-      } else {
-        wTxt.innerHTML = `💧 <b>Acqua stimata:</b> <b>${dailyWaterL.toFixed(2)} L/gg</b> (${mlPerHen} ml/cad) · Imposta i litri in configurazione per attivare il countdown acqua`;
+    if(waterL > 0){
+      if(wBig) wBig.textContent = waterDaysRem.toFixed(1) + ' gg';
+      if(wRate) wRate.textContent = dailyWaterL.toFixed(2) + ' L/gg';
+      if(wDet) wDet.innerHTML = `Restano <b>${waterL.toFixed(2)} L</b> · ~<b>${waterHoursRem} ore</b>`;
+      if(wBar) wBar.style.width = Math.max(0, Math.min(100, (waterDaysRem / 14) * 100)).toFixed(1) + '%';
+    } else {
+      if(wBig) wBig.textContent = dailyWaterL.toFixed(2) + ' L/gg';
+      if(wRate) wRate.textContent = mlPerHen + ' ml/cad';
+      if(wDet) wDet.innerHTML = 'Imposta i litri acqua per il conto alla rovescia';
+      if(wBar) wBar.style.width = '0%';
+    }
+
+    // Evita che sezioni esterne a .sec si ripetano visibili su altre schede
+    const activeTab1 = !!(document.getElementById('tab1') && document.getElementById('tab1').classList.contains('act'));
+    document.querySelectorAll('.card').forEach(card => {
+      if(card.closest('.sec')) return;
+      const t = (card.textContent || '').toUpperCase();
+      if(t.includes('CONTROLLI & MANUTENZIONE RAPIDA') || t.includes('COSTO REALE, PROIEZIONI & SIMULATORE')){
+        card.style.display = activeTab1 ? '' : 'none';
       }
-    }
-    if(wBar){
-      const wPct = waterL > 0 ? Math.max(0, Math.min(100, (waterDaysRem / 14) * 100)) : 0;
-      wBar.style.width = wPct.toFixed(1) + '%';
-    }
+    });
   } catch(e){}
 }
+
 
 (function initCircularSwipeV28(){
   let startX = 0, startY = 0, tracking = false;
