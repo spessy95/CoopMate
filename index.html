@@ -148,7 +148,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 <body>
 <header>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.14</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.15</span></button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -401,7 +401,7 @@ nav button.act{color:var(--acc);border-top:2px solid var(--acc);background:#171c
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.14';
+const APP_VERSION = '2.15';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1249,7 +1249,40 @@ function toggleQuickGear(){
   openSettingsPopup();
 }
 
+
+function dedupCoopCards(){
+  try{
+    const seenTitles = new Set();
+    const targets = ['MOVIMENTI ECONOMICI', 'CONTROLLI & MANUTENZIONE RAPIDA', 'COSTO REALE, PROIEZIONI & SIMULATORE'];
+    document.querySelectorAll('.card').forEach(card => {
+      const h2 = card.querySelector('h2, h3');
+      const rawTitle = ((h2 ? h2.textContent : '') || '').trim().toUpperCase();
+      const matchedKey = targets.find(t => rawTitle.includes(t));
+      if(!matchedKey) return;
+
+      if(matchedKey === 'MOVIMENTI ECONOMICI'){
+        if(seenTitles.has(matchedKey)){
+          card.remove();
+          return;
+        }
+        seenTitles.add(matchedKey);
+      } else {
+        // Mantiene visibile solo la prima occorrenza o quella dentro la scheda attiva
+        const inSec = card.closest('.sec');
+        const secActive = !inSec || inSec.classList.contains('act') || inSec.style.display !== 'none';
+        if(seenTitles.has(matchedKey) || !secActive){
+          card.style.display = 'none';
+        } else {
+          card.style.display = '';
+          seenTitles.add(matchedKey);
+        }
+      }
+    });
+  } catch(e){}
+}
+
 function render(){
+  try{ dedupCoopCards(); }catch(e){}
   try{ setupTwoBottomTabs(); }catch(e){}
   try{ bindQuickHensClick(); }catch(e){}
   try{ renderAutoCountdown(); }catch(e){}
