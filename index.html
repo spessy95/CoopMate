@@ -1961,6 +1961,24 @@ async function shareEggReportPdfV238(){
   }
 }
 
+
+function removeDuplicateEggReportCardsV244(){
+  try{
+    ['eggReportCardV228', 'eggReportCardV229'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.remove();
+    });
+    document.querySelectorAll('.card').forEach(c => {
+      if(c.id === 'eggReportCardV230') return;
+      const h2 = c.querySelector('h2');
+      const t = h2 ? h2.textContent.trim().toUpperCase() : '';
+      if(t.includes('REPORT UOVA') || t.includes('RAPPORTO UOVA')){
+        c.remove();
+      }
+    });
+  }catch(_){}
+}
+
 function forceInstantEggReportRenderV238(){
   try{
     const card = document.getElementById('eggReportCardV230');
@@ -2470,6 +2488,7 @@ function lockEggReportAboveCountdown(){
         }
       }
     }
+    if(typeof removeDuplicateEggReportCardsV244 === 'function') removeDuplicateEggReportCardsV244();
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
@@ -2531,7 +2550,9 @@ function applyCleanPageOrder(){
   }catch(e){}
 }
 
-setTimeout(applyCleanPageOrder, 30);</script>
+setTimeout(applyCleanPageOrder, 30);
+removeDuplicateEggReportCardsV244();
+</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
