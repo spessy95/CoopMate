@@ -2231,6 +2231,68 @@ function openBackupModalV234(){
   if(m) m.classList.add('open');
 }
 
+
+function exportBackupJsonV244(){
+  try{
+    if(typeof db === 'undefined' || !db) return;
+    const payload = {
+      app: 'CoopMate',
+      ver: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '2.44',
+      exportedAt: new Date().toISOString(),
+      data: db,
+      backups: getBackupsV234()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `coopmate-backup-v${payload.ver}-${d}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if(typeof showToast === 'function') showToast('⬇️ Backup JSON esportato');
+  }catch(e){}
+}
+
+function importBackupJsonV244(ev){
+  try{
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      try{
+        const parsed = JSON.parse(reader.result);
+        const rawData = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+        if(!rawData || typeof rawData !== 'object') return;
+        const baseDef = (typeof def === 'function') ? def() : {};
+        db = Object.assign({}, baseDef, rawData);
+        if(Array.isArray(parsed.backups) && parsed.backups.length){
+          const merged = [...parsed.backups, ...getBackupsV234()];
+          const unique = [];
+          const seen = new Set();
+          for(const item of merged){
+            const k = item && item.id != null ? String(item.id) : JSON.stringify(item);
+            if(!seen.has(k)){ seen.add(k); unique.push(item); }
+          }
+          setBackupsV234(unique.slice(0, 30));
+        }
+        if(typeof save === 'function') save();
+        else if(typeof KEY !== 'undefined') localStorage.setItem(KEY, JSON.stringify(db));
+        if(typeof render === 'function') render();
+        renderBackupModalV234();
+        if(typeof showToast === 'function') showToast('⬆️ Backup JSON importato');
+      }catch(_){
+        alert('File di backup non valido');
+      }finally{
+        ev.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }catch(_){}
+}
+
 function closeBackupModalV234(){
   const m = document.getElementById('bkModalBackdropV234');
   if(m) m.classList.remove('open');
@@ -2389,6 +2451,9 @@ setTimeout(applyCleanPageOrder, 30);
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="bk-btn-v234 ok" style="flex:1;padding:8px 10px;font-size:12px" onclick="createBackupV234()">+ Salva Backup Ora</button>
       <button type="button" id="bkToggleAllBtnV234" class="bk-btn-v234" onclick="toggleAllBackupsV234()">Mostra tutti</button>
+      <button type="button" class="bk-btn-v234" onclick="exportBackupJsonV244()">⬇️ Esporta</button>
+      <button type="button" class="bk-btn-v234" onclick="document.getElementById('bkImportFileV244').click()">⬆️ Importa</button>
+      <input id="bkImportFileV244" type="file" accept="application/json,.json" style="display:none" onchange="importBackupJsonV244(event)">
     </div>
     <div id="bkCountInfoV234" style="font-size:11px;color:var(--mut);margin-bottom:8px"></div>
     <div id="bkListV234"></div>
