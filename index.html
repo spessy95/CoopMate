@@ -561,7 +561,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.42';
+const APP_VERSION = '2.43';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2495,11 +2495,16 @@ function applyCleanPageOrder(){
       }
     }
     if(simCard){
-      simCard.style.display = isPollaio ? 'none' : 'block';
-      const t2 = document.getElementById('tab2');
-      const t4 = document.getElementById('tab4');
-      if(!isPollaio && t2 && t4 && simCard.parentElement === t2.parentElement){
-        t4.insertAdjacentElement('beforebegin', simCard);
+      if(isPollaio){
+        simCard.style.setProperty('display', 'none', 'important');
+      }else{
+        simCard.style.removeProperty('display');
+        simCard.style.display = 'block';
+        const t2 = document.getElementById('tab2');
+        const t4 = document.getElementById('tab4');
+        if(t2 && t4 && simCard.parentElement === t2.parentElement){
+          t4.insertAdjacentElement('beforebegin', simCard);
+        }
       }
     }
     document.querySelectorAll('.card').forEach(c => {
