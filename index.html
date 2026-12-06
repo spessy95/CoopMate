@@ -557,7 +557,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.44';
+const APP_VERSION = '2.45';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1885,7 +1885,7 @@ function render(){
     mInfoEl.style.color = 'var(--mut)';
   }
 
-  document.getElementById('eggTbl').innerHTML = db.eggs.slice(0,7).map(r=>
+  const eggTblEl = document.getElementById('eggTbl'); if(eggTblEl) eggTblEl.innerHTML = db.eggs.slice(0,7).map(r=>
     `<tr><td>${r.date}</td><td><b>${r.qty}</b></td><td>${Math.round(r.qty/hens*100)}%</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="delEgg(${r.id})">✕</button></td></tr>`
   ).join('') || '<tr><td colspan="4" style="color:var(--mut)">Nessuna raccolta</td></tr>';
 
@@ -2032,8 +2032,8 @@ async function forceAppUpdate(){
     const dx = e.changedTouches[0].clientX - sx;
     const dy = e.changedTouches[0].clientY - sy;
     const dt = Date.now() - st;
-    if(dt > 700) return;
-    if(Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if(dt > 900) return;
+    if(Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
 
     const btns = Array.from(document.querySelectorAll('nav button')).filter(b => b.offsetParent !== null);
     if(btns.length >= 2 && typeof goTab2 === 'function'){
