@@ -301,24 +301,24 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </style>
 
 <style id="coopSingleRowKpiV255">
-  #tab1 .grid4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
-  #tab1 .grid4 .kpi { min-width: 0 !important; padding: 8px 4px !important; }
-  #tab1 .grid4 .kpi .v { font-size: 16px !important; }
-  #tab1 .grid4 .kpi .l { font-size: 10px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  #tab1 .card .grid4, #tab1 .grid4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; width: 100% !important; }
+  #tab1 .grid4 .kpi { min-width: 0 !important; width: 100% !important; padding: 7px 3px !important; }
+  #tab1 .grid4 .kpi .v { font-size: 15px !important; line-height: 1.15 !important; }
+  #tab1 .grid4 .kpi .l { font-size: 9.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 </style>
 
 </head>
 <body>
 <header style="display:flex;flex-direction:column;gap:8px">
-  <div style="display:flex;align-items:center;gap:10px">
-    <h1 style="margin:0;line-height:1.1">CoopMate</h1>
-    <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
-  </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;overflow-x:auto">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.55</span></button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.56</span></button>
     <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button>
     <span class="badge" id="hdrBadge" style="white-space:nowrap;padding:4px 8px;font-size:11px;line-height:1.2">30 galline</span>
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="width:auto;padding:4px 8px;font-size:12px;line-height:1.2;white-space:nowrap;flex-shrink:0">⚙️</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <h1 style="margin:0;line-height:1.1">CoopMate</h1>
+    <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
   </div>
   <div id="quickGearPanel" style="width:100%">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.55';
+const APP_VERSION = '2.56';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
