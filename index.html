@@ -302,7 +302,10 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1>🐔 CoopMate</h1><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+    <h1 style="margin:0">CoopMate</h1>
+    <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--bd)">
+  </div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
     <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.38</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
   </div>
 <div id="quickGearPanel">
@@ -557,7 +560,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.52';
+const APP_VERSION = '2.53';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2408,6 +2411,132 @@ function applyCleanPageOrder(){
 }
 
 setTimeout(applyCleanPageOrder, 30);
+
+var COOP_SM_CUSTOM_KEY_V253 = 'coopmate_sm_custom_v253';
+
+function getSmCustomV253(){
+  try{
+    const raw = localStorage.getItem(COOP_SM_CUSTOM_KEY_V253);
+    const p = raw ? JSON.parse(raw) : {};
+    return Object.assign({ acc: '#eab308', acc2: '#22c55e', henImg: '', notes: [] }, p);
+  }catch(_){
+    return { acc: '#eab308', acc2: '#22c55e', henImg: '', notes: [] };
+  }
+}
+
+function setSmCustomV253(st){
+  try{ localStorage.setItem(COOP_SM_CUSTOM_KEY_V253, JSON.stringify(st)); }catch(_){}
+}
+
+function renderSmExtraNotesV253(st){
+  const box = document.getElementById('smExtraNotesBox');
+  if(!box) return;
+  const notes = Array.isArray(st.notes) ? st.notes : [];
+  if(!notes.length){
+    box.innerHTML = '<div style="font-size:11px;color:var(--mut)">Nessuna nota salvata</div>';
+    return;
+  }
+  box.innerHTML = notes.map(n => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,0.03);font-size:12px">
+      <span onclick="toggleSmExtraNoteV253(${n.id})" style="flex:1;cursor:pointer;${n.done ? 'text-decoration:line-through;color:var(--mut)' : ''}">${n.done ? '✓ ' : '• '}${String(n.text || '').replace(/</g,'&lt;')}</span>
+      <button type="button" onclick="delSmExtraNoteV253(${n.id})" style="width:auto;padding:2px 7px;font-size:11px;background:rgba(239,68,68,0.18);color:#fca5a5">✕</button>
+    </div>
+  `).join('');
+}
+
+function applySmCustomV253(){
+  const st = getSmCustomV253();
+  if(st.acc) document.documentElement.style.setProperty('--acc', st.acc);
+  if(st.acc2) document.documentElement.style.setProperty('--acc2', st.acc2);
+
+  const picker = document.getElementById('smAccentColor');
+  if(picker && /^#[0-9a-fA-F]{6}$/.test(st.acc || '')) picker.value = st.acc;
+
+  const av = document.getElementById('coopHenAvatarV253');
+  if(av){
+    if(st.henImg){
+      av.src = st.henImg;
+      av.style.display = 'block';
+    }else{
+      av.removeAttribute('src');
+      av.style.display = 'none';
+    }
+  }
+  renderSmExtraNotesV253(st);
+}
+
+function pickSmAccentV253(hex, hex2){
+  const st = getSmCustomV253();
+  st.acc = hex || '#eab308';
+  if(hex2) st.acc2 = hex2;
+  setSmCustomV253(st);
+  applySmCustomV253();
+}
+
+function handleSmHenImgV253(ev){
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    const img = new Image();
+    img.onload = function(){
+      const maxDim = 240;
+      const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round((img.width || 44) * ratio));
+      canvas.height = Math.max(1, Math.round((img.height || 44) * ratio));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const st = getSmCustomV253();
+      st.henImg = canvas.toDataURL('image/jpeg', 0.82);
+      setSmCustomV253(st);
+      applySmCustomV253();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = '';
+}
+
+function clearSmHenImgV253(){
+  const st = getSmCustomV253();
+  st.henImg = '';
+  setSmCustomV253(st);
+  applySmCustomV253();
+}
+
+function addSmExtraNoteV253(){
+  const inp = document.getElementById('smExtraNoteInp');
+  if(!inp) return;
+  const txtVal = inp.value.trim();
+  if(!txtVal) return;
+  const st = getSmCustomV253();
+  st.notes = [{ id: Date.now(), text: txtVal, done: false }, ...(st.notes || [])].slice(0, 30);
+  inp.value = '';
+  setSmCustomV253(st);
+  renderSmExtraNotesV253(st);
+}
+
+function toggleSmExtraNoteV253(id){
+  const st = getSmCustomV253();
+  st.notes = (st.notes || []).map(n => n.id === id ? Object.assign({}, n, { done: !n.done }) : n);
+  setSmCustomV253(st);
+  renderSmExtraNotesV253(st);
+}
+
+function delSmExtraNoteV253(id){
+  const st = getSmCustomV253();
+  st.notes = (st.notes || []).filter(n => n.id !== id);
+  setSmCustomV253(st);
+  renderSmExtraNotesV253(st);
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', applySmCustomV253);
+}else{
+  applySmCustomV253();
+}
+
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
@@ -2471,6 +2600,33 @@ setTimeout(applyCleanPageOrder, 30);
       <label for="smFoodTankKg">Capacità cibo / tramoggia (kg)</label>
       <input id="smFoodTankKg" type="number" min="0" step="0.5" placeholder="es. 15">
     </div>
+    <div class="sm-row">
+      <label for="smAccentColor">Colore tema app</label>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" onclick="pickSmAccentV253('#eab308','#22c55e')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#eab308;border:1px solid rgba(255,255,255,.35)"></button>
+        <button type="button" onclick="pickSmAccentV253('#22c55e','#eab308')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#22c55e;border:1px solid rgba(255,255,255,.35)"></button>
+        <button type="button" onclick="pickSmAccentV253('#38bdf8','#34d399')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#38bdf8;border:1px solid rgba(255,255,255,.35)"></button>
+        <button type="button" onclick="pickSmAccentV253('#f97316','#facc15')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#f97316;border:1px solid rgba(255,255,255,.35)"></button>
+        <button type="button" onclick="pickSmAccentV253('#c084fc','#4ade80')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#c084fc;border:1px solid rgba(255,255,255,.35)"></button>
+        <input id="smAccentColor" type="color" value="#eab308" onchange="pickSmAccentV253(this.value)" style="width:34px;height:26px;padding:0;border:none;background:none;cursor:pointer">
+      </div>
+    </div>
+    <div class="sm-row">
+      <label>Immagine gallina (sotto CoopMate)</label>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" onclick="document.getElementById('smHenImgFile').click()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(255,255,255,0.06);color:var(--txt)">Carica foto</button>
+        <button type="button" onclick="clearSmHenImgV253()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(239,68,68,0.16);color:#fca5a5">Rimuovi</button>
+        <input id="smHenImgFile" type="file" accept="image/*" style="display:none" onchange="handleSmHenImgV253(event)">
+      </div>
+    </div>
+    <div class="sm-row" style="flex-direction:column;align-items:stretch;gap:6px">
+      <label>Note &amp; promemoria extra</label>
+      <div style="display:flex;gap:6px">
+        <input id="smExtraNoteInp" type="text" placeholder="Scrivi una nota..." style="flex:1">
+        <button type="button" onclick="addSmExtraNoteV253()" style="width:auto;padding:7px 11px;font-size:12px;border:1px solid var(--acc);background:var(--acc);color:#08120c">+ Nota</button>
+      </div>
+      <div id="smExtraNotesBox" style="display:flex;flex-direction:column;gap:4px"></div>
+    </div>
     <div class="sm-actions">
       <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)">Annulla</button>
       <button type="button" onclick="saveSettingsPopup()" style="border:1px solid var(--acc);background:var(--acc);color:#08120c">Salva</button>
@@ -2495,213 +2651,6 @@ setTimeout(applyCleanPageOrder, 30);
   </div>
 </div>
 
-<style id="coopCustomV252Css">
-  #coopBannerV252 {
-    display: none;
-    margin: 10px 12px 0;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--bdr);
-    background: var(--card);
-    position: relative;
-  }
-  #coopBannerV252.has-img { display: block; }
-  #coopBannerV252 img {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    display: block;
-  }
-  .coop-swatches-v252 {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 8px 0 10px;
-  }
-  .coop-swatch-v252 {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    border: 2px solid rgba(255,255,255,.25);
-    cursor: pointer;
-    padding: 0;
-  }
-  .coop-note-row-v252 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 0;
-    border-top: 1px solid var(--bdr);
-    font-size: 13px;
-  }
-  .coop-note-row-v252.done span {
-    text-decoration: line-through;
-    color: var(--mut);
-  }
-</style>
-
-<div id="coopBannerV252">
-  <img id="coopBannerImgV252" alt="Banner CoopMate">
-</div>
-
-<div class="card" id="coopCustomCardV252" style="margin:0 12px 12px">
-  <h2>🎨 Personalizzazione &amp; Note Extra</h2>
-
-  <div style="font-size:12px;color:var(--mut);margin-bottom:4px">Colore principale app</div>
-  <div class="coop-swatches-v252">
-    <button type="button" class="coop-swatch-v252" style="background:#eab308" title="Ambra" onclick="setCoopAccentV252('#eab308','#22c55e')"></button>
-    <button type="button" class="coop-swatch-v252" style="background:#22c55e" title="Verde Bosco" onclick="setCoopAccentV252('#22c55e','#eab308')"></button>
-    <button type="button" class="coop-swatch-v252" style="background:#38bdf8" title="Azzurro" onclick="setCoopAccentV252('#38bdf8','#34d399')"></button>
-    <button type="button" class="coop-swatch-v252" style="background:#f97316" title="Arancio" onclick="setCoopAccentV252('#f97316','#facc15')"></button>
-    <button type="button" class="coop-swatch-v252" style="background:#c084fc" title="Viola" onclick="setCoopAccentV252('#c084fc','#4ade80')"></button>
-    <button type="button" class="coop-swatch-v252" style="background:#f43f5e" title="Corallo" onclick="setCoopAccentV252('#f43f5e','#fbbf24')"></button>
-    <input type="color" id="coopColorPickerV252" value="#eab308" onchange="setCoopAccentV252(this.value)" style="width:36px;height:30px;padding:0;border:none;background:none;cursor:pointer">
-  </div>
-
-  <div style="font-size:12px;color:var(--mut);margin-bottom:6px">Immagine banner personalizzata</div>
-  <div class="row" style="gap:8px;margin-bottom:10px">
-    <button type="button" class="sec-btn" style="flex:1" onclick="document.getElementById('coopImgInputV252').click()">🖼️ Carica Immagine</button>
-    <button type="button" class="red" style="width:auto;padding:10px 12px" onclick="clearCoopBannerV252()">Rimuovi Img</button>
-    <input type="file" id="coopImgInputV252" accept="image/*" style="display:none" onchange="handleCoopImageV252(event)">
-  </div>
-
-  <div style="font-size:12px;color:var(--mut);margin-bottom:6px">Promemoria &amp; note extra</div>
-  <div class="row" style="gap:8px">
-    <input type="text" id="coopExtraNoteInpV252" placeholder="Scrivi una nota libera..." style="flex:1">
-    <button type="button" class="grn" style="width:auto;white-space:nowrap" onclick="addCoopExtraNoteV252()">+ Nota</button>
-  </div>
-  <div id="coopExtraNotesListV252" style="margin-top:8px"></div>
-</div>
-
-<script id="coopCustomV252Script">
-(function(){
-  const STORAGE_KEY = 'coopmate_custom_v252';
-
-  function loadCustom(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return Object.assign({ acc: '#eab308', acc2: '#22c55e', banner: '', notes: [] }, parsed);
-    }catch(_){
-      return { acc: '#eab308', acc2: '#22c55e', banner: '', notes: [] };
-    }
-  }
-
-  function saveCustom(st){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(_){}
-  }
-
-  function applyCustomUi(){
-    const st = loadCustom();
-    document.documentElement.style.setProperty('--acc', st.acc || '#eab308');
-    if(st.acc2) document.documentElement.style.setProperty('--acc2', st.acc2);
-    const picker = document.getElementById('coopColorPickerV252');
-    if(picker && st.acc) picker.value = /^#[0-9a-fA-F]{6}$/.test(st.acc) ? st.acc : '#eab308';
-
-    const box = document.getElementById('coopBannerV252');
-    const img = document.getElementById('coopBannerImgV252');
-    if(box && img){
-      if(st.banner){
-        img.src = st.banner;
-        box.classList.add('has-img');
-      }else{
-        img.removeAttribute('src');
-        box.classList.remove('has-img');
-      }
-    }
-
-    const listEl = document.getElementById('coopExtraNotesListV252');
-    if(listEl){
-      const notes = Array.isArray(st.notes) ? st.notes : [];
-      if(!notes.length){
-        listEl.innerHTML = '<div style="font-size:12px;color:var(--mut)">Nessuna nota extra salvata</div>';
-      }else{
-        listEl.innerHTML = notes.map(n => `
-          <div class="coop-note-row-v252 ${n.done ? 'done' : ''}">
-            <span style="flex:1;cursor:pointer" onclick="toggleCoopExtraNoteV252(${n.id})">${n.done ? '✓ ' : '• '}${String(n.text || '').replace(/</g,'&lt;')}</span>
-            <button type="button" class="red" style="padding:4px 8px;width:auto" onclick="delCoopExtraNoteV252(${n.id})">✕</button>
-          </div>
-        `).join('');
-      }
-    }
-  }
-
-  window.setCoopAccentV252 = function(hex, hex2){
-    const st = loadCustom();
-    st.acc = hex || '#eab308';
-    if(hex2) st.acc2 = hex2;
-    saveCustom(st);
-    applyCustomUi();
-  };
-
-  window.handleCoopImageV252 = function(ev){
-    const file = ev && ev.target && ev.target.files && ev.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = function(){
-      const img = new Image();
-      img.onload = function(){
-        const maxW = 900;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-        const st = loadCustom();
-        st.banner = dataUrl;
-        saveCustom(st);
-        applyCustomUi();
-        if(typeof showToast === 'function') showToast('🖼️ Immagine applicata');
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    ev.target.value = '';
-  };
-
-  window.clearCoopBannerV252 = function(){
-    const st = loadCustom();
-    st.banner = '';
-    saveCustom(st);
-    applyCustomUi();
-  };
-
-  window.addCoopExtraNoteV252 = function(){
-    const inp = document.getElementById('coopExtraNoteInpV252');
-    if(!inp) return;
-    const val = inp.value.trim();
-    if(!val) return;
-    const st = loadCustom();
-    st.notes = [{ id: Date.now(), text: val, done: false }, ...(st.notes || [])].slice(0, 30);
-    inp.value = '';
-    saveCustom(st);
-    applyCustomUi();
-  };
-
-  window.toggleCoopExtraNoteV252 = function(id){
-    const st = loadCustom();
-    st.notes = (st.notes || []).map(n => n.id === id ? Object.assign({}, n, { done: !n.done }) : n);
-    saveCustom(st);
-    applyCustomUi();
-  };
-
-  window.delCoopExtraNoteV252 = function(id){
-    const st = loadCustom();
-    st.notes = (st.notes || []).filter(n => n.id !== id);
-    saveCustom(st);
-    applyCustomUi();
-  };
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', applyCustomUi);
-  }else{
-    applyCustomUi();
-  }
-})();
-</script>
 
 </body>
 </html>
