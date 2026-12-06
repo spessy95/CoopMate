@@ -311,7 +311,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <body>
 <header style="display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px">
   <div style="display:flex;align-items:center;gap:5px;width:100%;flex-wrap:nowrap">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.64</span></button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.65</span></button>
     <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button>
     <span class="badge" id="hdrBadge" style="flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 6px;font-size:11px;line-height:1.15">30 galline</span>
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.64';
+const APP_VERSION = '2.65';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2570,76 +2570,43 @@ if(document.readyState === 'loading'){
 
 
 window._coopHistExpV262 = window._coopHistExpV262 || { care: false, feed: false, fin: false };
-function isCoopProV264(){
+function ensureTrialV265(){
   try{
-    if(typeof db !== 'undefined' && db && db.cfg && typeof db.cfg.isPro === 'boolean') return db.cfg.isPro;
-  }catch(e){}
-  return true;
-}
-function openProModalV264(){
-  let m = document.getElementById('coopProModalV264');
-  if(!m){
-    m = document.createElement('div');
-    m.id = 'coopProModalV264';
-    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
-    m.innerHTML = `<div style="background:var(--card,#181a1f);color:var(--txt,#fff);border:1px solid var(--bd,#333);border-radius:14px;max-width:420px;width:100%;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.5)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
-        <b style="font-size:16px;color:var(--acc,#f5b700)">⭐ CoopMate Pro — 4,99 €</b>
-        <button type="button" onclick="closeProModalV264()" style="width:auto;padding:3px 9px;font-size:12px;border-radius:7px;background:none;border:1px solid var(--bd,#444);color:var(--mut,#aaa)">✕</button>
-      </div>
-      <p style="font-size:13px;line-height:1.45;margin:0 0 10px 0">Pagamento <b>una tantum da 4,99 €</b> (nessun abbonamento) per avere il controllo completo del pollaio:</p>
-      <ul style="font-size:12.5px;line-height:1.5;margin:0 0 14px 18px;padding:0">
-        <li><b>Registro storico completo</b> illimitato su cure/acqua, mangime e movimenti</li>
-        <li><b>Rotazione pollaio &amp; soglie scorte</b> con promemoria e autonomia</li>
-        <li><b>Bilancio &amp; costo reale per uovo</b> con vendite pagate, in sospeso o regalo</li>
-        <li><b>Backup, esportazione &amp; personalizzazione</b> su misura del tuo allevamento</li>
-      </ul>
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-        <button type="button" onclick="closeProModalV264()" style="width:auto;padding:7px 12px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--bd,#444);color:var(--txt,#fff)">Più tardi</button>
-        <button type="button" onclick="setCoopProModeV264(true)" style="width:auto;padding:7px 14px;font-size:12px;font-weight:700;border-radius:8px;background:var(--acc,#f5b700);border:none;color:#111;cursor:pointer">Attiva Pro (Test 4,99 €)</button>
-      </div>
-    </div>`;
-    document.body.appendChild(m);
-  }
-  m.style.display = 'flex';
-}
-function closeProModalV264(){
-  const m = document.getElementById('coopProModalV264');
-  if(m) m.style.display = 'none';
-}
-function setCoopProModeV264(val){
-  try{
-    if(typeof db !== 'undefined' && db && db.cfg){
-      db.cfg.isPro = !!val;
+    if(typeof db !== 'undefined' && db && db.cfg && !db.cfg.trialStart){
+      db.cfg.trialStart = Date.now();
       if(typeof save === 'function') save();
-      else if(typeof render === 'function') render();
     }
   }catch(e){}
-  closeProModalV264();
-  syncProTestControlV264();
 }
-function syncProTestControlV264(){
-  const panel = document.getElementById('quickGearPanel');
-  if(!panel) return;
-  let box = document.getElementById('coopProTestBoxV264');
-  const active = isCoopProV264();
-  if(!box){
-    box = document.createElement('div');
-    box.id = 'coopProTestBoxV264';
-    box.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px';
-    panel.appendChild(box);
-  }
-  box.innerHTML = `<span>Licenza: <b style="color:${active ? 'var(--acc,#f5b700)' : 'var(--mut,#aaa)'}">${active ? 'Pro (4,99 €)' : 'Base (Gratis)'}</b></span>
-    <span style="display:flex;gap:6px">
-      <button type="button" onclick="setCoopProModeV264(${!active})" style="width:auto;padding:4px 9px;font-size:11px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--bd,#444);color:var(--txt,#fff)">Passa a ${active ? 'Base' : 'Pro'}</button>
-      <button type="button" onclick="openProModalV264()" style="width:auto;padding:4px 9px;font-size:11px;border-radius:7px;background:rgba(245,183,0,.15);border:1px solid var(--acc,#f5b700);color:var(--acc,#f5b700)">Scheda 4,99 €</button>
-    </span>`;
+function getTrialDaysLeftV265(){
+  try{
+    if(typeof db === 'undefined' || !db || !db.cfg || !db.cfg.trialStart) return 7;
+    const elapsed = Date.now() - Number(db.cfg.trialStart);
+    const remMs = (7 * 86400000) - elapsed;
+    return remMs > 0 ? Math.max(1, Math.ceil(remMs / 86400000)) : 0;
+  }catch(e){ return 0; }
 }
 function isCoopProV264(){
   try{
-    if(typeof db !== 'undefined' && db && db.cfg && typeof db.cfg.isPro === 'boolean') return db.cfg.isPro;
+    ensureTrialV265();
+    if(typeof db !== 'undefined' && db && db.cfg){
+      if(db.cfg.isPro === true) return true;
+      if(db.cfg.isPro === false) return false;
+      return getTrialDaysLeftV265() > 0;
+    }
   }catch(e){}
   return true;
+}
+function getLicenseLabelV265(){
+  try{
+    if(typeof db !== 'undefined' && db && db.cfg){
+      if(db.cfg.isPro === true) return 'Pro (4,99 €)';
+      if(db.cfg.isPro === false) return 'Base (Gratis)';
+      const d = getTrialDaysLeftV265();
+      return d > 0 ? ('Prova Pro (' + d + ' gg)') : 'Base (Prova scaduta)';
+    }
+  }catch(e){}
+  return 'Pro (4,99 €)';
 }
 function openProModalV264(){
   let m = document.getElementById('coopProModalV264');
@@ -2652,7 +2619,7 @@ function openProModalV264(){
         <b style="font-size:16px;color:var(--acc,#f5b700)">⭐ CoopMate Pro — 4,99 €</b>
         <button type="button" onclick="closeProModalV264()" style="width:auto;padding:3px 9px;font-size:12px;border-radius:7px;background:none;border:1px solid var(--bd,#444);color:var(--mut,#aaa)">✕</button>
       </div>
-      <p style="font-size:13px;line-height:1.45;margin:0 0 10px 0">Pagamento <b>una tantum da 4,99 €</b> (nessun abbonamento) per avere il controllo completo del pollaio:</p>
+      <p style="font-size:13px;line-height:1.45;margin:0 0 10px 0">Hai <b>7 giorni di prova gratuita</b> di tutte le funzioni Pro. Poi puoi sbloccare tutto con <b>4,99 € una tantum</b> (nessun abbonamento):</p>
       <ul style="font-size:12.5px;line-height:1.5;margin:0 0 14px 18px;padding:0">
         <li><b>Registro storico completo</b> illimitato su cure/acqua, mangime e movimenti</li>
         <li><b>Rotazione pollaio &amp; soglie scorte</b> con promemoria e autonomia</li>
@@ -2675,7 +2642,8 @@ function closeProModalV264(){
 function setCoopProModeV264(val){
   try{
     if(typeof db !== 'undefined' && db && db.cfg){
-      db.cfg.isPro = !!val;
+      db.cfg.isPro = (val === null) ? null : !!val;
+      if(val === null && !db.cfg.trialStart) db.cfg.trialStart = Date.now();
       if(typeof save === 'function') save();
       else if(typeof render === 'function') render();
     }
@@ -2689,6 +2657,7 @@ function syncProTestControlV264(){
   if(!modalBox) return;
   let box = document.getElementById('coopProTestBoxV264');
   const active = isCoopProV264();
+  const label = getLicenseLabelV265();
   if(!box){
     box = document.createElement('div');
     box.id = 'coopProTestBoxV264';
@@ -2697,10 +2666,11 @@ function syncProTestControlV264(){
     if(colorLbl && colorLbl.parentElement) colorLbl.parentElement.insertBefore(box, colorLbl);
     else modalBox.appendChild(box);
   }
-  box.innerHTML = `<span>Licenza: <b style="color:${active ? 'var(--acc,#f5b700)' : 'var(--mut,#aaa)'}">${active ? 'Pro (4,99 €)' : 'Base (Gratis)'}</b></span>
-    <span style="display:flex;gap:6px">
-      <button type="button" onclick="setCoopProModeV264(${!active})" style="width:auto;padding:5px 10px;font-size:11px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--bd,#444);color:var(--txt,#fff)">Passa a ${active ? 'Base' : 'Pro'}</button>
-      <button type="button" onclick="openProModalV264()" style="width:auto;padding:5px 10px;font-size:11px;border-radius:7px;background:rgba(245,183,0,.15);border:1px solid var(--acc,#f5b700);color:var(--acc,#f5b700)">Scheda 4,99 €</button>
+  box.innerHTML = `<span>Stato: <b style="color:${active ? 'var(--acc,#f5b700)' : 'var(--mut,#aaa)'}">${label}</b></span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" onclick="setCoopProModeV264(null)" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--bd,#444);color:var(--txt,#fff)">Prova 7gg</button>
+      <button type="button" onclick="setCoopProModeV264(${!active})" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--bd,#444);color:var(--txt,#fff)">${active ? 'Simula Base' : 'Simula Pro'}</button>
+      <button type="button" onclick="openProModalV264()" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:rgba(245,183,0,.15);border:1px solid var(--acc,#f5b700);color:var(--acc,#f5b700)">4,99 €</button>
     </span>`;
 }
 function toggleHistV262(k){
