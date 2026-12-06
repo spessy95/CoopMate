@@ -321,35 +321,8 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
       <input id="qCycleDays" type="number" min="1" max="90" onchange="saveQuickGear()" style="width:70px;padding:4px 8px;font-size:12px">
     </label>
   </div>
-  <hr style="border:none;border-top:1px solid var(--bdr);margin:10px 0">
-  <div style="font-size:12px;font-weight:700;margin-bottom:6px">🎨 Colori tema</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-    <button type="button" onclick="setCustomTheme('default')" style="width:auto;padding:4px 8px;font-size:11px;background:#eab308;color:#111">Oro/Verde</button>
-    <button type="button" onclick="setCustomTheme('meadow')" style="width:auto;padding:4px 8px;font-size:11px;background:#22c55e;color:#09150c">Pascolo</button>
-    <button type="button" onclick="setCustomTheme('amber')" style="width:auto;padding:4px 8px;font-size:11px;background:#f97316;color:#111">Ambra</button>
-    <button type="button" onclick="setCustomTheme('slate')" style="width:auto;padding:4px 8px;font-size:11px;background:#38bdf8;color:#08121a">Ardesia</button>
-    <button type="button" onclick="setCustomTheme('copper')" style="width:auto;padding:4px 8px;font-size:11px;background:#e879f9;color:#140816">Viola/Rosa</button>
-  </div>
-  <div style="font-size:12px;font-weight:700;margin-bottom:6px">✏️ Scritte personalizzate</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-    <input id="cTitleInp" type="text" placeholder="Titolo (es. 🐔 CoopMate)" oninput="saveCustomPrefs()" style="flex:1;min-width:130px;padding:5px 8px;font-size:12px;margin:0">
-    <input id="cBadgeInp" type="text" placeholder="Badge (es. 30 galline)" oninput="saveCustomPrefs()" style="flex:1;min-width:110px;padding:5px 8px;font-size:12px;margin:0">
-  </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-    <input id="cMoveInp" type="text" placeholder="Scritta spostamento pollaio" oninput="saveCustomPrefs()" style="flex:1;min-width:160px;padding:5px 8px;font-size:12px;margin:0">
-  </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-    <button type="button" onclick="document.getElementById('cPhotoInp').click()" style="width:auto;padding:5px 9px;font-size:11px">📷 Aggiungi foto</button>
-    <input id="cPhotoInp" type="file" accept="image/*" style="display:none" onchange="onCustomPhoto(event)">
-    <button type="button" onclick="resetCustomPrefs()" style="width:auto;padding:5px 9px;font-size:11px;background:none;border:1px solid var(--bd);color:var(--mut)">♻️ Ripristina</button>
-  </div>
-  <div id="cPhotoWrap" style="display:none;margin-top:8px;align-items:center;gap:8px">
-    <img id="cPhotoPrev" alt="Foto personalizzata" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)">
-    <span style="font-size:11px;color:var(--mut);flex:1">Foto salvata in locale</span>
-    <button type="button" onclick="clearCustomPhoto()" style="width:auto;padding:3px 7px;font-size:11px;background:none;border:1px solid var(--bd);color:var(--red)">✕</button>
-  </div>
 </div></div>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px"><span class="badge" id="hdrBadge">30 galline</span><img id="hdrCustomImg" alt="" style="display:none;height:28px;width:48px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)"></div>
+  <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
 <section id="tab1" class="sec act">
@@ -588,7 +561,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.45';
+const APP_VERSION = '2.44';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2500,7 +2473,6 @@ function lockEggReportAboveCountdown(){
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
-    if(typeof applyCustomPrefs === 'function') applyCustomPrefs();
   }catch(e){}
 }
 
@@ -2559,113 +2531,7 @@ function applyCleanPageOrder(){
   }catch(e){}
 }
 
-setTimeout(applyCleanPageOrder, 30);
-const CUSTOM_KEY_V245 = 'coopmate_custom_v245';
-const THEMES_V245 = {
-  default: { acc:'#eab308', acc2:'#22c55e', bg:'#121512', card:'#1c211c' },
-  meadow:  { acc:'#22c55e', acc2:'#84cc16', bg:'#0f1712', card:'#17241b' },
-  amber:   { acc:'#f97316', acc2:'#eab308', bg:'#16120f', card:'#221b16' },
-  slate:   { acc:'#38bdf8', acc2:'#34d399', bg:'#0f141a', card:'#17202a' },
-  copper:  { acc:'#e879f9', acc2:'#fb923c', bg:'#171018', card:'#241826' }
-};
-function loadCustomPrefs(){
-  try{ return Object.assign({ theme:'default', title:'', badge:'', moveText:'', photo:'' }, JSON.parse(localStorage.getItem(CUSTOM_KEY_V245)||'{}')); }
-  catch(_){ return { theme:'default', title:'', badge:'', moveText:'', photo:'' }; }
-}
-function applyCustomPrefs(){
-  try{
-    const p = loadCustomPrefs();
-    const t = THEMES_V245[p.theme] || THEMES_V245.default;
-    const r = document.documentElement.style;
-    r.setProperty('--acc', t.acc);
-    r.setProperty('--acc2', t.acc2);
-    r.setProperty('--bg', t.bg);
-    r.setProperty('--card', t.card);
-
-    const h1 = document.querySelector('header h1');
-    if(h1) h1.textContent = (p.title && p.title.trim()) ? p.title.trim() : '🐔 CoopMate';
-
-    const badge = document.getElementById('hdrBadge');
-    if(badge && p.badge && p.badge.trim()) badge.textContent = p.badge.trim();
-
-    const moveT = document.getElementById('moveCardTitle');
-    if(moveT && p.moveText && p.moveText.trim()) moveT.textContent = p.moveText.trim();
-
-    const hdrImg = document.getElementById('hdrCustomImg');
-    const prevImg = document.getElementById('cPhotoPrev');
-    const wrapImg = document.getElementById('cPhotoWrap');
-    if(p.photo){
-      if(hdrImg){ hdrImg.src = p.photo; hdrImg.style.display = 'block'; }
-      if(prevImg){ prevImg.src = p.photo; }
-      if(wrapImg){ wrapImg.style.display = 'flex'; }
-    }else{
-      if(hdrImg){ hdrImg.removeAttribute('src'); hdrImg.style.display = 'none'; }
-      if(prevImg){ prevImg.removeAttribute('src'); }
-      if(wrapImg){ wrapImg.style.display = 'none'; }
-    }
-
-    const ti = document.getElementById('cTitleInp');
-    const bi = document.getElementById('cBadgeInp');
-    const mi = document.getElementById('cMoveInp');
-    if(ti && document.activeElement !== ti) ti.value = p.title || '';
-    if(bi && document.activeElement !== bi) bi.value = p.badge || '';
-    if(mi && document.activeElement !== mi) mi.value = p.moveText || '';
-  }catch(_){}
-}
-function saveCustomPrefs(){
-  const cur = loadCustomPrefs();
-  const ti = document.getElementById('cTitleInp');
-  const bi = document.getElementById('cBadgeInp');
-  const mi = document.getElementById('cMoveInp');
-  cur.title = ti ? ti.value : cur.title;
-  cur.badge = bi ? bi.value : cur.badge;
-  cur.moveText = mi ? mi.value : cur.moveText;
-  localStorage.setItem(CUSTOM_KEY_V245, JSON.stringify(cur));
-  applyCustomPrefs();
-}
-function setCustomTheme(name){
-  const cur = loadCustomPrefs();
-  cur.theme = THEMES_V245[name] ? name : 'default';
-  localStorage.setItem(CUSTOM_KEY_V245, JSON.stringify(cur));
-  applyCustomPrefs();
-}
-function onCustomPhoto(ev){
-  const file = ev && ev.target && ev.target.files && ev.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(){
-    const img = new Image();
-    img.onload = function(){
-      const maxW = 600;
-      const scale = img.width > maxW ? (maxW / img.width) : 1;
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.width * scale));
-      c.height = Math.max(1, Math.round(img.height * scale));
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      const cur = loadCustomPrefs();
-      cur.photo = c.toDataURL('image/jpeg', 0.78);
-      localStorage.setItem(CUSTOM_KEY_V245, JSON.stringify(cur));
-      applyCustomPrefs();
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-function clearCustomPhoto(){
-  const cur = loadCustomPrefs();
-  cur.photo = '';
-  localStorage.setItem(CUSTOM_KEY_V245, JSON.stringify(cur));
-  applyCustomPrefs();
-}
-function resetCustomPrefs(){
-  localStorage.removeItem(CUSTOM_KEY_V245);
-  applyCustomPrefs();
-  if(typeof render === 'function') render();
-}
-
-setTimeout(applyCustomPrefs, 50);
-</script>
+setTimeout(applyCleanPageOrder, 30);</script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
