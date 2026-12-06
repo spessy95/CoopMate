@@ -301,41 +301,44 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </style>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
-    <h1 style="margin:0">CoopMate</h1>
-    <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--bd)">
-  </div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.38</span></button> <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 9px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button> <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()">⚙️</button>
+<header style="display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <h1 style="margin:0;line-height:1.1">CoopMate</h1>
+    <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
   </div>
-<div id="quickGearPanel">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <b>⚙️ Impostazioni Rapide Pollaio</b>
-    <button type="button" onclick="toggleQuickGear()" style="width:auto;padding:2px 8px;font-size:11px;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:6px">Chiudi</button>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;overflow-x:auto">
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="width:auto;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.54</span></button>
+    <span class="badge" id="hdrBadge" style="white-space:nowrap;padding:4px 8px;font-size:11px;line-height:1.2">30 galline</span>
+    <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="width:auto;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">💾 Backup</button>
+    <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="width:auto;padding:4px 8px;font-size:12px;line-height:1.2;white-space:nowrap;flex-shrink:0">⚙️</button>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <label style="font-size:12px">Tipo:
-      <select id="qCoopType" onchange="saveQuickGear()" style="width:auto;padding:4px 8px;font-size:12px">
-        <option value="mobile">Pollaio Mobile</option>
-        <option value="fixed">Pollaio Fisso</option>
-      </select>
-    </label>
-    <label style="font-size:12px">Ciclo (gg):
-      <input id="qCycleDays" type="number" min="1" max="90" onchange="saveQuickGear()" style="width:70px;padding:4px 8px;font-size:12px">
-    </label>
+  <div id="quickGearPanel" style="width:100%">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <b>⚙️ Impostazioni Rapide Pollaio</b>
+      <button type="button" onclick="toggleQuickGear()" style="width:auto;padding:2px 8px;font-size:11px;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:6px">Chiudi</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label style="font-size:12px">Tipo:
+        <select id="qCoopType" onchange="saveQuickGear()" style="width:auto;padding:4px 8px;font-size:12px">
+          <option value="mobile">Pollaio Mobile</option>
+          <option value="fixed">Pollaio Fisso</option>
+        </select>
+      </label>
+      <label style="font-size:12px">Ciclo (gg):
+        <input id="qCycleDays" type="number" min="1" max="90" onchange="saveQuickGear()" style="width:70px;padding:4px 8px;font-size:12px">
+      </label>
+    </div>
   </div>
-</div></div>
-  <span class="badge" id="hdrBadge">30 galline</span>
 </header>
 
 <section id="tab1" class="sec act">
   <div class="card">
     <h2>Riepilogo Giornaliero</h2>
     <div class="grid3">
-      <div class="kpi"><div class="v" id="kEggsToday">0</div><div class="l">Uova Oggi</div></div>
-      <div class="kpi"><div class="v" id="kLayRate">0%</div><div class="l">Resa Branco</div></div>
-      <div class="kpi"><div class="v" id="kEggStock">0</div><div class="l">In Dispensa</div></div>
-      <div class="kpi"><div class="v" id="kMoveDays">0g</div><div class="l" id="kMoveLbl">Da Spostam.</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggsToday" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Uova</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kLayRate" style="font-size:17px">0%</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Resa</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggStock" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dispensa</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kMoveDays" style="font-size:17px">0g</div><div class="l" id="kMoveLbl" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spostamento</div></div>
     </div>
   </div>
   <div class="card">
@@ -560,7 +563,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.53';
+const APP_VERSION = '2.54';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1889,7 +1892,7 @@ function render(){
   document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
   document.getElementById('cfgCycleDays').value = cyc;
   const _cl = document.getElementById('cfgCycleLbl'); if(_cl) _cl.textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
-  const _kl = document.getElementById('kMoveLbl'); if(_kl) _kl.textContent = isMob ? 'Da Spostam.' : 'Da Pulizia';
+  const _kl = document.getElementById('kMoveLbl'); if(_kl) _kl.textContent = 'Spostamento';
   const _mt = document.getElementById('moveCardTitle'); if(_mt) _mt.textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
   const _pn = document.getElementById('pastureNote'); if(_pn) _pn.placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
   const _mb = document.getElementById('moveBtn'); if(_mb) _mb.textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
