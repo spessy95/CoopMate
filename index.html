@@ -557,7 +557,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.47';
+const APP_VERSION = '2.48';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -646,7 +646,7 @@ function addEggs(q){
 }
 function forceRepaintCoopMateV238(){}
 
-function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof applyCleanPageOrder==="function") applyCleanPageOrder(); }
+function delEgg(id){ db.eggs = db.eggs.filter(x=>x.id!==id); save(); if(typeof applyCleanPageOrder==="function") applyCleanPageOrder(); if(typeof renderEggReportV230==="function") renderEggReportV230(); }
 
 function logMove(){
   const inp = document.getElementById('pastureNote');
@@ -1759,6 +1759,29 @@ function forceInstantEggReportRenderV238(){
     else if(typeof renderEggReportV230 === 'function') renderEggReportV230();
     updateEggReportCostsUiV238();
   } catch(e){}
+}
+
+
+var coopReportPeriodV230 = (typeof coopReportPeriodV230 !== 'undefined') ? coopReportPeriodV230 : '7d';
+
+function parseEggDateV230(val){
+  try{
+    if(!val) return null;
+    if(val instanceof Date) return isNaN(val.getTime()) ? null : val;
+    const s = String(val).trim();
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    const it = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if(it) return new Date(Number(it[3]), Number(it[2]) - 1, Number(it[1]));
+    const dt = new Date(s);
+    return isNaN(dt.getTime()) ? null : dt;
+  }catch(_){ return null; }
+}
+
+function setEggReportPeriodV230(p){
+  coopReportPeriodV230 = p || '7d';
+  if(typeof renderEggReportV230 === 'function') renderEggReportV230();
+  if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
 }
 
 function renderEggReportV230(){
