@@ -405,10 +405,6 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
       </div>
     </div>
   </div>
-  <div class="card">
-    <h2>Storico Raccolte (Ultime 7)</h2>
-    <table><thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead><tbody id="eggTbl"></tbody></table>
-  </div>
 </section>
 
 <section id="tab2" class="sec">
@@ -1502,219 +1498,6 @@ function setEggReportPeriodV228(period){
   renderEggReportV228();
 }
 
-function renderEggReportV228(){
-  try{
-    const wrap = document.getElementById('eggReportCardV228');
-    if(!wrap) return;
-
-    const periods = [
-      { id: '7d', label: '7 Giorni', days: 7 },
-      { id: 'week', label: 'Settimanale', days: 7 },
-      { id: 'month', label: 'Mensile', days: 30 },
-      { id: 'year', label: 'Annuale', days: 365 }
-    ];
-    const curP = periods.find(p => p.id === coopReportPeriodV228) || periods[0];
-
-    const now = new Date();
-    const startCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
-    startCutoff.setHours(0, 0, 0, 0);
-
-    const eggsArr = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
-    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
-
-    const filtered = eggsArr.filter(item => {
-      if(!item || !item.date) return false;
-      const parts = String(item.date).split('-');
-      if(parts.length < 3) return true;
-      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      dt.setHours(0, 0, 0, 0);
-      return dt >= startCutoff;
-    });
-
-    const totalEggs = filtered.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
-    const avgPerDay = totalEggs / curP.days;
-    const avgResa = Math.min(100, Math.round((avgPerDay / hens) * 100));
-
-    const btnsHtml = periods.map(p =>
-      `<button type="button" class="rep-period-btn${p.id === curP.id ? ' active' : ''}" onclick="setEggReportPeriodV228('${p.id}')">${p.label}</button>`
-    ).join('');
-
-    const rowsHtml = filtered.slice(0, 12).map(r => {
-      const q = Number(r.qty) || 0;
-      const resa = Math.min(100, Math.round((q / hens) * 100));
-      return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resa}%</td></tr>`;
-    }).join('') || `<tr><td colspan="3" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>`;
-
-    wrap.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <h2 style="margin:0">📊 Report Uova (${curP.label})</h2>
-        <span style="font-size:12px;color:var(--mut)">Ultimi ${curP.days} gg</span>
-      </div>
-      <div class="rep-period-bar">${btnsHtml}</div>
-      <div class="rep-kpis">
-        <div class="rep-kpi"><div class="v">${totalEggs}</div><div class="l">Uova Totali</div></div>
-        <div class="rep-kpi"><div class="v">${avgPerDay.toFixed(1)}</div><div class="l">Media / Giorno</div></div>
-        <div class="rep-kpi"><div class="v">${avgResa}%</div><div class="l">Resa Media</div></div>
-      </div>
-      <table>
-        <thead><tr><th>Data</th><th>Uova</th><th>Resa</th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
-  } catch(e){}
-}
-
-function finalizePollaioAndContiV227(){}
-
-
-
-var coopReportPeriodV229 = '7d';
-
-function setEggReportPeriodV229(period){
-  coopReportPeriodV229 = period || '7d';
-  renderEggReportV229();
-}
-
-function renderEggReportV229(){
-  try{
-    const wrap = document.getElementById('eggReportCardV229');
-    if(!wrap) return;
-
-    const periods = [
-      { id: '7d', label: '7 Giorni', days: 7 },
-      { id: 'week', label: 'Settimanale', days: 7 },
-      { id: 'month', label: 'Mensile', days: 30 },
-      { id: 'year', label: 'Annuale', days: 365 }
-    ];
-    const curP = periods.find(p => p.id === coopReportPeriodV229) || periods[0];
-
-    const now = new Date();
-    const startCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (curP.days - 1));
-    startCutoff.setHours(0, 0, 0, 0);
-
-    const eggsArr = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
-    const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
-
-    const filtered = eggsArr.filter(item => {
-      if(!item || !item.date) return false;
-      const parts = String(item.date).split('-');
-      if(parts.length < 3) return true;
-      const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      dt.setHours(0, 0, 0, 0);
-      return dt >= startCutoff;
-    });
-
-    const totalEggs = filtered.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
-    const avgPerDay = totalEggs / curP.days;
-    const avgResa = Math.min(100, Math.round((avgPerDay / hens) * 100));
-
-    const btnsHtml = periods.map(p =>
-      `<button type="button" class="rep-period-btn${p.id === curP.id ? ' active' : ''}" onclick="setEggReportPeriodV229('${p.id}')">${p.label}</button>`
-    ).join('');
-
-    const rowsHtml = filtered.slice(0, 15).map(r => {
-      const q = Number(r.qty) || 0;
-      const resa = Math.min(100, Math.round((q / hens) * 100));
-      const safeId = Number(r.id);
-      const delBtn = (!isNaN(safeId) && typeof delEgg === 'function')
-        ? `<button type="button" class="rep-del-btn" title="Elimina raccolta" onclick="delEgg(${safeId})">✕</button>`
-        : '';
-      return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resa}%</td><td style="text-align:right">${delBtn}</td></tr>`;
-    }).join('') || `<tr><td colspan="4" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>`;
-
-    wrap.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <h2 style="margin:0">📊 Report Uova (${curP.label})</h2>
-        <span style="font-size:12px;color:var(--mut)">Ultimi ${curP.days} gg</span>
-      </div>
-      <div class="rep-period-bar">${btnsHtml}</div>
-      <div class="rep-kpis">
-        <div class="rep-kpi"><div class="v">${totalEggs}</div><div class="l">Uova Totali</div></div>
-        <div class="rep-kpi"><div class="v">${avgPerDay.toFixed(1)}</div><div class="l">Media / Giorno</div></div>
-        <div class="rep-kpi"><div class="v">${avgResa}%</div><div class="l">Resa Media</div></div>
-      </div>
-      <table>
-        <thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
-  } catch(e){}
-}
-
-function mountEggReportBelowLogV229(){
-  try{
-    const b1 = document.querySelector('nav button');
-    const isPollaio = !b1 || b1.classList.contains('act');
-    const eggInp = document.getElementById('eggCustom');
-    const logCard = eggInp ? eggInp.closest('.card') : null;
-    const t1 = document.getElementById('tab1');
-
-    let repCard = document.getElementById('eggReportCardV229');
-    if(!repCard){
-      repCard = document.createElement('div');
-      repCard.id = 'eggReportCardV229';
-      repCard.className = 'card';
-    }
-
-    if(logCard && logCard.parentElement){
-      if(repCard.parentElement !== logCard.parentElement || repCard.previousElementSibling !== logCard){
-        logCard.insertAdjacentElement('afterend', repCard);
-      }
-    } else if(t1 && repCard.parentElement !== t1){
-      t1.insertBefore(repCard, t1.firstChild ? t1.firstChild.nextSibling : null);
-    }
-
-    repCard.classList.remove('hide-on-pollaio-v227'); repCard.style.display='block';
-    repCard.style.display = isPollaio ? '' : 'none';
-    if(isPollaio) renderEggReportV229();
-  } catch(e){}
-}
-
-
-var coopReportPeriodV230 = '7d';
-
-function parseEggDateV230(dStr){
-  if(!dStr) return null;
-  const s = String(dStr).trim();
-  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){
-    const [y, m, d] = s.split('-').map(Number);
-    return new Date(y, m - 1, d);
-  }
-  if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)){
-    const [d, m, y] = s.split('/').map(Number);
-    return new Date(y, m - 1, d);
-  }
-  const dt = new Date(s);
-  return isNaN(dt.getTime()) ? null : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-}
-
-function setEggReportPeriodV230(p){
-  coopReportPeriodV230 = p || '7d';
-  renderEggReportV230();
-}
-
-
-
-function hideFeedOnPollaioV233(){
-  try{
-    const b1 = document.querySelector('nav button');
-    const isPollaio = !b1 || b1.classList.contains('act');
-    const feedTbl = document.getElementById('feedTbl');
-    const feedCard = feedTbl ? feedTbl.closest('.card') : null;
-
-    const targets = [];
-    if(feedCard) targets.push(feedCard);
-    document.querySelectorAll('.card').forEach(c => {
-      const txt = (c.textContent || '').toUpperCase();
-      if(txt.includes('SACCHI & MOVIMENTI') && !targets.includes(c)) targets.push(c);
-    });
-
-    targets.forEach(card => {
-      card.classList.remove('hide-on-pollaio-v227'); card.style.display='block';
-      card.style.display = isPollaio ? 'none' : '';
-    });
-  } catch(e){}
-}
 
 function syncEggReportV232(){
   try{
@@ -1962,22 +1745,6 @@ async function shareEggReportPdfV238(){
 }
 
 
-function removeDuplicateEggReportCardsV244(){
-  try{
-    ['eggReportCardV228', 'eggReportCardV229'].forEach(id => {
-      const el = document.getElementById(id);
-      if(el) el.remove();
-    });
-    document.querySelectorAll('.card').forEach(c => {
-      if(c.id === 'eggReportCardV230') return;
-      const h2 = c.querySelector('h2');
-      const t = h2 ? h2.textContent.trim().toUpperCase() : '';
-      if(t.includes('REPORT UOVA') || t.includes('RAPPORTO UOVA')){
-        c.remove();
-      }
-    });
-  }catch(_){}
-}
 
 function forceInstantEggReportRenderV238(){
   try{
@@ -2488,7 +2255,6 @@ function lockEggReportAboveCountdown(){
         }
       }
     }
-    if(typeof removeDuplicateEggReportCardsV244 === 'function') removeDuplicateEggReportCardsV244();
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
@@ -2538,12 +2304,6 @@ function applyCleanPageOrder(){
         }
       }
     }
-    document.querySelectorAll('.card').forEach(c => {
-      const h2 = c.querySelector('h2');
-      if(h2 && h2.textContent.trim().startsWith('Storico Raccolte')){
-        c.style.display = 'none';
-      }
-    });
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
@@ -2551,7 +2311,6 @@ function applyCleanPageOrder(){
 }
 
 setTimeout(applyCleanPageOrder, 30);
-removeDuplicateEggReportCardsV244();
 </script>
 <div class="card" id="careCard">
   <h2>🩺 Controlli & Manutenzione Rapida</h2>
