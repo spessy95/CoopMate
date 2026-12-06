@@ -557,7 +557,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.45';
+const APP_VERSION = '2.46';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1790,13 +1790,14 @@ function renderEggReportV230(){
     const eggs = (typeof db !== 'undefined' && db && Array.isArray(db.eggs)) ? db.eggs : [];
     const hens = Math.max(1, Number(db && db.cfg && db.cfg.hens) || 1);
 
-    const items = eggs.filter(r => {
-      if(!r) return false;
-      const dt = parseEggDateV230(r.date);
-      if(!dt) return true;
+    const validEggs = eggs.filter(r => r && (Number(r.qty) > 0 || r.date));
+    const filtered = validEggs.filter(r => {
+      const dt = (typeof parseEggDateV230 === 'function') ? parseEggDateV230(r.date) : new Date(r.date);
+      if(!dt || isNaN(dt.getTime())) return true;
       dt.setHours(0, 0, 0, 0);
       return dt >= cutoff;
     });
+    const items = filtered.length ? filtered : validEggs;
 
     const tot = items.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
     const avg = tot / curP.days;
