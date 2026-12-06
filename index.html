@@ -557,7 +557,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.48';
+const APP_VERSION = '2.50';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2348,7 +2348,30 @@ function lockEggReportAboveCountdown(){
 }
 
 
+
+function purgeSimFromPollaioV250(){
+  try{
+    const b1 = document.querySelector('nav button');
+    const isPollaio = !b1 || b1.classList.contains('act');
+    if(!isPollaio) return;
+    const t1 = document.getElementById('tab1');
+    const sim = document.getElementById('simCard');
+    if(sim && (!t1 || t1.contains(sim) || sim.closest('#tab1'))){
+      sim.remove();
+    }
+    if(t1){
+      t1.querySelectorAll('.card').forEach(c => {
+        const h2 = c.querySelector('h2');
+        if(h2 && /simulatore/i.test(h2.textContent)){
+          c.remove();
+        }
+      });
+    }
+  }catch(_){}
+}
+
 function applyCleanPageOrder(){
+  purgeSimFromPollaioV250();
   try{
     const b1 = document.querySelector('nav button');
     const isPollaio = !b1 || b1.classList.contains('act');
