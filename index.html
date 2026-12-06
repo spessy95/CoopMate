@@ -557,7 +557,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.50';
+const APP_VERSION = '2.51';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2356,7 +2356,7 @@ function purgeSimFromPollaioV250(){
     if(!isPollaio) return;
     const t1 = document.getElementById('tab1');
     const sim = document.getElementById('simCard');
-    if(sim && (!t1 || t1.contains(sim) || sim.closest('#tab1'))){
+    if(sim){
       sim.remove();
     }
     if(t1){
@@ -2400,19 +2400,7 @@ function applyCleanPageOrder(){
         afterCd.insertAdjacentElement('afterend', moveCard);
       }
     }
-    if(simCard){
-      if(isPollaio){
-        simCard.style.setProperty('display', 'none', 'important');
-      }else{
-        simCard.style.removeProperty('display');
-        simCard.style.display = 'block';
-        const t2 = document.getElementById('tab2');
-        const t4 = document.getElementById('tab4');
-        if(t2 && t4 && simCard.parentElement === t2.parentElement){
-          t4.insertAdjacentElement('beforebegin', simCard);
-        }
-      }
-    }
+    purgeSimFromPollaioV250();
     if(isPollaio && typeof renderEggReportV230 === 'function'){
       renderEggReportV230();
     }
