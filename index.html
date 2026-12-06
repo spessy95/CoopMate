@@ -561,7 +561,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.43';
+const APP_VERSION = '2.44';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1931,6 +1931,18 @@ function downloadEggReportPdfV238(){
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     if(typeof showToast === 'function') showToast('📄 PDF report scaricato');
   } catch(e){}
+}
+
+
+function shareEggReportV238(){
+  try{
+    if(typeof shareEggReportPdfV238 === 'function'){
+      return shareEggReportPdfV238();
+    }
+    alert('Funzione di condivisione report non disponibile.');
+  }catch(e){
+    console.error(e);
+  }
 }
 
 async function shareEggReportPdfV238(){
