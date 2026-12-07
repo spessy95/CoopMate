@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.65';
+const APP_VERSION = '2.66';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2797,5 +2797,241 @@ function toggleHistV262(k){
 </div>
 
 
+<!-- COOPMATE_STEP1_HEN_COST_START -->
+<section id="coopStep1HenCostCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <h2 style="margin:0;font-size:15px">🐔 Costo Galline &amp; Recupero Spesa</h2>
+    <span id="s1StatusBadge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(234,179,8,0.16);color:#facc15">Step 1</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
+    <div>
+      <label for="s1HenCount" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Galline acquistate</label>
+      <input id="s1HenCount" type="number" min="0" step="1" placeholder="es. 8" oninput="coopStep1OnInput('count')">
+    </div>
+    <div>
+      <label for="s1HenTotalCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Costo totale (€)</label>
+      <input id="s1HenTotalCost" type="number" min="0" step="0.01" placeholder="es. 120.00" oninput="coopStep1OnInput('total')">
+    </div>
+    <div>
+      <label for="s1HenUnitCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Costo / gallina (€)</label>
+      <input id="s1HenUnitCost" type="number" min="0" step="0.01" placeholder="es. 15.00" oninput="coopStep1OnInput('unit')">
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px">
+    <div>
+      <label for="s1EggValue" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Valore / ricavo stimato per uovo (€)</label>
+      <input id="s1EggValue" type="number" min="0.01" step="0.01" placeholder="0.35" oninput="coopStep1OnInput('eggVal')">
+    </div>
+    <div>
+      <label for="s1EggsSoFar" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Uova prodotte / conteggiate (auto o manuale)</label>
+      <input id="s1EggsSoFar" type="number" min="0" step="1" placeholder="Auto da report" oninput="coopStep1OnInput('eggs')">
+    </div>
+  </div>
+  <div id="s1KpiGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
+    <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
+      <div style="font-size:11px;color:var(--mut,#9ca3af)">Spesa Totale (Galline + Mangime)</div>
+      <div id="s1TotalSpent" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
+    </div>
+    <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
+      <div style="font-size:11px;color:var(--mut,#9ca3af)">Uova per Recupero Spesa</div>
+      <div id="s1EggsNeeded" style="font-size:15px;font-weight:700;margin-top:2px;color:#facc15">—</div>
+    </div>
+    <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
+      <div style="font-size:11px;color:var(--mut,#9ca3af)">Stima Giorni al Pareggio</div>
+      <div id="s1DaysNeeded" style="font-size:15px;font-weight:700;margin-top:2px">—</div>
+    </div>
+    <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
+      <div style="font-size:11px;color:var(--mut,#9ca3af)">Valore Uova Maturato</div>
+      <div id="s1EggsEarned" style="font-size:15px;font-weight:700;margin-top:2px;color:#4ade80">0.00 €</div>
+    </div>
+  </div>
+  <div id="s1SummaryNote" style="font-size:12px;line-height:1.4;color:var(--mut,#9ca3af)">
+    Inserisci numero e costo delle galline per calcolare quante uova e quanti giorni servono per recuperare la spesa.
+  </div>
+</section>
+<script>
+(function(){
+  var STORAGE_KEY = "coopmate_hen_cost_v1";
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var d = raw ? JSON.parse(raw) : {};
+      return {
+        henCount: d.henCount != null ? Number(d.henCount) : 0,
+        henTotalCost: d.henTotalCost != null ? Number(d.henTotalCost) : 0,
+        henUnitCost: d.henUnitCost != null ? Number(d.henUnitCost) : 0,
+        eggValue: d.eggValue != null && Number(d.eggValue) > 0 ? Number(d.eggValue) : 0.35,
+        manualEggs: d.manualEggs != null ? d.manualEggs : null
+      };
+    }catch(_){
+      return { henCount: 0, henTotalCost: 0, henUnitCost: 0, eggValue: 0.35, manualEggs: null };
+    }
+  }
+
+  function saveState(st){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(_){}
+  }
+
+  function parseNumFromEl(id){
+    var el = document.getElementById(id);
+    if(!el) return 0;
+    var txt = (el.textContent || "").replace(",", ".").match(/-?\d+(?:\.\d+)?/);
+    return txt ? parseFloat(txt[0]) : 0;
+  }
+
+  function placeCardInConti(){
+    var card = document.getElementById("coopStep1HenCostCard");
+    if(!card || card.dataset.placed === "1") return;
+    var h2s = Array.prototype.slice.call(document.querySelectorAll("h2"));
+    var targetH2 = h2s.find(function(h){ return /conti\s*&\s*costo\s*uovo/i.test(h.textContent || ""); });
+    var parent = targetH2 ? (targetH2.closest(".card,section,div") || targetH2.parentElement) : null;
+    if(parent && parent.parentElement){
+      parent.parentElement.insertBefore(card, parent.nextSibling);
+      card.dataset.placed = "1";
+    }
+  }
+
+  function syncInputsFromState(st){
+    var cEl = document.getElementById("s1HenCount");
+    var tEl = document.getElementById("s1HenTotalCost");
+    var uEl = document.getElementById("s1HenUnitCost");
+    var vEl = document.getElementById("s1EggValue");
+    var eEl = document.getElementById("s1EggsSoFar");
+    if(cEl) cEl.value = st.henCount > 0 ? String(st.henCount) : "";
+    if(tEl) tEl.value = st.henTotalCost > 0 ? st.henTotalCost.toFixed(2) : "";
+    if(uEl) uEl.value = st.henUnitCost > 0 ? st.henUnitCost.toFixed(2) : "";
+    if(vEl) vEl.value = st.eggValue > 0 ? st.eggValue.toFixed(2) : "0.35";
+    if(eEl && st.manualEggs != null) eEl.value = String(st.manualEggs);
+  }
+
+  window.coopStep1Refresh = function(){
+    placeCardInConti();
+    var st = loadState();
+    var feedCost = parseNumFromEl("repFeedCostV238");
+    var reportEggs = parseNumFromEl("repEggsTotV238");
+    var avgEggsDay = parseNumFromEl("repAvgDayV238");
+    var eggsCount = (st.manualEggs != null && st.manualEggs !== "") ? Number(st.manualEggs) : reportEggs;
+
+    var eEl = document.getElementById("s1EggsSoFar");
+    if(eEl && document.activeElement !== eEl){
+      eEl.placeholder = "Auto: " + Math.round(reportEggs) + " uova";
+      if(st.manualEggs == null) eEl.value = "";
+    }
+
+    var henCost = Math.max(0, Number(st.henTotalCost || 0));
+    var totalSpent = henCost + Math.max(0, feedCost);
+    var eggVal = Math.max(0.01, Number(st.eggValue || 0.35));
+    var earnedVal = Math.max(0, eggsCount) * eggVal;
+    var remainingEur = Math.max(0, totalSpent - earnedVal);
+    var eggsNeededTotal = totalSpent > 0 ? Math.ceil(totalSpent / eggVal) : 0;
+    var eggsRemaining = Math.max(0, Math.ceil(remainingEur / eggVal));
+
+    var spentEl = document.getElementById("s1TotalSpent");
+    var eggsNeedEl = document.getElementById("s1EggsNeeded");
+    var daysNeedEl = document.getElementById("s1DaysNeeded");
+    var earnedEl = document.getElementById("s1EggsEarned");
+    var badgeEl = document.getElementById("s1StatusBadge");
+    var noteEl = document.getElementById("s1SummaryNote");
+
+    if(spentEl) spentEl.textContent = totalSpent.toFixed(2) + " €";
+    if(earnedEl) earnedEl.textContent = earnedVal.toFixed(2) + " €";
+
+    if(totalSpent <= 0){
+      if(eggsNeedEl) eggsNeedEl.textContent = "—";
+      if(daysNeedEl) daysNeedEl.textContent = "—";
+      if(badgeEl){ badgeEl.textContent = "Da impostare"; badgeEl.style.background = "rgba(148,163,184,0.18)"; badgeEl.style.color = "#cbd5e1"; }
+      if(noteEl) noteEl.textContent = "Inserisci il costo delle galline (o usa il report mangime) per stimare uova e giorni di rientro.";
+      return;
+    }
+
+    if(eggsRemaining === 0 && eggsCount > 0){
+      if(eggsNeedEl) eggsNeedEl.textContent = "0 (Pareggio!)";
+      if(daysNeedEl) daysNeedEl.textContent = "0 gg";
+      if(badgeEl){ badgeEl.textContent = "Rientrato"; badgeEl.style.background = "rgba(34,197,94,0.18)"; badgeEl.style.color = "#4ade80"; }
+      if(noteEl) noteEl.textContent = "Spesa coperta! Servivano circa " + eggsNeededTotal + " uova totali a " + eggVal.toFixed(2) + " €/uovo.";
+      return;
+    }
+
+    if(eggsNeedEl) eggsNeedEl.textContent = eggsRemaining + " mancanti (" + eggsNeededTotal + " tot)";
+
+    if(avgEggsDay > 0.01){
+      var estDays = Math.ceil(eggsRemaining / avgEggsDay);
+      if(daysNeedEl) daysNeedEl.textContent = "~" + estDays + " gg";
+      if(badgeEl){ badgeEl.textContent = "In recupero"; badgeEl.style.background = "rgba(234,179,8,0.18)"; badgeEl.style.color = "#facc15"; }
+      if(noteEl) noteEl.textContent = "Galline: " + henCost.toFixed(2) + " € + Mangime: " + feedCost.toFixed(2) + " €. Alla media attuale di " + avgEggsDay.toFixed(1) + " uova/gg mancano ~" + estDays + " giorni.";
+    }else{
+      if(daysNeedEl) daysNeedEl.textContent = "N/D";
+      if(badgeEl){ badgeEl.textContent = "In recupero"; badgeEl.style.background = "rgba(234,179,8,0.18)"; badgeEl.style.color = "#facc15"; }
+      if(noteEl) noteEl.textContent = "Servono " + eggsRemaining + " uova ancora (" + eggsNeededTotal + " totali a " + eggVal.toFixed(2) + " €/uovo). Registra più uova per stimare i giorni.";
+    }
+  };
+
+  window.coopStep1OnInput = function(field){
+    var st = loadState();
+    var cVal = parseFloat((document.getElementById("s1HenCount") || {}).value || "0") || 0;
+    var tVal = parseFloat((document.getElementById("s1HenTotalCost") || {}).value || "0") || 0;
+    var uVal = parseFloat((document.getElementById("s1HenUnitCost") || {}).value || "0") || 0;
+    var vVal = parseFloat((document.getElementById("s1EggValue") || {}).value || "0.35") || 0.35;
+    var eRaw = (document.getElementById("s1EggsSoFar") || {}).value;
+
+    if(field === "count"){
+      st.henCount = Math.max(0, Math.round(cVal));
+      if(st.henCount > 0 && uVal > 0){
+        st.henTotalCost = +(st.henCount * uVal).toFixed(2);
+        st.henUnitCost = +uVal.toFixed(2);
+      }else if(st.henCount > 0 && tVal > 0){
+        st.henTotalCost = +tVal.toFixed(2);
+        st.henUnitCost = +(tVal / st.henCount).toFixed(2);
+      }
+    }else if(field === "total"){
+      st.henTotalCost = Math.max(0, tVal);
+      if(cVal > 0){
+        st.henCount = Math.round(cVal);
+        st.henUnitCost = +(st.henTotalCost / st.henCount).toFixed(2);
+      }else if(uVal > 0){
+        st.henUnitCost = +uVal.toFixed(2);
+        st.henCount = Math.round(st.henTotalCost / st.henUnitCost);
+      }
+    }else if(field === "unit"){
+      st.henUnitCost = Math.max(0, uVal);
+      if(cVal > 0){
+        st.henCount = Math.round(cVal);
+        st.henTotalCost = +(st.henCount * st.henUnitCost).toFixed(2);
+      }else if(tVal > 0){
+        st.henTotalCost = +tVal.toFixed(2);
+        if(st.henUnitCost > 0) st.henCount = Math.round(st.henTotalCost / st.henUnitCost);
+      }
+    }else if(field === "eggVal"){
+      st.eggValue = Math.max(0.01, vVal);
+    }else if(field === "eggs"){
+      st.manualEggs = (eRaw === "" || eRaw == null) ? null : Math.max(0, Math.round(parseFloat(eRaw) || 0));
+    }
+
+    saveState(st);
+    var tEl = document.getElementById("s1HenTotalCost");
+    var uEl = document.getElementById("s1HenUnitCost");
+    var cEl = document.getElementById("s1HenCount");
+    if(cEl && document.activeElement !== cEl && st.henCount > 0) cEl.value = String(st.henCount);
+    if(tEl && document.activeElement !== tEl && st.henTotalCost > 0) tEl.value = st.henTotalCost.toFixed(2);
+    if(uEl && document.activeElement !== uEl && st.henUnitCost > 0) uEl.value = st.henUnitCost.toFixed(2);
+    window.coopStep1Refresh();
+  };
+
+  function initStep1(){
+    var st = loadState();
+    syncInputsFromState(st);
+    window.coopStep1Refresh();
+    setInterval(window.coopStep1Refresh, 1500);
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", initStep1);
+  }else{
+    initStep1();
+  }
+})();
+</script>
+<!-- COOPMATE_STEP1_HEN_COST_END -->
 </body>
 </html>
