@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.68';
+const APP_VERSION = '2.69';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3033,253 +3033,111 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP1_HEN_COST_END -->
-<!-- COOPMATE_STEP2_BALANCE_START -->
-<section id="coopStep2BalanceCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
+<!-- COOPMATE_STEP2_HANDOFF_START -->
+<section id="coopStep2HandoffCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0;font-size:15px">💰 Bilancio Completo (Cassa Reale &amp; Uova)</h2>
-    <span id="s2BalanceBadge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.68</span>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px">
-    <div>
-      <label for="s2ExtraDesc" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Voce spesa extra</label>
-      <input id="s2ExtraDesc" type="text" placeholder="es. Trucioli / Grit">
-    </div>
-    <div>
-      <label for="s2ExtraEur" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Importo (€)</label>
-      <input id="s2ExtraEur" type="text" inputmode="decimal" placeholder="0,00">
-    </div>
-    <div style="display:flex;align-items:flex-end">
-      <button type="button" onclick="coopStep2AddExtra()" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.06);color:inherit;font-weight:600;cursor:pointer">+ Spesa</button>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
-    <div>
-      <label for="s2EggsSold" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Uova vendute</label>
-      <input id="s2EggsSold" type="number" min="0" step="1" placeholder="0" oninput="coopStep2SaveEggs()">
-    </div>
-    <div>
-      <label for="s2EggsGifted" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Uova regalate</label>
-      <input id="s2EggsGifted" type="number" min="0" step="1" placeholder="0" oninput="coopStep2SaveEggs()">
-    </div>
-    <div>
-      <label for="s2SalesEur" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Incasso extra (€)</label>
-      <input id="s2SalesEur" type="text" inputmode="decimal" placeholder="0,00" oninput="coopStep2SaveEggs()">
-    </div>
+    <h2 style="margin:0;font-size:15px">🥚 Uova Regalate / Autoconsumo</h2>
+    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.69</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)">Spese Extra Registrate</div>
-      <div id="s2ExtraTotal" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
+      <label for="s2GiftedInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px">Regalate (senza incasso)</label>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" onclick="coopStep2Adj('gifted', -1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">-</button>
+        <input id="s2GiftedInput" type="number" min="0" step="1" value="0" oninput="coopStep2Save()" style="width:100%;text-align:center">
+        <button type="button" onclick="coopStep2Adj('gifted', 1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">+</button>
+      </div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)">Cassa Reale (Incassi - Uscite)</div>
-      <div id="s2NetBalance" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
+      <label for="s2SelfInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px">Autoconsumo (in casa)</label>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" onclick="coopStep2Adj('self', -1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">-</button>
+        <input id="s2SelfInput" type="number" min="0" step="1" value="0" oninput="coopStep2Save()" style="width:100%;text-align:center">
+        <button type="button" onclick="coopStep2Adj('self', 1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">+</button>
+      </div>
     </div>
   </div>
-  <div id="s2ExtraList" style="font-size:12px;color:var(--mut,#9ca3af);line-height:1.45">Nessuna spesa extra registrata.</div>
+  <div id="s2HandoffSummary" style="font-size:12px;color:var(--mut,#9ca3af)">
+    Totale non vendute / usate in casa: 0 uova (0 regalate · 0 autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.
+  </div>
 </section>
 <script>
 (function(){
-  var KEY2 = "coopmate_balance_v267";
+  var KEY_S2 = "coopmate_gifted_self_v269";
 
-  function parseDec(v){
-    if(v == null) return 0;
-    var clean = String(v).trim().replace(/\s+/g, "").replace(",", ".");
-    var m = clean.match(/-?\d+(?:\.\d+)?/);
-    return m ? (parseFloat(m[0]) || 0) : 0;
-  }
-
-  function load2(){
+  function loadS2(){
     try{
-      var raw = localStorage.getItem(KEY2);
+      var raw = localStorage.getItem(KEY_S2);
       var d = raw ? JSON.parse(raw) : {};
       return {
-        extras: Array.isArray(d.extras) ? d.extras : [],
-        eggsSold: Math.max(0, parseInt(d.eggsSold || 0, 10) || 0),
-        eggsGifted: Math.max(0, parseInt(d.eggsGifted || 0, 10) || 0),
-        extraSalesEur: Math.max(0, parseDec(d.extraSalesEur || 0))
+        gifted: Math.max(0, parseInt(d.gifted || 0, 10) || 0),
+        self: Math.max(0, parseInt(d.self || 0, 10) || 0)
       };
     }catch(_){
-      return { extras: [], eggsSold: 0, eggsGifted: 0, extraSalesEur: 0 };
+      return { gifted: 0, self: 0 };
     }
   }
 
-  function save2(d){
-    try{ localStorage.setItem(KEY2, JSON.stringify(d)); }catch(_){}
+  function saveS2(d){
+    try{ localStorage.setItem(KEY_S2, JSON.stringify(d)); }catch(_){}
   }
 
-  function extractEurAndEggsFromPage(){
-    var incassi = 0;
-    var uovaRaccolte = 0;
-    var mangime = 0;
-    var cards = Array.prototype.slice.call(document.querySelectorAll(".card,section,div"));
-    cards.forEach(function(el){
-      if(el.closest && el.closest("#coopStep1HenCostCard, #coopStep2BalanceCard")) return;
-      var t = (el.textContent || "").trim();
-      if(!t || t.length > 180) return;
-      if(/incassi\s*vendite/i.test(t)){
-        var m1 = t.match(/(-?\d+(?:[.,]\d+)?)\s*€/);
-        if(m1) incassi = Math.max(incassi, parseDec(m1[1]));
-      }
-      if(/uova\s*raccolte/i.test(t)){
-        var m2 = t.match(/(\d+)\s*uova\s*raccolte/i) || t.match(/^\s*(\d+)\s*uova\s*raccolte/i);
-        if(m2) uovaRaccolte = Math.max(uovaRaccolte, parseInt(m2[1], 10));
-      }
-    });
-    var repM = document.getElementById("repFeedCostV238");
-    if(repM) mangime = Math.max(0, parseDec(repM.textContent));
-    var repE = document.getElementById("repEggsTotV238");
-    if(repE) uovaRaccolte = Math.max(uovaRaccolte, parseInt(parseDec(repE.textContent), 10) || 0);
-    if(uovaRaccolte === 0){
-      var m3 = (document.body.innerText || "").match(/(\d+)\s*\n\s*Uova Raccolte/i);
-      if(m3) uovaRaccolte = parseInt(m3[1], 10);
-    }
-    return { incassi: incassi, uovaRaccolte: uovaRaccolte, mangime: mangime };
-  }
-
-  function placeAfterStep1(){
-    var s2 = document.getElementById("coopStep2BalanceCard");
+  function placeS2(){
+    var card = document.getElementById("coopStep2HandoffCard");
     var s1 = document.getElementById("coopStep1HenCostCard");
-    if(s2 && s1 && s1.parentElement && s2.previousElementSibling !== s1){
-      s1.parentElement.insertBefore(s2, s1.nextSibling);
+    if(card && s1 && s1.parentElement && card.previousElementSibling !== s1){
+      s1.parentElement.insertBefore(card, s1.nextSibling);
     }
   }
 
-  window.coopStep2AddExtra = function(){
-    var descEl = document.getElementById("s2ExtraDesc");
-    var eurEl = document.getElementById("s2ExtraEur");
-    var desc = ((descEl && descEl.value) || "").trim() || "Spesa extra";
-    var eur = parseDec(eurEl && eurEl.value);
-    if(eur <= 0) return;
-    var d = load2();
-    d.extras.unshift({ id: Date.now(), desc: desc, eur: +eur.toFixed(2) });
-    save2(d);
-    if(descEl) descEl.value = "";
-    if(eurEl) eurEl.value = "";
+  window.coopStep2Save = function(){
+    var gEl = document.getElementById("s2GiftedInput");
+    var sEl = document.getElementById("s2SelfInput");
+    var d = {
+      gifted: Math.max(0, parseInt((gEl && gEl.value) || "0", 10) || 0),
+      self: Math.max(0, parseInt((sEl && sEl.value) || "0", 10) || 0)
+    };
+    saveS2(d);
     window.coopStep2Refresh();
   };
 
-  window.coopStep2RemoveExtra = function(id){
-    var d = load2();
-    d.extras = d.extras.filter(function(item){ return item.id !== id; });
-    save2(d);
-    window.coopStep2Refresh();
-  };
-
-  window.coopStep2SaveEggs = function(){
-    var d = load2();
-    d.eggsSold = Math.max(0, parseInt((document.getElementById("s2EggsSold") || {}).value || "0", 10) || 0);
-    d.eggsGifted = Math.max(0, parseInt((document.getElementById("s2EggsGifted") || {}).value || "0", 10) || 0);
-    d.extraSalesEur = Math.max(0, parseDec((document.getElementById("s2SalesEur") || {}).value || "0"));
-    save2(d);
+  window.coopStep2Adj = function(kind, delta){
+    var d = loadS2();
+    if(kind === "gifted") d.gifted = Math.max(0, d.gifted + delta);
+    if(kind === "self") d.self = Math.max(0, d.self + delta);
+    saveS2(d);
+    var gEl = document.getElementById("s2GiftedInput");
+    var sEl = document.getElementById("s2SelfInput");
+    if(gEl) gEl.value = String(d.gifted);
+    if(sEl) sEl.value = String(d.self);
     window.coopStep2Refresh();
   };
 
   window.coopStep2Refresh = function(){
-    placeAfterStep1();
-    var d = load2();
-    var soldEl = document.getElementById("s2EggsSold");
-    var giftEl = document.getElementById("s2EggsGifted");
-    var saleEl = document.getElementById("s2SalesEur");
-    if(soldEl && document.activeElement !== soldEl && d.eggsSold > 0) soldEl.value = String(d.eggsSold);
-    if(giftEl && document.activeElement !== giftEl && d.eggsGifted > 0) giftEl.value = String(d.eggsGifted);
-    if(saleEl && document.activeElement !== saleEl && d.extraSalesEur > 0) saleEl.value = d.extraSalesEur.toFixed(2).replace(".", ",");
-
-    var extraSum = d.extras.reduce(function(acc, it){ return acc + parseDec(it.eur); }, 0);
-    var pageInfo = extractEurAndEggsFromPage();
-    var henCost = 0;
-    var henCount = 0;
-    var eggVal = 0.35;
-    try{
-      var hRaw = localStorage.getItem("coopmate_hen_cost_v1");
-      if(hRaw){
-        var hd = JSON.parse(hRaw);
-        henCost = Math.max(0, parseDec(hd.henTotalCost));
-        henCount = Math.max(0, parseInt(hd.henCount || 0, 10) || 0);
-        if(parseDec(hd.eggValue) > 0) eggVal = parseDec(hd.eggValue);
-      }
-    }catch(_){}
-
-    var totalIncassi = Math.max(0, pageInfo.incassi) + d.extraSalesEur;
-    var totalCosts = henCost + Math.max(0, pageInfo.mangime) + extraSum;
-    var netBalance = totalIncassi - totalCosts;
-
-    var extraEl = document.getElementById("s2ExtraTotal");
-    var netEl = document.getElementById("s2NetBalance");
-    var listEl = document.getElementById("s2ExtraList");
-    if(extraEl) extraEl.textContent = extraSum.toFixed(2) + " €";
-    if(netEl){
-      netEl.textContent = (netBalance >= 0 ? "+" : "") + netBalance.toFixed(2) + " €";
-      netEl.style.color = netBalance >= 0 ? "#4ade80" : "#f87171";
-    }
-    if(listEl){
-      var ceduteTxt = "Uova cedute: " + d.eggsSold + " vendute · " + d.eggsGifted + " regalate (Incassi totali: " + totalIncassi.toFixed(2) + " €)";
-      if(!d.extras.length){
-        listEl.innerHTML = "Nessuna spesa extra registrata · " + ceduteTxt;
-      }else{
-        listEl.innerHTML = d.extras.slice(0, 5).map(function(it){
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-top:1px solid rgba(255,255,255,0.05)">' +
-            '<span>' + it.desc + ' — <b>' + parseDec(it.eur).toFixed(2) + ' €</b></span>' +
-            '<button type="button" onclick="coopStep2RemoveExtra(' + it.id + ')" style="border:none;background:transparent;color:#f87171;cursor:pointer;font-size:12px">✕</button>' +
-          '</div>';
-        }).join("") + '<div style="margin-top:4px;font-size:11px">' + ceduteTxt + '</div>';
-      }
-    }
-
-    // Allineamento card Step 1 (stima recupero spesa tramite valore uova)
-    var s1Spent = document.getElementById("s1TotalSpent");
-    var s1Earned = document.getElementById("s1EggsEarned");
-    var s1EggsNeed = document.getElementById("s1EggsNeeded");
-    var s1DaysNeed = document.getElementById("s1DaysNeeded");
-    var s1Note = document.getElementById("s1SummaryNote");
-    var s1EggsInput = document.getElementById("s1EggsSoFar");
-
-    var effectiveEggs = pageInfo.uovaRaccolte;
-    if(s1EggsInput && document.activeElement !== s1EggsInput){
-      var manualV = parseInt(s1EggsInput.value || "", 10);
-      if(!isNaN(manualV) && manualV >= 0) effectiveEggs = manualV;
-      s1EggsInput.placeholder = "Auto: " + pageInfo.uovaRaccolte + " uova";
-    }
-
-    var theoreticalValue = effectiveEggs * eggVal;
-    var remEur = Math.max(0, totalCosts - theoreticalValue);
-    var eggsTotalNeed = totalCosts > 0 ? Math.ceil(totalCosts / eggVal) : 0;
-    var eggsRemNeed = Math.max(0, Math.ceil(remEur / eggVal));
-
-    if(s1Spent && totalCosts > 0) s1Spent.textContent = totalCosts.toFixed(2) + " €";
-    if(s1Earned) s1Earned.textContent = theoreticalValue.toFixed(2) + " €";
-    if(s1EggsNeed && totalCosts > 0){
-      s1EggsNeed.textContent = eggsRemNeed === 0 ? "0 (Pareggio!)" : (eggsRemNeed + " mancanti (" + eggsTotalNeed + " tot)");
-    }
-    if(s1DaysNeed && totalCosts > 0){
-      if(eggsRemNeed === 0){
-        s1DaysNeed.textContent = "0 gg";
-      }else if(henCount > 0){
-        var estDaily = Math.max(0.5, henCount * 0.7);
-        s1DaysNeed.textContent = "~" + Math.ceil(eggsRemNeed / estDaily) + " gg";
-      }
-    }
-    if(s1Note && totalCosts > 0){
-      if(eggsRemNeed === 0){
-        s1Note.textContent = "Valore teorico uova (" + theoreticalValue.toFixed(2) + " €) pari o superiore alle spese (" + totalCosts.toFixed(2) + " €).";
-      }else if(henCount > 0){
-        var estD = Math.ceil(eggsRemNeed / Math.max(0.5, henCount * 0.7));
-        s1Note.textContent = "Spese totali: " + totalCosts.toFixed(2) + " € (galline + mangime + extra). Valore uova stimato: " + theoreticalValue.toFixed(2) + " € (" + effectiveEggs + " uova × " + eggVal.toFixed(2) + " €). Stima ~" + estD + " gg.";
-      }
+    placeS2();
+    var d = loadS2();
+    var gEl = document.getElementById("s2GiftedInput");
+    var sEl = document.getElementById("s2SelfInput");
+    var sumEl = document.getElementById("s2HandoffSummary");
+    if(gEl && document.activeElement !== gEl) gEl.value = String(d.gifted);
+    if(sEl && document.activeElement !== sEl) sEl.value = String(d.self);
+    if(sumEl){
+      var tot = d.gifted + d.self;
+      sumEl.textContent = "Totale non vendute / usate in casa: " + tot + " uova (" + d.gifted + " regalate · " + d.self + " autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.";
     }
   };
 
-  function init2(){
+  function initS2(){
     window.coopStep2Refresh();
     setInterval(window.coopStep2Refresh, 1500);
   }
   if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init2);
+    document.addEventListener("DOMContentLoaded", initS2);
   }else{
-    init2();
+    initS2();
   }
 })();
 </script>
-<!-- COOPMATE_STEP2_BALANCE_END -->
+<!-- COOPMATE_STEP2_HANDOFF_END -->
 </body>
 </html>
