@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.70';
+const APP_VERSION = '2.71';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3203,5 +3203,107 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP3_POLISH_END -->
+<!-- COOPMATE_STEP4_SUMMARY_STORAGE_START -->
+<section id="coopStep4SummaryCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <h2 style="margin:0;font-size:15px">📋 Riepilogo Rapido &amp; Sicurezza Dati</h2>
+    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.71</span>
+  </div>
+  <div id="s4QuickLine" style="font-size:12px;color:var(--mut,#9ca3af);margin-bottom:8px;line-height:1.45">
+    Controllo stato locale in corso...
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" onclick="coopStep4ExportJson()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:600;cursor:pointer">Esporta JSON rapido</button>
+    <span id="s4ExportStatus" style="font-size:11px;color:#4ade80;align-self:center"></span>
+  </div>
+</section>
+<script>
+(function(){
+  function collectCoopStorage(){
+    var out = {};
+    try{
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k) continue;
+        if(/coop/i.test(k) || i < 40){
+          out[k] = localStorage.getItem(k);
+        }
+      }
+    }catch(_){}
+    return out;
+  }
+
+  window.coopStep4ExportJson = function(){
+    var stEl = document.getElementById("s4ExportStatus");
+    var payload = {
+      app: "CoopMate",
+      version: "2.71",
+      exportedAt: new Date().toISOString(),
+      data: collectCoopStorage()
+    };
+    var txt = JSON.stringify(payload, null, 2);
+    try{
+      var blob = new Blob([txt], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "coopmate-backup-v2.71.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      if(stEl) stEl.textContent = "Backup JSON scaricato";
+    }catch(_){
+      if(stEl) stEl.textContent = "Esportazione non supportata qui";
+    }
+  };
+
+  function refreshStep4(){
+    var card = document.getElementById("coopStep4SummaryCard");
+    var afterEl = document.getElementById("coopStep2HandoffCard") || document.getElementById("coopStep1HenCostCard");
+    if(card && afterEl && afterEl.parentElement && card.previousElementSibling !== afterEl){
+      afterEl.parentElement.insertBefore(card, afterEl.nextSibling);
+    }
+
+    var hens = 0;
+    try{
+      var hRaw = localStorage.getItem("coopmate_hen_cost_v1");
+      if(hRaw) hens = parseInt(JSON.parse(hRaw).henCount || 0, 10) || 0;
+    }catch(_){}
+
+    var gifted = 0, self = 0;
+    try{
+      var gRaw = localStorage.getItem("coopmate_gifted_self_v269");
+      if(gRaw){
+        var gd = JSON.parse(gRaw);
+        gifted = parseInt(gd.gifted || 0, 10) || 0;
+        self = parseInt(gd.self || 0, 10) || 0;
+      }
+    }catch(_){}
+
+    var keysCount = 0;
+    try{ keysCount = localStorage.length; }catch(_){}
+
+    var line = document.getElementById("s4QuickLine");
+    if(line){
+      line.textContent =
+        "Galline impostate: " + hens +
+        " · Uova non vendute: " + (gifted + self) + " (" + gifted + " regalate, " + self + " autoconsumo)" +
+        " · Memoria locale attiva (" + keysCount + " chiavi salvate).";
+    }
+  }
+
+  function init4(){
+    refreshStep4();
+    setInterval(refreshStep4, 1700);
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init4);
+  }else{
+    init4();
+  }
+})();
+</script>
+<!-- COOPMATE_STEP4_SUMMARY_STORAGE_END -->
 </body>
 </html>
