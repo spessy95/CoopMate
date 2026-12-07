@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.67';
+const APP_VERSION = '2.68';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3036,8 +3036,8 @@ function toggleHistV262(k){
 <!-- COOPMATE_STEP2_BALANCE_START -->
 <section id="coopStep2BalanceCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0;font-size:15px">💰 Bilancio Completo (Spese Extra &amp; Uova)</h2>
-    <span id="s2BalanceBadge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.67</span>
+    <h2 style="margin:0;font-size:15px">💰 Bilancio Completo (Cassa Reale &amp; Uova)</h2>
+    <span id="s2BalanceBadge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.68</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px">
     <div>
@@ -3046,7 +3046,7 @@ function toggleHistV262(k){
     </div>
     <div>
       <label for="s2ExtraEur" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Importo (€)</label>
-      <input id="s2ExtraEur" type="number" min="0" step="0.01" placeholder="0.00">
+      <input id="s2ExtraEur" type="text" inputmode="decimal" placeholder="0,00">
     </div>
     <div style="display:flex;align-items:flex-end">
       <button type="button" onclick="coopStep2AddExtra()" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.06);color:inherit;font-weight:600;cursor:pointer">+ Spesa</button>
@@ -3063,7 +3063,7 @@ function toggleHistV262(k){
     </div>
     <div>
       <label for="s2SalesEur" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px">Incasso extra (€)</label>
-      <input id="s2SalesEur" type="number" min="0" step="0.01" placeholder="0.00" oninput="coopStep2SaveEggs()">
+      <input id="s2SalesEur" type="text" inputmode="decimal" placeholder="0,00" oninput="coopStep2SaveEggs()">
     </div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
@@ -3072,7 +3072,7 @@ function toggleHistV262(k){
       <div id="s2ExtraTotal" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)">Saldo Netto (Incassi - Galline - Mangime - Extra)</div>
+      <div style="font-size:11px;color:var(--mut,#9ca3af)">Cassa Reale (Incassi - Uscite)</div>
       <div id="s2NetBalance" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
     </div>
   </div>
@@ -3082,15 +3082,22 @@ function toggleHistV262(k){
 (function(){
   var KEY2 = "coopmate_balance_v267";
 
+  function parseDec(v){
+    if(v == null) return 0;
+    var clean = String(v).trim().replace(/\s+/g, "").replace(",", ".");
+    var m = clean.match(/-?\d+(?:\.\d+)?/);
+    return m ? (parseFloat(m[0]) || 0) : 0;
+  }
+
   function load2(){
     try{
       var raw = localStorage.getItem(KEY2);
       var d = raw ? JSON.parse(raw) : {};
       return {
         extras: Array.isArray(d.extras) ? d.extras : [],
-        eggsSold: Number(d.eggsSold || 0),
-        eggsGifted: Number(d.eggsGifted || 0),
-        extraSalesEur: Number(d.extraSalesEur || 0)
+        eggsSold: Math.max(0, parseInt(d.eggsSold || 0, 10) || 0),
+        eggsGifted: Math.max(0, parseInt(d.eggsGifted || 0, 10) || 0),
+        extraSalesEur: Math.max(0, parseDec(d.extraSalesEur || 0))
       };
     }catch(_){
       return { extras: [], eggsSold: 0, eggsGifted: 0, extraSalesEur: 0 };
@@ -3109,24 +3116,22 @@ function toggleHistV262(k){
     cards.forEach(function(el){
       if(el.closest && el.closest("#coopStep1HenCostCard, #coopStep2BalanceCard")) return;
       var t = (el.textContent || "").trim();
-      if(!t || t.length > 160) return;
+      if(!t || t.length > 180) return;
       if(/incassi\s*vendite/i.test(t)){
         var m1 = t.match(/(-?\d+(?:[.,]\d+)?)\s*€/);
-        if(m1) incassi = Math.max(incassi, parseFloat(m1[1].replace(",", ".")));
+        if(m1) incassi = Math.max(incassi, parseDec(m1[1]));
       }
       if(/uova\s*raccolte/i.test(t)){
         var m2 = t.match(/(\d+)\s*uova\s*raccolte/i) || t.match(/^\s*(\d+)\s*uova\s*raccolte/i);
         if(m2) uovaRaccolte = Math.max(uovaRaccolte, parseInt(m2[1], 10));
       }
-      var repM = document.getElementById("repFeedCostV238");
-      if(repM){
-        var rm = (repM.textContent || "").replace(",", ".").match(/-?\d+(?:\.\d+)?/);
-        if(rm) mangime = parseFloat(rm[0]) || 0;
-      }
     });
+    var repM = document.getElementById("repFeedCostV238");
+    if(repM) mangime = Math.max(0, parseDec(repM.textContent));
+    var repE = document.getElementById("repEggsTotV238");
+    if(repE) uovaRaccolte = Math.max(uovaRaccolte, parseInt(parseDec(repE.textContent), 10) || 0);
     if(uovaRaccolte === 0){
-      var allText = (document.body.innerText || "");
-      var m3 = allText.match(/(\d+)\s*\n\s*Uova Raccolte/i);
+      var m3 = (document.body.innerText || "").match(/(\d+)\s*\n\s*Uova Raccolte/i);
       if(m3) uovaRaccolte = parseInt(m3[1], 10);
     }
     return { incassi: incassi, uovaRaccolte: uovaRaccolte, mangime: mangime };
@@ -3144,7 +3149,7 @@ function toggleHistV262(k){
     var descEl = document.getElementById("s2ExtraDesc");
     var eurEl = document.getElementById("s2ExtraEur");
     var desc = ((descEl && descEl.value) || "").trim() || "Spesa extra";
-    var eur = parseFloat(((eurEl && eurEl.value) || "0").replace(",", ".")) || 0;
+    var eur = parseDec(eurEl && eurEl.value);
     if(eur <= 0) return;
     var d = load2();
     d.extras.unshift({ id: Date.now(), desc: desc, eur: +eur.toFixed(2) });
@@ -3165,7 +3170,7 @@ function toggleHistV262(k){
     var d = load2();
     d.eggsSold = Math.max(0, parseInt((document.getElementById("s2EggsSold") || {}).value || "0", 10) || 0);
     d.eggsGifted = Math.max(0, parseInt((document.getElementById("s2EggsGifted") || {}).value || "0", 10) || 0);
-    d.extraSalesEur = Math.max(0, parseFloat(((document.getElementById("s2SalesEur") || {}).value || "0").replace(",", ".")) || 0);
+    d.extraSalesEur = Math.max(0, parseDec((document.getElementById("s2SalesEur") || {}).value || "0"));
     save2(d);
     window.coopStep2Refresh();
   };
@@ -3178,23 +3183,25 @@ function toggleHistV262(k){
     var saleEl = document.getElementById("s2SalesEur");
     if(soldEl && document.activeElement !== soldEl && d.eggsSold > 0) soldEl.value = String(d.eggsSold);
     if(giftEl && document.activeElement !== giftEl && d.eggsGifted > 0) giftEl.value = String(d.eggsGifted);
-    if(saleEl && document.activeElement !== saleEl && d.extraSalesEur > 0) saleEl.value = d.extraSalesEur.toFixed(2);
+    if(saleEl && document.activeElement !== saleEl && d.extraSalesEur > 0) saleEl.value = d.extraSalesEur.toFixed(2).replace(".", ",");
 
-    var extraSum = d.extras.reduce(function(acc, it){ return acc + (Number(it.eur) || 0); }, 0);
+    var extraSum = d.extras.reduce(function(acc, it){ return acc + parseDec(it.eur); }, 0);
     var pageInfo = extractEurAndEggsFromPage();
     var henCost = 0;
     var henCount = 0;
+    var eggVal = 0.35;
     try{
       var hRaw = localStorage.getItem("coopmate_hen_cost_v1");
       if(hRaw){
         var hd = JSON.parse(hRaw);
-        henCost = Number(hd.henTotalCost || 0);
-        henCount = Number(hd.henCount || 0);
+        henCost = Math.max(0, parseDec(hd.henTotalCost));
+        henCount = Math.max(0, parseInt(hd.henCount || 0, 10) || 0);
+        if(parseDec(hd.eggValue) > 0) eggVal = parseDec(hd.eggValue);
       }
     }catch(_){}
 
-    var totalIncassi = pageInfo.incassi + d.extraSalesEur;
-    var totalCosts = henCost + pageInfo.mangime + extraSum;
+    var totalIncassi = Math.max(0, pageInfo.incassi) + d.extraSalesEur;
+    var totalCosts = henCost + Math.max(0, pageInfo.mangime) + extraSum;
     var netBalance = totalIncassi - totalCosts;
 
     var extraEl = document.getElementById("s2ExtraTotal");
@@ -3206,33 +3213,26 @@ function toggleHistV262(k){
       netEl.style.color = netBalance >= 0 ? "#4ade80" : "#f87171";
     }
     if(listEl){
+      var ceduteTxt = "Uova cedute: " + d.eggsSold + " vendute · " + d.eggsGifted + " regalate (Incassi totali: " + totalIncassi.toFixed(2) + " €)";
       if(!d.extras.length){
-        listEl.innerHTML = "Nessuna spesa extra registrata · Cedute: " + d.eggsSold + " vendute, " + d.eggsGifted + " regalate.";
+        listEl.innerHTML = "Nessuna spesa extra registrata · " + ceduteTxt;
       }else{
         listEl.innerHTML = d.extras.slice(0, 5).map(function(it){
           return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-top:1px solid rgba(255,255,255,0.05)">' +
-            '<span>' + it.desc + ' — <b>' + Number(it.eur).toFixed(2) + ' €</b></span>' +
+            '<span>' + it.desc + ' — <b>' + parseDec(it.eur).toFixed(2) + ' €</b></span>' +
             '<button type="button" onclick="coopStep2RemoveExtra(' + it.id + ')" style="border:none;background:transparent;color:#f87171;cursor:pointer;font-size:12px">✕</button>' +
           '</div>';
-        }).join("") + '<div style="margin-top:4px;font-size:11px">Uova cedute: ' + d.eggsSold + ' vendute · ' + d.eggsGifted + ' regalate</div>';
+        }).join("") + '<div style="margin-top:4px;font-size:11px">' + ceduteTxt + '</div>';
       }
     }
 
-    // Aggiornamento sinergico con card Step 1
+    // Allineamento card Step 1 (stima recupero spesa tramite valore uova)
     var s1Spent = document.getElementById("s1TotalSpent");
     var s1Earned = document.getElementById("s1EggsEarned");
     var s1EggsNeed = document.getElementById("s1EggsNeeded");
     var s1DaysNeed = document.getElementById("s1DaysNeeded");
     var s1Note = document.getElementById("s1SummaryNote");
     var s1EggsInput = document.getElementById("s1EggsSoFar");
-    var eggVal = 0.35;
-    try{
-      var hRaw2 = localStorage.getItem("coopmate_hen_cost_v1");
-      if(hRaw2){
-        var hd2 = JSON.parse(hRaw2);
-        if(Number(hd2.eggValue) > 0) eggVal = Number(hd2.eggValue);
-      }
-    }catch(_){}
 
     var effectiveEggs = pageInfo.uovaRaccolte;
     if(s1EggsInput && document.activeElement !== s1EggsInput){
@@ -3241,18 +3241,17 @@ function toggleHistV262(k){
       s1EggsInput.placeholder = "Auto: " + pageInfo.uovaRaccolte + " uova";
     }
 
-    var spentWithExtra = henCost + pageInfo.mangime + extraSum;
-    var earnedCombined = Math.max(totalIncassi, effectiveEggs * eggVal);
-    var remEur = Math.max(0, spentWithExtra - earnedCombined);
-    var eggsTotalNeed = spentWithExtra > 0 ? Math.ceil(spentWithExtra / eggVal) : 0;
+    var theoreticalValue = effectiveEggs * eggVal;
+    var remEur = Math.max(0, totalCosts - theoreticalValue);
+    var eggsTotalNeed = totalCosts > 0 ? Math.ceil(totalCosts / eggVal) : 0;
     var eggsRemNeed = Math.max(0, Math.ceil(remEur / eggVal));
 
-    if(s1Spent && spentWithExtra > 0) s1Spent.textContent = spentWithExtra.toFixed(2) + " €";
-    if(s1Earned) s1Earned.textContent = earnedCombined.toFixed(2) + " €";
-    if(s1EggsNeed && spentWithExtra > 0){
+    if(s1Spent && totalCosts > 0) s1Spent.textContent = totalCosts.toFixed(2) + " €";
+    if(s1Earned) s1Earned.textContent = theoreticalValue.toFixed(2) + " €";
+    if(s1EggsNeed && totalCosts > 0){
       s1EggsNeed.textContent = eggsRemNeed === 0 ? "0 (Pareggio!)" : (eggsRemNeed + " mancanti (" + eggsTotalNeed + " tot)");
     }
-    if(s1DaysNeed && spentWithExtra > 0){
+    if(s1DaysNeed && totalCosts > 0){
       if(eggsRemNeed === 0){
         s1DaysNeed.textContent = "0 gg";
       }else if(henCount > 0){
@@ -3260,9 +3259,13 @@ function toggleHistV262(k){
         s1DaysNeed.textContent = "~" + Math.ceil(eggsRemNeed / estDaily) + " gg";
       }
     }
-    if(s1Note && spentWithExtra > 0 && eggsRemNeed > 0 && henCount > 0){
-      var estD = Math.ceil(eggsRemNeed / Math.max(0.5, henCount * 0.7));
-      s1Note.textContent = "Totale spese (incl. extra " + extraSum.toFixed(2) + " €): " + spentWithExtra.toFixed(2) + " €. Stima ~" + estD + " giorni (su " + henCount + " galline a ~0,7 uova/gg).";
+    if(s1Note && totalCosts > 0){
+      if(eggsRemNeed === 0){
+        s1Note.textContent = "Valore teorico uova (" + theoreticalValue.toFixed(2) + " €) pari o superiore alle spese (" + totalCosts.toFixed(2) + " €).";
+      }else if(henCount > 0){
+        var estD = Math.ceil(eggsRemNeed / Math.max(0.5, henCount * 0.7));
+        s1Note.textContent = "Spese totali: " + totalCosts.toFixed(2) + " € (galline + mangime + extra). Valore uova stimato: " + theoreticalValue.toFixed(2) + " € (" + effectiveEggs + " uova × " + eggVal.toFixed(2) + " €). Stima ~" + estD + " gg.";
+      }
     }
   };
 
