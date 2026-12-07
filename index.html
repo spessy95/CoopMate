@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.69';
+const APP_VERSION = '2.70';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3139,5 +3139,69 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP2_HANDOFF_END -->
+<!-- COOPMATE_STEP3_POLISH_START -->
+<script>
+(function(){
+  function parseNum(v){
+    if(v == null) return 0;
+    var clean = String(v).trim().replace(/\s+/g, "").replace(",", ".");
+    var m = clean.match(/-?\d+(?:\.\d+)?/);
+    return m ? (parseFloat(m[0]) || 0) : 0;
+  }
+
+  function polishCards(){
+    var s1 = document.getElementById("coopStep1HenCostCard");
+    var s2 = document.getElementById("coopStep2HandoffCard");
+    if(!s1) return;
+
+    var henCountEl = document.getElementById("s1HenCount");
+    var henCostEl = document.getElementById("s1HenTotalCost");
+    var eggValEl = document.getElementById("s1EggValue");
+    var spentEl = document.getElementById("s1TotalSpent");
+    var eggsNeedEl = document.getElementById("s1EggsNeeded");
+    var daysNeedEl = document.getElementById("s1DaysNeeded");
+    var noteEl = document.getElementById("s1SummaryNote");
+
+    var hens = Math.max(0, parseInt((henCountEl && henCountEl.value) || "0", 10) || 0);
+    var cost = Math.max(0, parseNum(henCostEl && henCostEl.value));
+    var val = Math.max(0, parseNum(eggValEl && eggValEl.value));
+
+    if(hens === 0 && cost === 0){
+      if(spentEl) spentEl.textContent = "0,00 €";
+      if(eggsNeedEl) eggsNeedEl.textContent = "—";
+      if(daysNeedEl) daysNeedEl.textContent = "—";
+      if(noteEl){
+        noteEl.textContent = "Inserisci numero galline e costo acquisto per stimare il rientro spesa (valore teorico, separato dalla cassa reale).";
+      }
+    }else if(val <= 0 && noteEl){
+      noteEl.textContent = "Imposta un valore stimato per uovo (es. 0,35 €) per calcolare quante uova servono al rientro.";
+    }
+
+    if(s2){
+      var gEl = document.getElementById("s2GiftedInput");
+      var sEl = document.getElementById("s2SelfInput");
+      var g = Math.max(0, parseInt((gEl && gEl.value) || "0", 10) || 0);
+      var slf = Math.max(0, parseInt((sEl && sEl.value) || "0", 10) || 0);
+      if(gEl && document.activeElement !== gEl && String(gEl.value) === "") gEl.value = "0";
+      if(sEl && document.activeElement !== sEl && String(sEl.value) === "") sEl.value = "0";
+      var sumEl = document.getElementById("s2HandoffSummary");
+      if(sumEl){
+        sumEl.textContent = "Totale non vendute / usate in casa: " + (g + slf) + " uova (" + g + " regalate · " + slf + " autoconsumo). Non alterano incassi o spese.";
+      }
+    }
+  }
+
+  function init3(){
+    polishCards();
+    setInterval(polishCards, 1600);
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init3);
+  }else{
+    init3();
+  }
+})();
+</script>
+<!-- COOPMATE_STEP3_POLISH_END -->
 </body>
 </html>
