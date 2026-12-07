@@ -571,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.72';
+const APP_VERSION = '2.73';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3173,7 +3173,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.72",
+      version: "2.73",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3342,5 +3342,148 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP5_CLEAN_STABILIZE_END -->
+<!-- COOPMATE_STEP6_FINAL_WEB_START -->
+<script>
+(function(){
+  function pNum(v){
+    if(v == null) return 0;
+    var c = String(v).trim().replace(/\s+/g, "").replace(",", ".");
+    var m = c.match(/-?\d+(?:\.\d+)?/);
+    return m ? (parseFloat(m[0]) || 0) : 0;
+  }
+
+  function setDiff(el, txt){
+    if(el && el.textContent !== txt) el.textContent = txt;
+  }
+
+  function ensureImportButton(){
+    var card = document.getElementById("coopStep4SummaryCard");
+    if(!card || document.getElementById("s6ImportBtn")) return;
+    var expBtn = card.querySelector("button[onclick*='coopStep4ExportJson']");
+    if(!expBtn || !expBtn.parentElement) return;
+
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".json,application/json";
+    inp.id = "s6ImportFile";
+    inp.style.display = "none";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "s6ImportBtn";
+    btn.textContent = "Importa JSON";
+    btn.style.cssText = "padding:7px 12px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.04);color:inherit;font-size:12px;font-weight:600;cursor:pointer";
+
+    btn.addEventListener("click", function(){ inp.click(); });
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      if(!f) return;
+      var stEl = document.getElementById("s4ExportStatus");
+      var reader = new FileReader();
+      reader.onload = function(){
+        try{
+          var parsed = JSON.parse(String(reader.result || "{}"));
+          var bag = (parsed && typeof parsed.data === "object" && parsed.data) ? parsed.data : parsed;
+          var count = 0;
+          Object.keys(bag || {}).forEach(function(k){
+            if(typeof bag[k] === "string"){
+              localStorage.setItem(k, bag[k]);
+              count++;
+            }
+          });
+          if(stEl) stEl.textContent = count > 0 ? ("Ripristinate " + count + " chiavi (ricarica)") : "File JSON vuoto";
+        }catch(_){
+          if(stEl) stEl.textContent = "File JSON non valido";
+        }
+      };
+      reader.readAsText(f);
+      inp.value = "";
+    });
+
+    expBtn.parentElement.insertBefore(btn, expBtn.nextSibling);
+    expBtn.parentElement.appendChild(inp);
+  }
+
+  function applyEstimateOnce(){
+    ensureImportButton();
+
+    var hensEl = document.getElementById("s1HenCount");
+    var costEl = document.getElementById("s1HenTotalCost");
+    var valEl  = document.getElementById("s1EggValue");
+    var eggsEl = document.getElementById("s1EggsSoFar");
+    var spentEl = document.getElementById("s1TotalSpent");
+    var needEl  = document.getElementById("s1EggsNeeded");
+    var daysEl  = document.getElementById("s1DaysNeeded");
+    var noteEl  = document.getElementById("s1SummaryNote");
+    if(!hensEl || !costEl || !valEl) return;
+
+    var hens = Math.max(0, parseInt(hensEl.value || "0", 10) || 0);
+    var henCost = Math.max(0, pNum(costEl.value));
+    var eggVal = Math.max(0, pNum(valEl.value));
+    var eggsSoFar = Math.max(0, parseInt((eggsEl && eggsEl.value) || "0", 10) || 0);
+
+    var repM = document.getElementById("repFeedCostV238");
+    var feedCost = repM ? Math.max(0, pNum(repM.textContent)) : 0;
+
+    var extraCost = 0;
+    try{
+      var bRaw = localStorage.getItem("coopmate_balance_v267");
+      if(bRaw){
+        var bd = JSON.parse(bRaw);
+        if(Array.isArray(bd.extras)){
+          extraCost = bd.extras.reduce(function(a, b){ return a + pNum(b && b.eur); }, 0);
+        }
+      }
+    }catch(_){}
+
+    var totSpent = henCost + feedCost + extraCost;
+    if(totSpent <= 0 || eggVal <= 0) return;
+
+    var remEur = Math.max(0, totSpent - (eggsSoFar * eggVal));
+    var totEggs = Math.ceil(totSpent / eggVal);
+    var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
+
+    setDiff(spentEl, totSpent.toFixed(2) + " €");
+    setDiff(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
+
+    if(remEggs === 0){
+      setDiff(daysEl, "0 gg");
+      setDiff(noteEl, "Spesa coperta (" + totSpent.toFixed(2) + " €).");
+      return;
+    }
+
+    if(hens > 0){
+      var estDaily = Math.max(0.5, hens * 0.7);
+      var estDays = Math.ceil(remEggs / estDaily);
+      setDiff(daysEl, "~" + estDays + " gg");
+      setDiff(
+        noteEl,
+        "Servono " + remEggs + " uova ancora (" + totEggs + " totali a " + eggVal.toFixed(2).replace(".", ",") + " €/uovo). Stima ~" + estDays + " gg (" + hens + " galline a ~0,7 uova/gg)."
+      );
+    }
+  }
+
+  function init6(){
+    applyEstimateOnce();
+    ["s1HenCount", "s1HenTotalCost", "s1EggValue", "s1EggsSoFar"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){
+        el.addEventListener("input", function(){ setTimeout(applyEstimateOnce, 50); });
+        el.addEventListener("change", function(){ setTimeout(applyEstimateOnce, 50); });
+      }
+    });
+    document.addEventListener("click", function(){
+      setTimeout(applyEstimateOnce, 120);
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init6);
+  }else{
+    init6();
+  }
+})();
+</script>
+<!-- COOPMATE_STEP6_FINAL_WEB_END -->
 </body>
 </html>
