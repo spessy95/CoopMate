@@ -3037,7 +3037,7 @@ function toggleHistV262(k){
 <section id="coopStep2HandoffCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
     <h2 style="margin:0;font-size:15px">🥚 Uova Regalate / Autoconsumo</h2>
-    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.69</span>
+    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.72</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
@@ -3139,75 +3139,11 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP2_HANDOFF_END -->
-<!-- COOPMATE_STEP3_POLISH_START -->
-<script>
-(function(){
-  function parseNum(v){
-    if(v == null) return 0;
-    var clean = String(v).trim().replace(/\s+/g, "").replace(",", ".");
-    var m = clean.match(/-?\d+(?:\.\d+)?/);
-    return m ? (parseFloat(m[0]) || 0) : 0;
-  }
-
-  function polishCards(){
-    var s1 = document.getElementById("coopStep1HenCostCard");
-    var s2 = document.getElementById("coopStep2HandoffCard");
-    if(!s1) return;
-
-    var henCountEl = document.getElementById("s1HenCount");
-    var henCostEl = document.getElementById("s1HenTotalCost");
-    var eggValEl = document.getElementById("s1EggValue");
-    var spentEl = document.getElementById("s1TotalSpent");
-    var eggsNeedEl = document.getElementById("s1EggsNeeded");
-    var daysNeedEl = document.getElementById("s1DaysNeeded");
-    var noteEl = document.getElementById("s1SummaryNote");
-
-    var hens = Math.max(0, parseInt((henCountEl && henCountEl.value) || "0", 10) || 0);
-    var cost = Math.max(0, parseNum(henCostEl && henCostEl.value));
-    var val = Math.max(0, parseNum(eggValEl && eggValEl.value));
-
-    if(hens === 0 && cost === 0){
-      if(spentEl) spentEl.textContent = "0,00 €";
-      if(eggsNeedEl) eggsNeedEl.textContent = "—";
-      if(daysNeedEl) daysNeedEl.textContent = "—";
-      if(noteEl){
-        noteEl.textContent = "Inserisci numero galline e costo acquisto per stimare il rientro spesa (valore teorico, separato dalla cassa reale).";
-      }
-    }else if(val <= 0 && noteEl){
-      noteEl.textContent = "Imposta un valore stimato per uovo (es. 0,35 €) per calcolare quante uova servono al rientro.";
-    }
-
-    if(s2){
-      var gEl = document.getElementById("s2GiftedInput");
-      var sEl = document.getElementById("s2SelfInput");
-      var g = Math.max(0, parseInt((gEl && gEl.value) || "0", 10) || 0);
-      var slf = Math.max(0, parseInt((sEl && sEl.value) || "0", 10) || 0);
-      if(gEl && document.activeElement !== gEl && String(gEl.value) === "") gEl.value = "0";
-      if(sEl && document.activeElement !== sEl && String(sEl.value) === "") sEl.value = "0";
-      var sumEl = document.getElementById("s2HandoffSummary");
-      if(sumEl){
-        sumEl.textContent = "Totale non vendute / usate in casa: " + (g + slf) + " uova (" + g + " regalate · " + slf + " autoconsumo). Non alterano incassi o spese.";
-      }
-    }
-  }
-
-  function init3(){
-    polishCards();
-    setInterval(polishCards, 1600);
-  }
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init3);
-  }else{
-    init3();
-  }
-})();
-</script>
-<!-- COOPMATE_STEP3_POLISH_END -->
 <!-- COOPMATE_STEP4_SUMMARY_STORAGE_START -->
 <section id="coopStep4SummaryCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
     <h2 style="margin:0;font-size:15px">📋 Riepilogo Rapido &amp; Sicurezza Dati</h2>
-    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.71</span>
+    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.72</span>
   </div>
   <div id="s4QuickLine" style="font-size:12px;color:var(--mut,#9ca3af);margin-bottom:8px;line-height:1.45">
     Controllo stato locale in corso...
@@ -3315,12 +3251,17 @@ function toggleHistV262(k){
     return m ? (parseFloat(m[0]) || 0) : 0;
   }
 
-  function setTextIfChanged(el, txt){
+  function setOnce(el, txt){
     if(!el) return;
     if(el.textContent !== txt) el.textContent = txt;
   }
 
-  function stabilizeStep1(){
+  function syncBadgesAndEstimate(){
+    var b2 = document.querySelector("#coopStep2HandoffCard span");
+    var b4 = document.querySelector("#coopStep4SummaryCard span");
+    if(b2 && b2.textContent.trim() !== "v2.72") b2.textContent = "v2.72";
+    if(b4 && b4.textContent.trim() !== "v2.72") b4.textContent = "v2.72";
+
     var hensEl = document.getElementById("s1HenCount");
     var costEl = document.getElementById("s1HenTotalCost");
     var valEl  = document.getElementById("s1EggValue");
@@ -3359,40 +3300,44 @@ function toggleHistV262(k){
     var totEggs = Math.ceil(totSpent / eggVal);
     var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
 
-    setTextIfChanged(spentEl, totSpent.toFixed(2) + " €");
-    setTextIfChanged(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
+    setOnce(spentEl, totSpent.toFixed(2) + " €");
+    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
 
     if(remEggs === 0){
-      setTextIfChanged(daysEl, "0 gg");
-      setTextIfChanged(noteEl, "Spesa coperta (" + totSpent.toFixed(2) + " €).");
+      setOnce(daysEl, "0 gg");
+      setOnce(noteEl, "Spesa coperta (" + totSpent.toFixed(2) + " €).");
       return;
     }
 
     if(hens > 0){
       var estDaily = Math.max(0.5, hens * 0.7);
       var estDays = Math.ceil(remEggs / estDaily);
-      setTextIfChanged(daysEl, "~" + estDays + " gg");
-      setTextIfChanged(
+      setOnce(daysEl, "~" + estDays + " gg");
+      setOnce(
         noteEl,
         "Servono " + remEggs + " uova ancora (" + totEggs + " totali a " + eggVal.toFixed(2).replace(".", ",") + " €/uovo). Stima ~" + estDays + " gg (" + hens + " galline a ~0,7 uova/gg)."
-      );
-    }else{
-      setTextIfChanged(daysEl, "N/D");
-      setTextIfChanged(
-        noteEl,
-        "Servono " + remEggs + " uova ancora (" + totEggs + " totali a " + eggVal.toFixed(2).replace(".", ",") + " €/uovo). Inserisci le galline per stimare i giorni."
       );
     }
   }
 
-  function init5(){
-    stabilizeStep1();
-    setInterval(stabilizeStep1, 2000);
+  function bindEvents(){
+    syncBadgesAndEstimate();
+    ["s1HenCount", "s1HenTotalCost", "s1EggValue", "s1EggsSoFar"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){
+        el.addEventListener("input", syncBadgesAndEstimate);
+        el.addEventListener("change", syncBadgesAndEstimate);
+      }
+    });
+    document.addEventListener("click", function(){
+      setTimeout(syncBadgesAndEstimate, 80);
+    });
   }
+
   if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init5);
+    document.addEventListener("DOMContentLoaded", bindEvents);
   }else{
-    init5();
+    bindEvents();
   }
 })();
 </script>
