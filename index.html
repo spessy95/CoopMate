@@ -317,6 +317,17 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
   </div>
   <div style="display:flex;align-items:center;gap:10px;width:100%">
+<div id="coopLangBar" style="display:flex;align-items:center;gap:6px;margin-left:auto">
+  <label for="coopLangSelect" style="font-size:11px;color:var(--mut)">🌐</label>
+  <select id="coopLangSelect" onchange="setCoopLang(this.value)" style="width:auto;padding:3px 7px;font-size:11px;font-weight:700;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt)">
+    <option value="it">IT</option>
+    <option value="en">EN</option>
+    <option value="fr">FR</option>
+    <option value="es">ES</option>
+    <option value="de">DE</option>
+  </select>
+</div>
+
     <h1 style="margin:0;line-height:1.1;font-size:19px">CoopMate</h1>
     <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
   </div>
@@ -3485,5 +3496,419 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP6_FINAL_WEB_END -->
+
+<!-- COOPMATE_I18N_START -->
+<script>
+(function(){
+  const DICT = {
+    it: {
+      updateTitle: "Aggiorna app",
+      backupBtn: "💾 Backup",
+      backupTitle: "Backup (max 30, ultimi 3 in vista)",
+      quickGearTitle: "Impostazioni rapide",
+      quickGearHeader: "⚙️ Impostazioni Rapide Pollaio",
+      closeBtn: "Chiudi",
+      typeLbl: "Tipo:",
+      cycleLbl: "Ciclo (gg):",
+      mobileCoop: "Pollaio Mobile",
+      fixedCoop: "Pollaio Fisso",
+      mobileCoopEmoji: "🚜 Pollaio Mobile",
+      fixedCoopEmoji: "🏠 Pollaio Fisso",
+      dailySummary: "Riepilogo Giornaliero",
+      quickEggs: "Raccolta Uova Rapida",
+      plus1Egg: "+1 Uovo",
+      plus6Eggs: "+6 (1 Scat.)",
+      plus10Eggs: "+10 Uova",
+      saveBtn: "Salva",
+      eggs7d: "7 Giorni",
+      eggsWeek: "Settimanale",
+      eggsMonth: "Mensile",
+      eggsYear: "Annuale",
+      shareReport: "📤 Condividi Report",
+      downloadCsv: "📥 Scarica CSV",
+      moveCardTitle: "Pollaio Mobile & Pascolo",
+      movedNowBtn: "🚜 Spostato Ora",
+      countdownTitle: "⏳ Countdown Cibo & Acqua",
+      accountsTitle: "Conti & Costo Uovo",
+      recordSaleTitle: "Registra Vendita Uova",
+      salePaid: "💶 Vendita Pagata",
+      salePending: "⏳ Prenotata / Da saldare",
+      saleGift: "🎁 Consumo Casa / Regalo",
+      addMovementBtn: "+ Salva Movimento",
+      econMovementsTitle: "Movimenti Economici",
+      extraExpenseTitle: "Registra Spesa Extra (Lettiera / Varie)",
+      addExpenseBtn: "+ Registra Spesa",
+      feedStatusTitle: "Stato Mangime",
+      newSackTitle: "Carico Nuovo Sacco",
+      addSackBtn: "+ Aggiungi Sacco a Magazzino",
+      unloadKgBtn: "Scarica Kg",
+      sacksMovementsTitle: "Sacchi & Movimenti",
+      aiTitle: "Assistente IA CoopMate (Gemini)",
+      photoBtn: "📷 Foto",
+      micBtn: "🎤 Voce",
+      sendBtn: "Invia",
+      flockSettingsTitle: "Impostazioni Branco",
+      hensCountLbl: "Numero Galline",
+      gramsPerHenLbl: "Consumo g/gallina/gg",
+      coopTypeLbl: "Tipo Pollaio",
+      moveEveryLbl: "Sposta ogni (giorni)",
+      minFeedAlertLbl: "Avviso scorta minima mangime (kg)"
+    },
+    en: {
+      updateTitle: "Update app",
+      backupBtn: "💾 Backup",
+      backupTitle: "Backup (max 30, latest 3 shown)",
+      quickGearTitle: "Quick settings",
+      quickGearHeader: "⚙️ Coop Quick Settings",
+      closeBtn: "Close",
+      typeLbl: "Type:",
+      cycleLbl: "Cycle (days):",
+      mobileCoop: "Mobile Coop",
+      fixedCoop: "Fixed Coop",
+      mobileCoopEmoji: "🚜 Mobile Coop",
+      fixedCoopEmoji: "🏠 Fixed Coop",
+      dailySummary: "Daily Summary",
+      quickEggs: "Quick Egg Log",
+      plus1Egg: "+1 Egg",
+      plus6Eggs: "+6 (1 Carton)",
+      plus10Eggs: "+10 Eggs",
+      saveBtn: "Save",
+      eggs7d: "7 Days",
+      eggsWeek: "Weekly",
+      eggsMonth: "Monthly",
+      eggsYear: "Yearly",
+      shareReport: "📤 Share Report",
+      downloadCsv: "📥 Download CSV",
+      moveCardTitle: "Mobile Coop & Grazing",
+      movedNowBtn: "🚜 Moved Now",
+      countdownTitle: "⏳ Feed & Water Countdown",
+      accountsTitle: "Finances & Egg Cost",
+      recordSaleTitle: "Log Egg Sale",
+      salePaid: "💶 Paid Sale",
+      salePending: "⏳ Reserved / Unpaid",
+      saleGift: "🎁 Home Use / Gift",
+      addMovementBtn: "+ Save Entry",
+      econMovementsTitle: "Financial Movements",
+      extraExpenseTitle: "Log Extra Expense (Bedding / Misc)",
+      addExpenseBtn: "+ Log Expense",
+      feedStatusTitle: "Feed Status",
+      newSackTitle: "Add New Feed Sack",
+      addSackBtn: "+ Add Sack to Stock",
+      unloadKgBtn: "Use Kg",
+      sacksMovementsTitle: "Sacks & Movements",
+      aiTitle: "CoopMate AI Assistant (Gemini)",
+      photoBtn: "📷 Photo",
+      micBtn: "🎤 Voice",
+      sendBtn: "Send",
+      flockSettingsTitle: "Flock Settings",
+      hensCountLbl: "Number of Hens",
+      gramsPerHenLbl: "Feed g/hen/day",
+      coopTypeLbl: "Coop Type",
+      moveEveryLbl: "Move every (days)",
+      minFeedAlertLbl: "Low feed alert (kg)"
+    },
+    fr: {
+      updateTitle: "Mettre à jour",
+      backupBtn: "💾 Sauvegarde",
+      backupTitle: "Sauvegarde (max 30, 3 derniers visibles)",
+      quickGearTitle: "Réglages rapides",
+      quickGearHeader: "⚙️ Réglages Rapides du Poulailler",
+      closeBtn: "Fermer",
+      typeLbl: "Type :",
+      cycleLbl: "Cycle (j) :",
+      mobileCoop: "Poulailler Mobile",
+      fixedCoop: "Poulailler Fixe",
+      mobileCoopEmoji: "🚜 Poulailler Mobile",
+      fixedCoopEmoji: "🏠 Poulailler Fixe",
+      dailySummary: "Résumé Quotidien",
+      quickEggs: "Récolte d'Œufs Rapide",
+      plus1Egg: "+1 Œuf",
+      plus6Eggs: "+6 (1 Boîte)",
+      plus10Eggs: "+10 Œufs",
+      saveBtn: "Enregistrer",
+      eggs7d: "7 Jours",
+      eggsWeek: "Hebdomadaire",
+      eggsMonth: "Mensuel",
+      eggsYear: "Annuel",
+      shareReport: "📤 Partager le Rapport",
+      downloadCsv: "📥 Télécharger CSV",
+      moveCardTitle: "Poulailler Mobile & Pâturage",
+      movedNowBtn: "🚜 Déplacé Maintenant",
+      countdownTitle: "⏳ Compte à Rebours Eau & Nourriture",
+      accountsTitle: "Comptes & Coût par Œuf",
+      recordSaleTitle: "Enregistrer Vente d'Œufs",
+      salePaid: "💶 Vente Payée",
+      salePending: "⏳ Réservée / À régler",
+      saleGift: "🎁 Conso Maison / Cadeau",
+      addMovementBtn: "+ Enregistrer",
+      econMovementsTitle: "Mouvements Financiers",
+      extraExpenseTitle: "Dépense Supplémentaire (Litière / Divers)",
+      addExpenseBtn: "+ Ajouter Dépense",
+      feedStatusTitle: "État des Aliments",
+      newSackTitle: "Nouveau Sac d'Aliment",
+      addSackBtn: "+ Ajouter Sac au Stock",
+      unloadKgBtn: "Retirer Kg",
+      sacksMovementsTitle: "Sacs & Mouvements",
+      aiTitle: "Assistant IA CoopMate (Gemini)",
+      photoBtn: "📷 Photo",
+      micBtn: "🎤 Vocal",
+      sendBtn: "Envoyer",
+      flockSettingsTitle: "Paramètres du Cheptel",
+      hensCountLbl: "Nombre de Poules",
+      gramsPerHenLbl: "Conso g/poule/j",
+      coopTypeLbl: "Type de Poulailler",
+      moveEveryLbl: "Déplacer tous les (jours)",
+      minFeedAlertLbl: "Alerte stock minimal (kg)"
+    },
+    es: {
+      updateTitle: "Actualizar app",
+      backupBtn: "💾 Copia",
+      backupTitle: "Copia de seguridad (máx. 30, últimas 3 visibles)",
+      quickGearTitle: "Ajustes rápidos",
+      quickGearHeader: "⚙️ Ajustes Rápidos del Gallinero",
+      closeBtn: "Cerrar",
+      typeLbl: "Tipo:",
+      cycleLbl: "Ciclo (días):",
+      mobileCoop: "Gallinero Móvil",
+      fixedCoop: "Gallinero Fijo",
+      mobileCoopEmoji: "🚜 Gallinero Móvil",
+      fixedCoopEmoji: "🏠 Gallinero Fijo",
+      dailySummary: "Resumen Diario",
+      quickEggs: "Recolección Rápida de Huevos",
+      plus1Egg: "+1 Huevo",
+      plus6Eggs: "+6 (1 Cartón)",
+      plus10Eggs: "+10 Huevos",
+      saveBtn: "Guardar",
+      eggs7d: "7 Días",
+      eggsWeek: "Semanal",
+      eggsMonth: "Mensual",
+      eggsYear: "Anual",
+      shareReport: "📤 Compartir Informe",
+      downloadCsv: "📥 Descargar CSV",
+      moveCardTitle: "Gallinero Móvil y Pastoreo",
+      movedNowBtn: "🚜 Movido Ahora",
+      countdownTitle: "⏳ Cuenta Atrás Comida y Agua",
+      accountsTitle: "Cuentas y Coste por Huevo",
+      recordSaleTitle: "Registrar Venta de Huevos",
+      salePaid: "💶 Venta Pagada",
+      salePending: "⏳ Reservada / Pendiente",
+      saleGift: "🎁 Consumo Casa / Regalo",
+      addMovementBtn: "+ Guardar Movimiento",
+      econMovementsTitle: "Movimientos Económicos",
+      extraExpenseTitle: "Gasto Extra (Cama / Varios)",
+      addExpenseBtn: "+ Registrar Gasto",
+      feedStatusTitle: "Estado del Pienso",
+      newSackTitle: "Cargar Nuevo Saco",
+      addSackBtn: "+ Añadir Saco al Stock",
+      unloadKgBtn: "Sacar Kg",
+      sacksMovementsTitle: "Sacos y Movimientos",
+      aiTitle: "Asistente IA CoopMate (Gemini)",
+      photoBtn: "📷 Foto",
+      micBtn: "🎤 Voz",
+      sendBtn: "Enviar",
+      flockSettingsTitle: "Ajustes del Lote",
+      hensCountLbl: "Número de Gallinas",
+      gramsPerHenLbl: "Consumo g/gallina/día",
+      coopTypeLbl: "Tipo de Gallinero",
+      moveEveryLbl: "Mover cada (días)",
+      minFeedAlertLbl: "Aviso stock mínimo pienso (kg)"
+    },
+    de: {
+      updateTitle: "App aktualisieren",
+      backupBtn: "💾 Backup",
+      backupTitle: "Backup (max. 30, letzte 3 sichtbar)",
+      quickGearTitle: "Schnelleinstellungen",
+      quickGearHeader: "⚙️ Stall-Schnelleinstellungen",
+      closeBtn: "Schließen",
+      typeLbl: "Typ:",
+      cycleLbl: "Zyklus (Tage):",
+      mobileCoop: "Mobiler Stall",
+      fixedCoop: "Fester Stall",
+      mobileCoopEmoji: "🚜 Mobiler Stall",
+      fixedCoopEmoji: "🏠 Fester Stall",
+      dailySummary: "Tagesübersicht",
+      quickEggs: "Schnelle Eierfassung",
+      plus1Egg: "+1 Ei",
+      plus6Eggs: "+6 (1 Karton)",
+      plus10Eggs: "+10 Eier",
+      saveBtn: "Speichern",
+      eggs7d: "7 Tage",
+      eggsWeek: "Wöchentlich",
+      eggsMonth: "Monatlich",
+      eggsYear: "Jährlich",
+      shareReport: "📤 Bericht teilen",
+      downloadCsv: "📥 CSV laden",
+      moveCardTitle: "Mobiler Stall & Weide",
+      movedNowBtn: "🚜 Jetzt versetzt",
+      countdownTitle: "⏳ Futter- & Wasser-Countdown",
+      accountsTitle: "Finanzen & Eierkosten",
+      recordSaleTitle: "Eierverkauf erfassen",
+      salePaid: "💶 Bezahlt verkauft",
+      salePending: "⏳ Reserviert / Offen",
+      saleGift: "🎁 Eigenbedarf / Geschenk",
+      addMovementBtn: "+ Eintrag speichern",
+      econMovementsTitle: "Finanzbewegungen",
+      extraExpenseTitle: "Zusatzkosten (Einstreu / Sonstiges)",
+      addExpenseBtn: "+ Ausgabe erfassen",
+      feedStatusTitle: "Futterstatus",
+      newSackTitle: "Neuen Futtersack anlegen",
+      addSackBtn: "+ Sack zum Bestand",
+      unloadKgBtn: "Kg entnehmen",
+      sacksMovementsTitle: "Säcke & Bewegungen",
+      aiTitle: "CoopMate KI-Assistent (Gemini)",
+      photoBtn: "📷 Foto",
+      micBtn: "🎤 Sprache",
+      sendBtn: "Senden",
+      flockSettingsTitle: "Herden-Einstellungen",
+      hensCountLbl: "Anzahl Hühner",
+      gramsPerHenLbl: "Futter g/Huhn/Tag",
+      coopTypeLbl: "Stalltyp",
+      moveEveryLbl: "Versetzen alle (Tage)",
+      minFeedAlertLbl: "Mindestfutter-Warnung (kg)"
+    }
+  };
+
+  function detectInitialLang(){
+    try {
+      const saved = localStorage.getItem("coopmate_lang");
+      if(saved && DICT[saved]) return saved;
+      const nav = (navigator.language || "it").slice(0,2).toLowerCase();
+      return DICT[nav] ? nav : "it";
+    } catch(e){
+      return "it";
+    }
+  }
+
+  function applyLang(lang){
+    const code = DICT[lang] ? lang : "it";
+    const t = DICT[code];
+    document.documentElement.setAttribute("lang", code);
+    try { localStorage.setItem("coopmate_lang", code); } catch(e){}
+    const sel = document.getElementById("coopLangSelect");
+    if(sel) sel.value = code;
+
+    const setText = (el, txt) => { if(el) el.textContent = txt; };
+    const setAttr = (el, attr, val) => { if(el) el.setAttribute(attr, val); };
+
+    setAttr(document.getElementById("topUpdateBtn"), "title", t.updateTitle);
+    const bBtn = document.getElementById("topBackupBtn");
+    if(bBtn){ bBtn.textContent = t.backupBtn; bBtn.title = t.backupTitle; }
+    setAttr(document.getElementById("quickGearBtn"), "title", t.quickGearTitle);
+
+    const qPanel = document.getElementById("quickGearPanel");
+    if(qPanel){
+      const b = qPanel.querySelector("b");
+      if(b) b.textContent = t.quickGearHeader;
+      const closeB = qPanel.querySelector("button[onclick*='toggleQuickGear']");
+      if(closeB) closeB.textContent = t.closeBtn;
+      const qSel = document.getElementById("qCoopType");
+      if(qSel && qSel.options.length >= 2){
+        qSel.options[0].textContent = t.mobileCoop;
+        qSel.options[1].textContent = t.fixedCoop;
+      }
+      qPanel.querySelectorAll("label").forEach(lbl => {
+        if(lbl.textContent.includes("Tipo:") || lbl.textContent.includes("Type") || lbl.textContent.includes("Typ")) {
+          const s = lbl.querySelector("select");
+          lbl.childNodes[0].nodeValue = t.typeLbl + " ";
+          if(s && !lbl.contains(s)) lbl.appendChild(s);
+        } else if(lbl.textContent.includes("Ciclo") || lbl.textContent.includes("Cycle") || lbl.textContent.includes("Zyklus")) {
+          const inp = lbl.querySelector("input");
+          lbl.childNodes[0].nodeValue = t.cycleLbl + " ";
+          if(inp && !lbl.contains(inp)) lbl.appendChild(inp);
+        }
+      });
+    }
+
+    const mapByHeading = {
+      "Riepilogo Giornaliero": t.dailySummary,
+      "Raccolta Uova Rapida": t.quickEggs,
+      "Pollaio Mobile & Pascolo": t.moveCardTitle,
+      "⏳ Countdown Cibo & Acqua": t.countdownTitle,
+      "Conti & Costo Uovo": t.accountsTitle,
+      "Registra Vendita Uova": t.recordSaleTitle,
+      "Movimenti Economici": t.econMovementsTitle,
+      "Registra Spesa Extra (Lettiera / Varie)": t.extraExpenseTitle,
+      "Stato Mangime": t.feedStatusTitle,
+      "Carico Nuovo Sacco": t.newSackTitle,
+      "Sacchi & Movimenti": t.sacksMovementsTitle,
+      "Assistente IA CoopMate (Gemini)": t.aiTitle,
+      "Impostazioni Branco": t.flockSettingsTitle
+    };
+    document.querySelectorAll("h2").forEach(h => {
+      const cur = h.textContent.trim();
+      for(const [k, v] of Object.entries(mapByHeading)){
+        if(cur === k || h.dataset.i18nOrig === k){
+          h.dataset.i18nOrig = k;
+          h.textContent = v;
+        }
+      }
+    });
+
+    const btnMap = {
+      "addEggs(1)": t.plus1Egg,
+      "addEggs(6)": t.plus6Eggs,
+      "addEggs(10)": t.plus10Eggs,
+      "shareEggReportV238()": t.shareReport,
+      "downloadEggReportCsvV238()": t.downloadCsv,
+      "logMobileMoved()": t.movedNowBtn,
+      "addSale()": t.addMovementBtn,
+      "addExpense()": t.addExpenseBtn,
+      "addFeed()": t.addSackBtn,
+      "useFeed()": t.unloadKgBtn,
+      "askAI()": t.sendBtn,
+      "toggleVoice()": t.micBtn
+    };
+    document.querySelectorAll("button").forEach(btn => {
+      const oc = btn.getAttribute("onclick") || "";
+      for(const [key, val] of Object.entries(btnMap)){
+        if(oc.includes(key)) btn.textContent = val;
+      }
+      if(oc.includes("camInp")) btn.textContent = t.photoBtn;
+      if(oc.includes("addEggs(Number")) btn.textContent = t.saveBtn;
+    });
+
+    const sType = document.getElementById("sType");
+    if(sType && sType.options.length >= 3){
+      sType.options[0].textContent = t.salePaid;
+      sType.options[1].textContent = t.salePending;
+      sType.options[2].textContent = t.saleGift;
+    }
+
+    const cfgCoop = document.querySelector("#cfgHens")?.closest("div")?.parentElement?.querySelector("select");
+    if(cfgCoop && cfgCoop.options.length >= 2){
+      cfgCoop.options[0].textContent = t.mobileCoopEmoji;
+      cfgCoop.options[1].textContent = t.fixedCoopEmoji;
+    }
+
+    document.querySelectorAll(".rep-period-btn").forEach(b => {
+      const p = b.getAttribute("data-period");
+      if(p === "7d") b.textContent = t.eggs7d;
+      else if(p === "week") b.textContent = t.eggsWeek;
+      else if(p === "month") b.textContent = t.eggsMonth;
+      else if(p === "year") b.textContent = t.eggsYear;
+    });
+
+    document.querySelectorAll("label").forEach(lbl => {
+      const tx = lbl.textContent.trim();
+      if(tx === "Numero Galline" || lbl.dataset.i18nLbl === "hens") { lbl.dataset.i18nLbl = "hens"; lbl.textContent = t.hensCountLbl; }
+      else if(tx === "Consumo g/gallina/gg" || lbl.dataset.i18nLbl === "grams") { lbl.dataset.i18nLbl = "grams"; lbl.textContent = t.gramsPerHenLbl; }
+      else if(tx === "Tipo Pollaio" || lbl.dataset.i18nLbl === "coopType") { lbl.dataset.i18nLbl = "coopType"; lbl.textContent = t.coopTypeLbl; }
+      else if(lbl.id === "cfgCycleLbl") { lbl.textContent = t.moveEveryLbl; }
+      else if(tx === "Avviso scorta minima mangime (kg)" || lbl.dataset.i18nLbl === "minFeed") { lbl.dataset.i18nLbl = "minFeed"; lbl.textContent = t.minFeedAlertLbl; }
+    });
+  }
+
+  window.setCoopLang = applyLang;
+
+  const startLang = detectInitialLang();
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", () => applyLang(startLang));
+  } else {
+    applyLang(startLang);
+  }
+})();
+</script>
+<!-- COOPMATE_I18N_END -->
+
 </body>
 </html>
