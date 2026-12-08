@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.73';
+const APP_VERSION = '2.74';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.73",
+      version: "2.74",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3500,412 +3500,68 @@ function toggleHistV262(k){
 <!-- COOPMATE_I18N_START -->
 <script>
 (function(){
-  const DICT = {
-    it: {
-      updateTitle: "Aggiorna app",
-      backupBtn: "💾 Backup",
-      backupTitle: "Backup (max 30, ultimi 3 in vista)",
-      quickGearTitle: "Impostazioni rapide",
-      quickGearHeader: "⚙️ Impostazioni Rapide Pollaio",
-      closeBtn: "Chiudi",
-      typeLbl: "Tipo:",
-      cycleLbl: "Ciclo (gg):",
-      mobileCoop: "Pollaio Mobile",
-      fixedCoop: "Pollaio Fisso",
-      mobileCoopEmoji: "🚜 Pollaio Mobile",
-      fixedCoopEmoji: "🏠 Pollaio Fisso",
-      dailySummary: "Riepilogo Giornaliero",
-      quickEggs: "Raccolta Uova Rapida",
-      plus1Egg: "+1 Uovo",
-      plus6Eggs: "+6 (1 Scat.)",
-      plus10Eggs: "+10 Uova",
-      saveBtn: "Salva",
-      eggs7d: "7 Giorni",
-      eggsWeek: "Settimanale",
-      eggsMonth: "Mensile",
-      eggsYear: "Annuale",
-      shareReport: "📤 Condividi Report",
-      downloadCsv: "📥 Scarica CSV",
-      moveCardTitle: "Pollaio Mobile & Pascolo",
-      movedNowBtn: "🚜 Spostato Ora",
-      countdownTitle: "⏳ Countdown Cibo & Acqua",
-      accountsTitle: "Conti & Costo Uovo",
-      recordSaleTitle: "Registra Vendita Uova",
-      salePaid: "💶 Vendita Pagata",
-      salePending: "⏳ Prenotata / Da saldare",
-      saleGift: "🎁 Consumo Casa / Regalo",
-      addMovementBtn: "+ Salva Movimento",
-      econMovementsTitle: "Movimenti Economici",
-      extraExpenseTitle: "Registra Spesa Extra (Lettiera / Varie)",
-      addExpenseBtn: "+ Registra Spesa",
-      feedStatusTitle: "Stato Mangime",
-      newSackTitle: "Carico Nuovo Sacco",
-      addSackBtn: "+ Aggiungi Sacco a Magazzino",
-      unloadKgBtn: "Scarica Kg",
-      sacksMovementsTitle: "Sacchi & Movimenti",
-      aiTitle: "Assistente IA CoopMate (Gemini)",
-      photoBtn: "📷 Foto",
-      micBtn: "🎤 Voce",
-      sendBtn: "Invia",
-      flockSettingsTitle: "Impostazioni Branco",
-      hensCountLbl: "Numero Galline",
-      gramsPerHenLbl: "Consumo g/gallina/gg",
-      coopTypeLbl: "Tipo Pollaio",
-      moveEveryLbl: "Sposta ogni (giorni)",
-      minFeedAlertLbl: "Avviso scorta minima mangime (kg)"
-    },
-    en: {
-      updateTitle: "Update app",
-      backupBtn: "💾 Backup",
-      backupTitle: "Backup (max 30, latest 3 shown)",
-      quickGearTitle: "Quick settings",
-      quickGearHeader: "⚙️ Coop Quick Settings",
-      closeBtn: "Close",
-      typeLbl: "Type:",
-      cycleLbl: "Cycle (days):",
-      mobileCoop: "Mobile Coop",
-      fixedCoop: "Fixed Coop",
-      mobileCoopEmoji: "🚜 Mobile Coop",
-      fixedCoopEmoji: "🏠 Fixed Coop",
-      dailySummary: "Daily Summary",
-      quickEggs: "Quick Egg Log",
-      plus1Egg: "+1 Egg",
-      plus6Eggs: "+6 (1 Carton)",
-      plus10Eggs: "+10 Eggs",
-      saveBtn: "Save",
-      eggs7d: "7 Days",
-      eggsWeek: "Weekly",
-      eggsMonth: "Monthly",
-      eggsYear: "Yearly",
-      shareReport: "📤 Share Report",
-      downloadCsv: "📥 Download CSV",
-      moveCardTitle: "Mobile Coop & Grazing",
-      movedNowBtn: "🚜 Moved Now",
-      countdownTitle: "⏳ Feed & Water Countdown",
-      accountsTitle: "Finances & Egg Cost",
-      recordSaleTitle: "Log Egg Sale",
-      salePaid: "💶 Paid Sale",
-      salePending: "⏳ Reserved / Unpaid",
-      saleGift: "🎁 Home Use / Gift",
-      addMovementBtn: "+ Save Entry",
-      econMovementsTitle: "Financial Movements",
-      extraExpenseTitle: "Log Extra Expense (Bedding / Misc)",
-      addExpenseBtn: "+ Log Expense",
-      feedStatusTitle: "Feed Status",
-      newSackTitle: "Add New Feed Sack",
-      addSackBtn: "+ Add Sack to Stock",
-      unloadKgBtn: "Use Kg",
-      sacksMovementsTitle: "Sacks & Movements",
-      aiTitle: "CoopMate AI Assistant (Gemini)",
-      photoBtn: "📷 Photo",
-      micBtn: "🎤 Voice",
-      sendBtn: "Send",
-      flockSettingsTitle: "Flock Settings",
-      hensCountLbl: "Number of Hens",
-      gramsPerHenLbl: "Feed g/hen/day",
-      coopTypeLbl: "Coop Type",
-      moveEveryLbl: "Move every (days)",
-      minFeedAlertLbl: "Low feed alert (kg)"
-    },
-    fr: {
-      updateTitle: "Mettre à jour",
-      backupBtn: "💾 Sauvegarde",
-      backupTitle: "Sauvegarde (max 30, 3 derniers visibles)",
-      quickGearTitle: "Réglages rapides",
-      quickGearHeader: "⚙️ Réglages Rapides du Poulailler",
-      closeBtn: "Fermer",
-      typeLbl: "Type :",
-      cycleLbl: "Cycle (j) :",
-      mobileCoop: "Poulailler Mobile",
-      fixedCoop: "Poulailler Fixe",
-      mobileCoopEmoji: "🚜 Poulailler Mobile",
-      fixedCoopEmoji: "🏠 Poulailler Fixe",
-      dailySummary: "Résumé Quotidien",
-      quickEggs: "Récolte d'Œufs Rapide",
-      plus1Egg: "+1 Œuf",
-      plus6Eggs: "+6 (1 Boîte)",
-      plus10Eggs: "+10 Œufs",
-      saveBtn: "Enregistrer",
-      eggs7d: "7 Jours",
-      eggsWeek: "Hebdomadaire",
-      eggsMonth: "Mensuel",
-      eggsYear: "Annuel",
-      shareReport: "📤 Partager le Rapport",
-      downloadCsv: "📥 Télécharger CSV",
-      moveCardTitle: "Poulailler Mobile & Pâturage",
-      movedNowBtn: "🚜 Déplacé Maintenant",
-      countdownTitle: "⏳ Compte à Rebours Eau & Nourriture",
-      accountsTitle: "Comptes & Coût par Œuf",
-      recordSaleTitle: "Enregistrer Vente d'Œufs",
-      salePaid: "💶 Vente Payée",
-      salePending: "⏳ Réservée / À régler",
-      saleGift: "🎁 Conso Maison / Cadeau",
-      addMovementBtn: "+ Enregistrer",
-      econMovementsTitle: "Mouvements Financiers",
-      extraExpenseTitle: "Dépense Supplémentaire (Litière / Divers)",
-      addExpenseBtn: "+ Ajouter Dépense",
-      feedStatusTitle: "État des Aliments",
-      newSackTitle: "Nouveau Sac d'Aliment",
-      addSackBtn: "+ Ajouter Sac au Stock",
-      unloadKgBtn: "Retirer Kg",
-      sacksMovementsTitle: "Sacs & Mouvements",
-      aiTitle: "Assistant IA CoopMate (Gemini)",
-      photoBtn: "📷 Photo",
-      micBtn: "🎤 Vocal",
-      sendBtn: "Envoyer",
-      flockSettingsTitle: "Paramètres du Cheptel",
-      hensCountLbl: "Nombre de Poules",
-      gramsPerHenLbl: "Conso g/poule/j",
-      coopTypeLbl: "Type de Poulailler",
-      moveEveryLbl: "Déplacer tous les (jours)",
-      minFeedAlertLbl: "Alerte stock minimal (kg)"
-    },
-    es: {
-      updateTitle: "Actualizar app",
-      backupBtn: "💾 Copia",
-      backupTitle: "Copia de seguridad (máx. 30, últimas 3 visibles)",
-      quickGearTitle: "Ajustes rápidos",
-      quickGearHeader: "⚙️ Ajustes Rápidos del Gallinero",
-      closeBtn: "Cerrar",
-      typeLbl: "Tipo:",
-      cycleLbl: "Ciclo (días):",
-      mobileCoop: "Gallinero Móvil",
-      fixedCoop: "Gallinero Fijo",
-      mobileCoopEmoji: "🚜 Gallinero Móvil",
-      fixedCoopEmoji: "🏠 Gallinero Fijo",
-      dailySummary: "Resumen Diario",
-      quickEggs: "Recolección Rápida de Huevos",
-      plus1Egg: "+1 Huevo",
-      plus6Eggs: "+6 (1 Cartón)",
-      plus10Eggs: "+10 Huevos",
-      saveBtn: "Guardar",
-      eggs7d: "7 Días",
-      eggsWeek: "Semanal",
-      eggsMonth: "Mensual",
-      eggsYear: "Anual",
-      shareReport: "📤 Compartir Informe",
-      downloadCsv: "📥 Descargar CSV",
-      moveCardTitle: "Gallinero Móvil y Pastoreo",
-      movedNowBtn: "🚜 Movido Ahora",
-      countdownTitle: "⏳ Cuenta Atrás Comida y Agua",
-      accountsTitle: "Cuentas y Coste por Huevo",
-      recordSaleTitle: "Registrar Venta de Huevos",
-      salePaid: "💶 Venta Pagada",
-      salePending: "⏳ Reservada / Pendiente",
-      saleGift: "🎁 Consumo Casa / Regalo",
-      addMovementBtn: "+ Guardar Movimiento",
-      econMovementsTitle: "Movimientos Económicos",
-      extraExpenseTitle: "Gasto Extra (Cama / Varios)",
-      addExpenseBtn: "+ Registrar Gasto",
-      feedStatusTitle: "Estado del Pienso",
-      newSackTitle: "Cargar Nuevo Saco",
-      addSackBtn: "+ Añadir Saco al Stock",
-      unloadKgBtn: "Sacar Kg",
-      sacksMovementsTitle: "Sacos y Movimientos",
-      aiTitle: "Asistente IA CoopMate (Gemini)",
-      photoBtn: "📷 Foto",
-      micBtn: "🎤 Voz",
-      sendBtn: "Enviar",
-      flockSettingsTitle: "Ajustes del Lote",
-      hensCountLbl: "Número de Gallinas",
-      gramsPerHenLbl: "Consumo g/gallina/día",
-      coopTypeLbl: "Tipo de Gallinero",
-      moveEveryLbl: "Mover cada (días)",
-      minFeedAlertLbl: "Aviso stock mínimo pienso (kg)"
-    },
-    de: {
-      updateTitle: "App aktualisieren",
-      backupBtn: "💾 Backup",
-      backupTitle: "Backup (max. 30, letzte 3 sichtbar)",
-      quickGearTitle: "Schnelleinstellungen",
-      quickGearHeader: "⚙️ Stall-Schnelleinstellungen",
-      closeBtn: "Schließen",
-      typeLbl: "Typ:",
-      cycleLbl: "Zyklus (Tage):",
-      mobileCoop: "Mobiler Stall",
-      fixedCoop: "Fester Stall",
-      mobileCoopEmoji: "🚜 Mobiler Stall",
-      fixedCoopEmoji: "🏠 Fester Stall",
-      dailySummary: "Tagesübersicht",
-      quickEggs: "Schnelle Eierfassung",
-      plus1Egg: "+1 Ei",
-      plus6Eggs: "+6 (1 Karton)",
-      plus10Eggs: "+10 Eier",
-      saveBtn: "Speichern",
-      eggs7d: "7 Tage",
-      eggsWeek: "Wöchentlich",
-      eggsMonth: "Monatlich",
-      eggsYear: "Jährlich",
-      shareReport: "📤 Bericht teilen",
-      downloadCsv: "📥 CSV laden",
-      moveCardTitle: "Mobiler Stall & Weide",
-      movedNowBtn: "🚜 Jetzt versetzt",
-      countdownTitle: "⏳ Futter- & Wasser-Countdown",
-      accountsTitle: "Finanzen & Eierkosten",
-      recordSaleTitle: "Eierverkauf erfassen",
-      salePaid: "💶 Bezahlt verkauft",
-      salePending: "⏳ Reserviert / Offen",
-      saleGift: "🎁 Eigenbedarf / Geschenk",
-      addMovementBtn: "+ Eintrag speichern",
-      econMovementsTitle: "Finanzbewegungen",
-      extraExpenseTitle: "Zusatzkosten (Einstreu / Sonstiges)",
-      addExpenseBtn: "+ Ausgabe erfassen",
-      feedStatusTitle: "Futterstatus",
-      newSackTitle: "Neuen Futtersack anlegen",
-      addSackBtn: "+ Sack zum Bestand",
-      unloadKgBtn: "Kg entnehmen",
-      sacksMovementsTitle: "Säcke & Bewegungen",
-      aiTitle: "CoopMate KI-Assistent (Gemini)",
-      photoBtn: "📷 Foto",
-      micBtn: "🎤 Sprache",
-      sendBtn: "Senden",
-      flockSettingsTitle: "Herden-Einstellungen",
-      hensCountLbl: "Anzahl Hühner",
-      gramsPerHenLbl: "Futter g/Huhn/Tag",
-      coopTypeLbl: "Stalltyp",
-      moveEveryLbl: "Versetzen alle (Tage)",
-      minFeedAlertLbl: "Mindestfutter-Warnung (kg)"
-    }
-  };
-
-  function detectInitialLang(){
-    try {
-      const saved = localStorage.getItem("coopmate_lang");
-      if(saved && DICT[saved]) return saved;
-      const nav = (navigator.language || "it").slice(0,2).toLowerCase();
-      return DICT[nav] ? nav : "it";
-    } catch(e){
-      return "it";
-    }
-  }
-
+  const DICT={"it": {"up": "Aggiorna app", "bk": "💾 Backup", "bkt": "Backup (max 30, ultimi 3 in vista)", "qt": "Impostazioni rapide", "qh": "⚙️ Impostazioni Rapide Pollaio", "cl": "Chiudi", "ty": "Tipo:", "cy": "Ciclo (gg):", "mob": "Pollaio Mobile", "fix": "Pollaio Fisso", "mobe": "🚜 Pollaio Mobile", "fixe": "🏠 Pollaio Fisso", "ds": "Riepilogo Giornaliero", "qe": "Raccolta Uova Rapida", "+1": "+1 Uovo", "+6": "+6 (1 Scat.)", "+10": "+10 Uova", "sv": "Salva", "7d": "7 Giorni", "wk": "Settimanale", "mo": "Mensile", "yr": "Annuale", "sh": "📤 Condividi Report", "csv": "📥 Scarica CSV", "mt": "Pollaio Mobile & Pascolo", "mv": "🚜 Spostato Ora", "cd": "⏳ Countdown Cibo & Acqua", "ac": "Conti & Costo Uovo", "rs": "Registra Vendita Uova", "p1": "💶 Vendita Pagata", "p2": "⏳ Prenotata / Da saldare", "p3": "🎁 Consumo Casa / Regalo", "am": "+ Salva Movimento", "em": "Movimenti Economici", "ee": "Registra Spesa Extra (Lettiera / Varie)", "ae": "+ Registra Spesa", "fs": "Stato Mangime", "ns": "Carico Nuovo Sacco", "as": "+ Aggiungi Sacco a Magazzino", "uk": "Scarica Kg", "sm": "Sacchi & Movimenti", "ai": "Assistente IA CoopMate (Gemini)", "ph": "📷 Foto", "mc": "🎤 Voce", "sd": "Invia", "fl": "Impostazioni Branco", "hc": "Numero Galline", "gr": "Consumo g/gallina/gg", "ct": "Tipo Pollaio", "me": "Sposta ogni (giorni)", "mf": "Avviso scorta minima mangime (kg)", "t1": "Pollaio", "t2": "Conti & Altro", "ej": "Esporta JSON rapido", "ij": "Importa JSON", "fh": "Registro storico completo", "cth": "CONTROLI & MANUTENZIONE RAPIDA", "cs": "Truciolo", "cw": "Acqua/Cibo", "cp": "Antiparass.", "hct": "COSTO GALLINE & RECUPERO SPESA", "get": "UOVA REGALATE / AUTOCONSUMO", "qst": "RIEPILOGO RAPIDO & SICUREZZA DATI", "hs": "galline", "ph1": "Altra quantità (es. 24)", "ph2": "Altra nota (es. vitamine, controllo zampe)", "ph3": "Auto da report", "ph4": "Chiedi al pollaio (es. gusci sottili o consumo)", "ph5": "Cliente / Note (es. Confezione 12 - Marco)", "ph6": "Importo spesa (€)", "ph7": "Incasso totale (€)", "ph8": "Incolla chiave API Gemini (AIza...)", "ph9": "Kg consumati (es. 3.6)", "ph10": "N° uova vendute (es. 12)", "ph11": "Peso sacco (kg, es. 25)", "ph12": "Prezzo sacco (€)", "ph13": "Scrivi una nota...", "ph14": "Tipo / Marca (es. Mangime ovaiolo bio)", "ph15": "Voce (es. Truciolo / Integratore)"}, "en": {"up": "Update app", "bk": "💾 Backup", "bkt": "Backup (max 30, latest 3 shown)", "qt": "Quick settings", "qh": "⚙️ Quick Coop Settings", "cl": "Close", "ty": "Type:", "cy": "Cycle (days):", "mob": "Mobile Coop", "fix": "Fixed Coop", "mobe": "🚜 Mobile Coop", "fixe": "🏠 Fixed Coop", "ds": "Daily Summary", "qe": "Quick Egg Collection", "+1": "+1 Egg", "+6": "+6 (1 Carton)", "+10": "+10 Eggs", "sv": "Save", "7d": "7 Days", "wk": "Weekly", "mo": "Monthly", "yr": "Yearly", "sh": "📤 Share Report", "csv": "📥 Download CSV", "mt": "Mobile Coop & Pasture", "mv": "🚜 Moved Now", "cd": "⏳ Food & Water Countdown", "ac": "Accounts & Egg Cost", "rs": "Record Egg Sale", "p1": "💶 Paid Sale", "p2": "⏳ Reserved / Unpaid", "p3": "🎁 Home Use / Gift", "am": "+ Save Entry", "em": "Financial Entries", "ee": "Record Extra Expense (Bedding / Misc)", "ae": "+ Record Expense", "fs": "Feed Status", "ns": "Load New Bag", "as": "+ Add Bag to Stock", "uk": "Use Kg", "sm": "Bags & Movements", "ai": "CoopMate AI Assistant (Gemini)", "ph": "📷 Photo", "mc": "🎤 Voice", "sd": "Send", "fl": "Flock Settings", "hc": "Number of Hens", "gr": "Feed g/hen/day", "ct": "Coop Type", "me": "Move every (days)", "mf": "Low feed alert threshold (kg)", "t1": "Coop", "t2": "Accounts & More", "ej": "Quick JSON Export", "ij": "Import JSON", "fh": "Full history log", "cth": "CHECKS & QUICK MAINTENANCE", "cs": "Bedding", "cw": "Water/Feed", "cp": "Pest control", "hct": "HEN COST & BREAK-EVEN", "get": "GIFTED / HOME-CONSUMED EGGS", "qst": "QUICK SUMMARY & DATA SAFETY", "hs": "hens", "ph1": "Other quantity (e.g. 24)", "ph2": "Other note (e.g. vitamins, leg check)", "ph3": "Auto from report", "ph4": "Ask the coop (e.g. thin shells or feed use)", "ph5": "Client / Notes (e.g. 12-pack - Mark)", "ph6": "Expense amount (€)", "ph7": "Total income (€)", "ph8": "Paste Gemini API key (AIza...)", "ph9": "Kg used (e.g. 3.6)", "ph10": "Eggs sold (e.g. 12)", "ph11": "Bag weight (kg, e.g. 25)", "ph12": "Bag price (€)", "ph13": "Write a note...", "ph14": "Type / Brand (e.g. Organic layer feed)", "ph15": "Item (e.g. Bedding / Supplement)"}, "fr": {"up": "Mettre à jour l'app", "bk": "💾 Sauvegarde", "bkt": "Sauvegarde (max 30, 3 dernières visibles)", "qt": "Réglages rapides", "qh": "⚙️ Réglages Rapides Poulailler", "cl": "Fermer", "ty": "Type :", "cy": "Cycle (j) :", "mob": "Poulailler Mobile", "fix": "Poulailler Fixe", "mobe": "🚜 Poulailler Mobile", "fixe": "🏠 Poulailler Fixe", "ds": "Résumé Quotidien", "qe": "Récolte d'Œufs Rapide", "+1": "+1 Œuf", "+6": "+6 (1 Boîte)", "+10": "+10 Œufs", "sv": "Enregistrer", "7d": "7 Jours", "wk": "Hebdomadaire", "mo": "Mensuel", "yr": "Annuel", "sh": "📤 Partager Rapport", "csv": "📥 Télécharger CSV", "mt": "Poulailler Mobile & Pâturage", "mv": "🚜 Déplacé Maintenant", "cd": "⏳ Compte à Rebours Eau & Nourriture", "ac": "Comptes & Coût par Œuf", "rs": "Enregistrer Vente d'Œufs", "p1": "💶 Vente Payée", "p2": "⏳ Réservée / À régler", "p3": "🎁 Consommation / Don", "am": "+ Enregistrer Mouvement", "em": "Mouvements Financiers", "ee": "Enregistrer Dépense Extra (Litière / Divers)", "ae": "+ Enregistrer Dépense", "fs": "État Nourriture", "ns": "Charger Nouveau Sac", "as": "+ Ajouter Sac au Stock", "uk": "Retirer Kg", "sm": "Sacs & Mouvements", "ai": "Assistant IA CoopMate (Gemini)", "ph": "📷 Photo", "mc": "🎤 Vocal", "sd": "Envoyer", "fl": "Paramètres du Cheptel", "hc": "Nombre de Poules", "gr": "Conso g/poule/j", "ct": "Type de Poulailler", "me": "Déplacer tous les (jours)", "mf": "Seuil alerte nourriture min. (kg)", "t1": "Poulailler", "t2": "Comptes & Plus", "ej": "Export JSON rapide", "ij": "Importer JSON", "fh": "Historique complet", "cth": "CONTRÔLES & ENTRETIEN RAPIDE", "cs": "Litière", "cw": "Eau/Nourriture", "cp": "Antiparasitaire", "hct": "COÛT POULES & RENTABILITÉ", "get": "ŒUFS OFFERTS / AUTOCONSOMMATION", "qst": "RÉSUMÉ RAPIDE & SÉCURITÉ DONNÉES", "hs": "poules", "ph1": "Autre quantité (ex. 24)", "ph2": "Autre note (ex. vitamines, contrôle pattes)", "ph3": "Auto depuis rapport", "ph4": "Demander au poulailler (ex. coquilles fines)", "ph5": "Client / Notes (ex. Boîte 12 - Marc)", "ph6": "Montant dépense (€)", "ph7": "Recette totale (€)", "ph8": "Coller clé API Gemini (AIza...)", "ph9": "Kg utilisés (ex. 3.6)", "ph10": "Nb œufs vendus (ex. 12)", "ph11": "Poids sac (kg, ex. 25)", "ph12": "Prix sac (€)", "ph13": "Écrire une note...", "ph14": "Type / Marque (ex. Aliment pondeuse bio)", "ph15": "Poste (ex. Litière / Complément)"}, "es": {"up": "Actualizar app", "bk": "💾 Copia", "bkt": "Copia de seguridad (máx. 30, últimas 3 visibles)", "qt": "Ajustes rápidos", "qh": "⚙️ Ajustes Rápidos Gallinero", "cl": "Cerrar", "ty": "Tipo:", "cy": "Ciclo (d):", "mob": "Gallinero Móvil", "fix": "Gallinero Fijo", "mobe": "🚜 Gallinero Móvil", "fixe": "🏠 Gallinero Fijo", "ds": "Resumen Diario", "qe": "Recolección Rápida de Huevos", "+1": "+1 Huevo", "+6": "+6 (1 Cartón)", "+10": "+10 Huevos", "sv": "Guardar", "7d": "7 Días", "wk": "Semanal", "mo": "Mensual", "yr": "Anual", "sh": "📤 Compartir Informe", "csv": "📥 Descargar CSV", "mt": "Gallinero Móvil y Pastoreo", "mv": "🚜 Movido Ahora", "cd": "⏳ Cuenta Atrás Comida y Agua", "ac": "Cuentas y Coste por Huevo", "rs": "Registrar Venta de Huevos", "p1": "💶 Venta Pagada", "p2": "⏳ Reservada / Pendiente", "p3": "🎁 Consumo Casa / Regalo", "am": "+ Guardar Movimiento", "em": "Movimientos Económicos", "ee": "Registrar Gasto Extra (Cama / Varios)", "ae": "+ Registrar Gasto", "fs": "Estado del Pienso", "ns": "Cargar Nuevo Saco", "as": "+ Añadir Saco al Almacén", "uk": "Descargar Kg", "sm": "Sacos y Movimientos", "ai": "Asistente IA CoopMate (Gemini)", "ph": "📷 Foto", "mc": "🎤 Voz", "sd": "Enviar", "fl": "Ajustes del Lote", "hc": "Número de Gallinas", "gr": "Consumo g/gallina/día", "ct": "Tipo de Gallinero", "me": "Mover cada (días)", "mf": "Aviso stock mínimo pienso (kg)", "t1": "Gallinero", "t2": "Cuentas y Más", "ej": "Exportar JSON rápido", "ij": "Importar JSON", "fh": "Historial completo", "cth": "CONTROLES Y MANTENIMIENTO RÁPIDO", "cs": "Viruta/Cama", "cw": "Agua/Comida", "cp": "Antiparasitario", "hct": "COSTE GALLINAS Y RECUPERACIÓN", "get": "HUEVOS REGALADOS / AUTOCONSUMO", "qst": "RESUMEN RÁPIDO Y SEGURIDAD DATOS", "hs": "gallinas", "ph1": "Otra cantidad (ej. 24)", "ph2": "Otra nota (ej. vitaminas, patas)", "ph3": "Auto desde informe", "ph4": "Pregunta al gallinero (ej. cáscara fina)", "ph5": "Cliente / Notas (ej. Docena - Marcos)", "ph6": "Importe gasto (€)", "ph7": "Ingreso total (€)", "ph8": "Pega clave API Gemini (AIza...)", "ph9": "Kg consumidos (ej. 3.6)", "ph10": "N.º huevos vendidos (ej. 12)", "ph11": "Peso saco (kg, ej. 25)", "ph12": "Precio saco (€)", "ph13": "Escribe una nota...", "ph14": "Tipo / Marca (ej. Pienso ponedoras bio)", "ph15": "Concepto (ej. Viruta / Suplemento)"}, "de": {"up": "App aktualisieren", "bk": "💾 Backup", "bkt": "Backup (max. 30, letzte 3 sichtbar)", "qt": "Schnelleinstellungen", "qh": "⚙️ Stall-Schnelleinstellungen", "cl": "Schließen", "ty": "Typ:", "cy": "Zyklus (T):", "mob": "Mobil Stall", "fix": "Fester Stall", "mobe": "🚜 Mobil Stall", "fixe": "🏠 Fester Stall", "ds": "Tagesübersicht", "qe": "Schnelle Eiererfassung", "+1": "+1 Ei", "+6": "+6 (1 Karton)", "+10": "+10 Eier", "sv": "Speichern", "7d": "7 Tage", "wk": "Wöchentlich", "mo": "Monatlich", "yr": "Jährlich", "sh": "📤 Bericht teilen", "csv": "📥 CSV laden", "mt": "Mobil Stall & Weide", "mv": "🚜 Jetzt verschoben", "cd": "⏳ Futter- & Wasser-Countdown", "ac": "Konten & Eierkosten", "rs": "Eierverkauf erfassen", "p1": "💶 Bezahlt", "p2": "⏳ Reserviert / Offen", "p3": "🎁 Eigenbedarf / Geschenk", "am": "+ Buchung speichern", "em": "Finanzbuchungen", "ee": "Zusatzkosten erfassen (Einstreu / Sonst.)", "ae": "+ Ausgabe erfassen", "fs": "Futterstatus", "ns": "Neuen Sack laden", "as": "+ Sack ins Lager", "uk": "Kg entnehmen", "sm": "Säcke & Bewegungen", "ai": "CoopMate KI-Assistent (Gemini)", "ph": "📷 Foto", "mc": "🎤 Sprache", "sd": "Senden", "fl": "Herden-Einstellungen", "hc": "Anzahl Hühner", "gr": "Futter g/Huhn/Tag", "ct": "Stalltyp", "me": "Versetzen alle (Tage)", "mf": "Mindestfutter-Warnung (kg)", "t1": "Stall", "t2": "Konten & Mehr", "ej": "JSON-Schnellexport", "ij": "JSON importieren", "fh": "Vollständiger Verlauf", "cth": "KONTROLLEN & SCHNELLWARTUNG", "cs": "Einstreu", "cw": "Wasser/Futter", "cp": "Parasitenschutz", "hct": "HÜHNERKOSTEN & AMORTISATION", "get": "VERSCHENKTE / EIGENE EIER", "qst": "SCHNELLÜBERSICHT & DATENSICHERHEIT", "hs": "Hühner", "ph1": "Andere Menge (z. B. 24)", "ph2": "Weitere Notiz (z. B. Vitamine, Beine)", "ph3": "Auto aus Bericht", "ph4": "Stall fragen (z. B. dünne Schalen)", "ph5": "Kunde / Notiz (z. B. 12er - Max)", "ph6": "Ausgabenbetrag (€)", "ph7": "Gesamteinnahmen (€)", "ph8": "Gemini API-Schlüssel einfügen (AIza...)", "ph9": "Verbrauchte Kg (z. B. 3.6)", "ph10": "Verkaufte Eier (z. B. 12)", "ph11": "Sackgewicht (kg, z. B. 25)", "ph12": "Sackpreis (€)", "ph13": "Notiz schreiben...", "ph14": "Art / Marke (z. B. Bio-Legefutter)", "ph15": "Posten (z. B. Einstreu / Zusatz)"}},PH=[["Altra quantità (es. 24)", "ph1"], ["Altra nota (es. vitamine, controllo zampe)", "ph2"], ["Auto da report", "ph3"], ["Chiedi al pollaio (es. gusci sottili o consumo)", "ph4"], ["Cliente / Note (es. Confezione 12 - Marco)", "ph5"], ["Importo spesa (€)", "ph6"], ["Incasso totale (€)", "ph7"], ["Incolla chiave API Gemini (AIza...)", "ph8"], ["Kg consumati (es. 3.6)", "ph9"], ["N° uova vendute (es. 12)", "ph10"], ["Peso sacco (kg, es. 25)", "ph11"], ["Prezzo sacco (€)", "ph12"], ["Scrivi una nota...", "ph13"], ["Tipo / Marca (es. Mangime ovaiolo bio)", "ph14"], ["Voce (es. Truciolo / Integratore)", "ph15"]];
+  let cur="it",busy=false;
+  const det=()=>{try{const sv=localStorage.getItem("coopmate_lang");if(sv&&DICT[sv])return sv;const nv=(navigator.language||"it").slice(0,2).toLowerCase();return DICT[nv]?nv:"it";}catch(e){return"it";}};
   function applyLang(lang){
-    const code = DICT[lang] ? lang : "it";
-    const t = DICT[code];
-    document.documentElement.setAttribute("lang", code);
-    try { localStorage.setItem("coopmate_lang", code); } catch(e){}
-    const sel = document.getElementById("coopLangSelect");
-    if(sel) sel.value = code;
-
-    const setText = (el, txt) => { if(el) el.textContent = txt; };
-    const setAttr = (el, attr, val) => { if(el) el.setAttribute(attr, val); };
-
-    setAttr(document.getElementById("topUpdateBtn"), "title", t.updateTitle);
-    const bBtn = document.getElementById("topBackupBtn");
-    if(bBtn){ bBtn.textContent = t.backupBtn; bBtn.title = t.backupTitle; }
-    setAttr(document.getElementById("quickGearBtn"), "title", t.quickGearTitle);
-
-    const qPanel = document.getElementById("quickGearPanel");
-    if(qPanel){
-      const b = qPanel.querySelector("b");
-      if(b) b.textContent = t.quickGearHeader;
-      const closeB = qPanel.querySelector("button[onclick*='toggleQuickGear']");
-      if(closeB) closeB.textContent = t.closeBtn;
-      const qSel = document.getElementById("qCoopType");
-      if(qSel && qSel.options.length >= 2){
-        qSel.options[0].textContent = t.mobileCoop;
-        qSel.options[1].textContent = t.fixedCoop;
+    if(busy)return;busy=true;
+    try{
+      const c=DICT[lang]?lang:"it",t=DICT[c];cur=c;
+      document.documentElement.setAttribute("lang",c);
+      try{localStorage.setItem("coopmate_lang",c);}catch(e){}
+      const sel=document.getElementById("coopLangSelect");if(sel)sel.value=c;
+      const up=document.getElementById("topUpdateBtn");if(up)up.setAttribute("title",t.up);
+      const bk=document.getElementById("topBackupBtn");if(bk){bk.textContent=t.bk;bk.setAttribute("title",t.bkt);}
+      const qb=document.getElementById("quickGearBtn");if(qb)qb.setAttribute("title",t.qt);
+      const bd=document.getElementById("hdrBadge");if(bd){const m=bd.textContent.trim().match(/^(\d+)\s+/);if(m)bd.textContent=m[1]+" "+t.hs;}
+      const qp=document.getElementById("quickGearPanel");
+      if(qp){
+        const b=qp.querySelector("b");if(b)b.textContent=t.qh;
+        const cb=qp.querySelector("button[onclick*=toggleQuickGear]");if(cb)cb.textContent=t.cl;
+        const qs=document.getElementById("qCoopType");if(qs&&qs.options.length>=2){qs.options[0].textContent=t.mob;qs.options[1].textContent=t.fix;}
+        qp.querySelectorAll("label").forEach(l=>{
+          if(/Tipo:|Type|Typ/.test(l.textContent)){const s=l.querySelector("select");l.childNodes[0].nodeValue=t.ty+" ";if(s&&!l.contains(s))l.appendChild(s);}
+          else if(/Ciclo|Cycle|Zyklus/.test(l.textContent)){const i=l.querySelector("input");l.childNodes[0].nodeValue=t.cy+" ";if(i&&!l.contains(i))l.appendChild(i);}
+        });
       }
-      qPanel.querySelectorAll("label").forEach(lbl => {
-        if(lbl.textContent.includes("Tipo:") || lbl.textContent.includes("Type") || lbl.textContent.includes("Typ")) {
-          const s = lbl.querySelector("select");
-          lbl.childNodes[0].nodeValue = t.typeLbl + " ";
-          if(s && !lbl.contains(s)) lbl.appendChild(s);
-        } else if(lbl.textContent.includes("Ciclo") || lbl.textContent.includes("Cycle") || lbl.textContent.includes("Zyklus")) {
-          const inp = lbl.querySelector("input");
-          lbl.childNodes[0].nodeValue = t.cycleLbl + " ";
-          if(inp && !lbl.contains(inp)) lbl.appendChild(inp);
-        }
+      const hm={"Riepilogo Giornaliero":t.ds,"Raccolta Uova Rapida":t.qe,"Pollaio Mobile & Pascolo":t.mt,"⏳ Countdown Cibo & Acqua":t.cd,"Conti & Costo Uovo":t.ac,"Registra Vendita Uova":t.rs,"Movimenti Economici":t.em,"Registra Spesa Extra (Lettiera / Varie)":t.ee,"Stato Mangime":t.fs,"Carico Nuovo Sacco":t.ns,"Sacchi & Movimenti":t.sm,"Assistente IA CoopMate (Gemini)":t.ai,"Impostazioni Branco":t.fl};
+      document.querySelectorAll("h2").forEach(h=>{const x=h.textContent.trim();for(const[k,v]of Object.entries(hm))if(x===k||h.dataset.i18nH===k){h.dataset.i18nH=k;h.textContent=v;}});
+      const bm={"addEggs(1)":t["+1"],"addEggs(6)":t["+6"],"addEggs(10)":t["+10"],"shareEggReportV238()":t.sh,"downloadEggReportCsvV238()":t.csv,"logMobileMoved()":t.mv,"addSale()":t.am,"addExpense()":t.ae,"addFeed()":t.as,"useFeed()":t.uk,"askAI()":t.sd,"toggleVoice()":t.mc};
+      document.querySelectorAll("button").forEach(btn=>{
+        const oc=btn.getAttribute("onclick")||"";
+        for(const[k,v]of Object.entries(bm))if(oc.includes(k))btn.textContent=v;
+        if(oc.includes("camInp"))btn.textContent=t.ph;
+        if(oc.includes("addEggs(Number"))btn.textContent=t.sv;
+        const tx=btn.textContent.trim();
+        if(tx==="Esporta JSON rapido"||btn.dataset.i18nB==="ej"){btn.dataset.i18nB="ej";btn.textContent=t.ej;}
+        else if(tx==="Importa JSON"||btn.dataset.i18nB==="ij"){btn.dataset.i18nB="ij";btn.textContent=t.ij;}
+        else if(tx.startsWith("Registro storico completo")||btn.dataset.i18nB==="fh"){btn.dataset.i18nB="fh";btn.textContent=t.fh;}
       });
-    }
-
-    const mapByHeading = {
-      "Riepilogo Giornaliero": t.dailySummary,
-      "Raccolta Uova Rapida": t.quickEggs,
-      "Pollaio Mobile & Pascolo": t.moveCardTitle,
-      "⏳ Countdown Cibo & Acqua": t.countdownTitle,
-      "Conti & Costo Uovo": t.accountsTitle,
-      "Registra Vendita Uova": t.recordSaleTitle,
-      "Movimenti Economici": t.econMovementsTitle,
-      "Registra Spesa Extra (Lettiera / Varie)": t.extraExpenseTitle,
-      "Stato Mangime": t.feedStatusTitle,
-      "Carico Nuovo Sacco": t.newSackTitle,
-      "Sacchi & Movimenti": t.sacksMovementsTitle,
-      "Assistente IA CoopMate (Gemini)": t.aiTitle,
-      "Impostazioni Branco": t.flockSettingsTitle
-    };
-    document.querySelectorAll("h2").forEach(h => {
-      const cur = h.textContent.trim();
-      for(const [k, v] of Object.entries(mapByHeading)){
-        if(cur === k || h.dataset.i18nOrig === k){
-          h.dataset.i18nOrig = k;
-          h.textContent = v;
-        }
-      }
-    });
-
-    const btnMap = {
-      "addEggs(1)": t.plus1Egg,
-      "addEggs(6)": t.plus6Eggs,
-      "addEggs(10)": t.plus10Eggs,
-      "shareEggReportV238()": t.shareReport,
-      "downloadEggReportCsvV238()": t.downloadCsv,
-      "logMobileMoved()": t.movedNowBtn,
-      "addSale()": t.addMovementBtn,
-      "addExpense()": t.addExpenseBtn,
-      "addFeed()": t.addSackBtn,
-      "useFeed()": t.unloadKgBtn,
-      "askAI()": t.sendBtn,
-      "toggleVoice()": t.micBtn
-    };
-    document.querySelectorAll("button").forEach(btn => {
-      const oc = btn.getAttribute("onclick") || "";
-      for(const [key, val] of Object.entries(btnMap)){
-        if(oc.includes(key)) btn.textContent = val;
-      }
-      if(oc.includes("camInp")) btn.textContent = t.photoBtn;
-      if(oc.includes("addEggs(Number")) btn.textContent = t.saveBtn;
-    });
-
-    const sType = document.getElementById("sType");
-    if(sType && sType.options.length >= 3){
-      sType.options[0].textContent = t.salePaid;
-      sType.options[1].textContent = t.salePending;
-      sType.options[2].textContent = t.saleGift;
-    }
-
-    const cfgCoop = document.querySelector("#cfgHens")?.closest("div")?.parentElement?.querySelector("select");
-    if(cfgCoop && cfgCoop.options.length >= 2){
-      cfgCoop.options[0].textContent = t.mobileCoopEmoji;
-      cfgCoop.options[1].textContent = t.fixedCoopEmoji;
-    }
-
-    document.querySelectorAll(".rep-period-btn").forEach(b => {
-      const p = b.getAttribute("data-period");
-      if(p === "7d") b.textContent = t.eggs7d;
-      else if(p === "week") b.textContent = t.eggsWeek;
-      else if(p === "month") b.textContent = t.eggsMonth;
-      else if(p === "year") b.textContent = t.eggsYear;
-    });
-
-    document.querySelectorAll("label").forEach(lbl => {
-      const tx = lbl.textContent.trim();
-      if(tx === "Numero Galline" || lbl.dataset.i18nLbl === "hens") { lbl.dataset.i18nLbl = "hens"; lbl.textContent = t.hensCountLbl; }
-      else if(tx === "Consumo g/gallina/gg" || lbl.dataset.i18nLbl === "grams") { lbl.dataset.i18nLbl = "grams"; lbl.textContent = t.gramsPerHenLbl; }
-      else if(tx === "Tipo Pollaio" || lbl.dataset.i18nLbl === "coopType") { lbl.dataset.i18nLbl = "coopType"; lbl.textContent = t.coopTypeLbl; }
-      else if(lbl.id === "cfgCycleLbl") { lbl.textContent = t.moveEveryLbl; }
-      else if(tx === "Avviso scorta minima mangime (kg)" || lbl.dataset.i18nLbl === "minFeed") { lbl.dataset.i18nLbl = "minFeed"; lbl.textContent = t.minFeedAlertLbl; }
-    });
+      document.querySelectorAll("nav button").forEach((b,i)=>{const sp=b.querySelector("span");if(!sp)return;if(i===0)sp.textContent=t.t1;else if(i===1)sp.textContent=t.t2;});
+      const tm={"CONTROLI & MANUTENZIONE RAPIDA":["cth",t.cth],"Truciolo":["cs",t.cs],"Acqua/Cibo":["cw",t.cw],"COSTO GALLINE & RECUPERO SPESA":["hct",t.hct],"UOVA REGALATE / AUTOCONSUMO":["get",t.get],"RIEPILOGO RAPIDO & SICUREZZA DATI":["qst",t.qst]};
+      document.querySelectorAll("div,h3,b,strong,small").forEach(el=>{
+        if(el.children.length>0)return;
+        const tx=el.textContent.trim();
+        if(tx.startsWith("Antiparass")||el.dataset.i18nT==="cp"){el.dataset.i18nT="cp";el.textContent=t.cp;return;}
+        for(const[k,[dk,v]]of Object.entries(tm))if(tx===k||el.dataset.i18nT===dk){el.dataset.i18nT=dk;el.textContent=v;}
+      });
+      document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(inp=>{const cp=inp.getAttribute("placeholder")||"";for(const[o,k]of PH)if(cp===o||inp.dataset.i18nP===k){inp.dataset.i18nP=k;if(t[k])inp.setAttribute("placeholder",t[k]);}});
+      const st=document.getElementById("sType");if(st&&st.options.length>=3){st.options[0].textContent=t.p1;st.options[1].textContent=t.p2;st.options[2].textContent=t.p3;}
+      const cc=document.querySelector("#cfgHens")?.closest("div")?.parentElement?.querySelector("select");if(cc&&cc.options.length>=2){cc.options[0].textContent=t.mobe;cc.options[1].textContent=t.fixe;}
+      document.querySelectorAll(".rep-period-btn").forEach(b=>{const p=b.getAttribute("data-period");if(p==="7d")b.textContent=t["7d"];else if(p==="week")b.textContent=t.wk;else if(p==="month")b.textContent=t.mo;else if(p==="year")b.textContent=t.yr;});
+      document.querySelectorAll("label").forEach(l=>{
+        const tx=l.textContent.trim();
+        if(tx==="Numero Galline"||l.dataset.i18nL==="hc"){l.dataset.i18nL="hc";l.textContent=t.hc;}
+        else if(tx==="Consumo g/gallina/gg"||l.dataset.i18nL==="gr"){l.dataset.i18nL="gr";l.textContent=t.gr;}
+        else if(tx==="Tipo Pollaio"||l.dataset.i18nL==="ct"){l.dataset.i18nL="ct";l.textContent=t.ct;}
+        else if(l.id==="cfgCycleLbl"){l.textContent=t.me;}
+        else if(tx==="Avviso scorta minima mangime (kg)"||l.dataset.i18nL==="mf"){l.dataset.i18nL="mf";l.textContent=t.mf;}
+      });
+    }finally{busy=false;}
   }
-
-  window.setCoopLang = applyLang;
-
-  const startLang = detectInitialLang();
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", () => applyLang(startLang));
-  } else {
-    applyLang(startLang);
-  }
+  window.setCoopLang=applyLang;
+  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>applyLang(cur),120);}).observe(document.body,{childList:true,subtree:true});}};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
 <!-- COOPMATE_I18N_END -->
