@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.81';
+const APP_VERSION = '2.82';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.81",
+      version: "2.82",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3618,7 +3618,34 @@ applyLang = function(lang){
           .replace(/\bTruciolo\b/g, "Bedding")
           .replace(/\bAcqua\/Cibo\b/g, "Water/Feed")
           .replace(/\bAntiparass\./g, "Pest control")
-          .replace(/\/cad\b/g, "/hen")
+          .replace(/\/cad\b/g, "/hen").replace(/CONTROLLI\s*&\s*MANUTENZIONE RAPIDA/gi, "CHECKS & QUICK MAINTENANCE")
+          .replace(/Water\/Cibo/g, "Water/Feed")
+          .replace(/Registro storico/g, "History log")
+          .replace(/Riduci registro/g, "Collapse log")
+          .replace(/Numero galline/g, "Number of hens")
+          .replace(/Tipo pollaio/g, "Coop type")
+          .replace(/Giorni di ciclo \(spostamento \/ pulizia\)/g, "Cycle days (move / cleaning)")
+          .replace(/Capacità water \/ serbatoio \(Litri\)/g, "Water / tank capacity (Liters)")
+          .replace(/Capacità feed \/ tramoggia \(kg\)/g, "Feed / hopper capacity (kg)")
+          .replace(/Stato:\s*Prova Pro/g, "Status: Pro Trial")
+          .replace(/Prova 7 d/g, "7d Trial")
+          .replace(/Simula Base/g, "Simulate Free")
+          .replace(/Immagine gallina \(sotto CoopMate\)/g, "Hen image (under CoopMate)")
+          .replace(/Carica foto/g, "Upload photo")
+          .replace(/\bRimuovi\b/g, "Remove")
+          .replace(/Note & promemoria extra/g, "Extra notes & reminders")
+          .replace(/\+ Nota\b/g, "+ Note")
+          .replace(/Nessuna nota salvata/g, "No notes saved")
+          .replace(/\bAnnulla\b/g, "Cancel")
+          .replace(/\+ Salva Backup Ora/g, "+ Save Backup Now")
+          .replace(/\bTutti\s*\(/g, "All (")
+          .replace(/\bEsporta\b/g, "Export")
+          .replace(/\bImporta\b/g, "Import")
+          .replace(/Salvati:/g, "Saved:")
+          .replace(/In vista gli ultimi 3/g, "Showing latest 3")
+          .replace(/\bRipristina\b/g, "Restore")
+          .replace(/(\d+)\s*uova\b/g, "$1 eggs")
+          .replace(/(\d+)\s*galline\b/g, "$1 hens")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
           .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
