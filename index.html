@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.91';
+const APP_VERSION = '2.92';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.91",
+      version: "2.92",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3726,7 +3726,7 @@ applyLang = function(lang){
   }
 };
 window.setCoopLang=applyLang;
-  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},250);}).observe(document.body,{childList:true,subtree:true});}};
+  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver((muts)=>{if(busy)return;const real=muts.some(m=>![...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===3));if(!real)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},400);}).observe(document.body,{childList:true,subtree:true});}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
