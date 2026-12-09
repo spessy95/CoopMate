@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.84';
+const APP_VERSION = '2.85';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1261,7 +1261,7 @@ function editQuickHensCount(){
     if(!db) return;
     if(!db.cfg) db.cfg = {};
     const cur = Math.max(1, Number(db.cfg.hens) || 1);
-    const ans = prompt('Numero di galline:', String(cur));
+    const ans = prompt((typeof cur!=="undefined"&&cur==="en")?"Number of hens:":"Numero di galline:", String(cur));
     if(ans === null) return;
     const val = Math.max(1, parseInt(ans, 10) || cur);
     db.cfg.hens = val;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.84",
+      version: "2.85",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3673,7 +3673,7 @@ applyLang = function(lang){
   }
 };
 window.setCoopLang=applyLang;
-  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>applyLang(cur),120);}).observe(document.body,{childList:true,subtree:true});}};
+  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver(()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},250);}).observe(document.body,{childList:true,subtree:true});}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
