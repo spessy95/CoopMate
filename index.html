@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.92';
+const APP_VERSION = '2.93';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.92",
+      version: "2.93",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3664,6 +3664,13 @@ applyLang = function(lang){
           .replace(/Totale non vendute \/ usate in casa:[^<]*/g, function(m){ return m.replace("Totale non vendute / usate in casa:", "Total unsold / used at home:").replace(/(\d+)\s*uova/g, "$1 eggs").replace(/(\d+)\s*regalate/g, "$1 gifted").replace(/(\d+)\s*autoconsumo/g, "$1 home use").replace("Vendite e spese restano gestite nelle sezioni dedicate dell'app.", "Sales and expenses remain managed in their dedicated sections."); })
           .replace(/Galline impostate:/gi, "Hens set:")
           .replace(/Memoria locale attiva/gi, "Local storage active")
+          .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved").replace(/ogni utente inserisce la propria chiave del proprio account API\./gi, "")
+          .replace(/Inserisce la propria chiave del proprio account API\./gi, "")
+          .replace(/229 mancanti/g, "229 left")
+          .replace(/\bmancanti\b/gi, "left")
+          .replace(/\btot\b/g, "tot")
+          .replace(/Galline impostate:/gi, "Hens set:")
+          .replace(/Uova non vendute:/gi, "Unsold eggs:")
           .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved")
           .replace(/Memoria locale attiva/g, "Local storage active")
           .replace(/(\d+)\s*chiavi salvate/g, "$1 keys saved")
