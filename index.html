@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.79';
+const APP_VERSION = '2.80';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.79",
+      version: "2.80",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3612,6 +3612,8 @@ applyLang = function(lang){
           .replace(/\bRAPPORTO UOVA\b/gi, x.repTitle || "EGG REPORT")
           .replace(/7 GIORNI/gi, "7 DAYS")
           .replace(/🌾\s*Mangime/g, "🌾 Feed")
+          .replace(/💧\s*Acqua/g, "💧 Water")
+          .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
           .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\bUltimi 7 gg\b/g, x.last7d || "Last 7 days")
