@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.78';
+const APP_VERSION = '2.79';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.78",
+      version: "2.79",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3609,7 +3609,11 @@ applyLang = function(lang){
           .replace(/\bCambio truciolo e nidi\b/g, x.care1 || "Bedding & nest change")
           .replace(/\bPulizia abbeveratoio\/mangiatoia\b/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\bControllo acari \/ antiparassitario\b/g, x.care3 || "Mite check / pest treatment")
-          .replace(/\bRAPPORTO UOVA\b/g, x.repTitle || "EGG REPORT")
+          .replace(/\bRAPPORTO UOVA\b/gi, x.repTitle || "EGG REPORT")
+          .replace(/7 GIORNI/gi, "7 DAYS")
+          .replace(/🌾\s*Mangime/g, "🌾 Feed")
+          .replace(/\/gg\b/g, "/d")
+          .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\bUltimi 7 gg\b/g, x.last7d || "Last 7 days")
           .replace(/\bInverno\b/g, x.sWinter || "Winter")
           .replace(/\bEstate\b/g, x.sSummer || "Summer")
@@ -3623,7 +3627,7 @@ applyLang = function(lang){
         for(const ch of node.childNodes) w(ch);
       }
     };
-    w(document.body);
+    w(document.body); setTimeout(()=>w(document.body), 120);
   } finally {
     if(typeof busy !== "undefined") busy = false;
   }
