@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.96';
+const APP_VERSION = '2.97';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.96",
+      version: "2.97",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3504,6 +3504,21 @@ function toggleHistV262(k){
   let cur="it",busy=false;
   const det=()=>{try{const sv=localStorage.getItem("coopmate_lang");if(sv&&DICT[sv])return sv;const nv=(navigator.language||"it").slice(0,2).toLowerCase();return DICT[nv]?nv:"it";}catch(e){return"it";}};
   function applyLang(lang){
+if(lang==="en"&&document.body){
+  const reps=[
+    ["In recupero","Recovering"],
+    ["Auto: 0 uova","Auto: 0 eggs"],
+    ["229 mancanti","229 left"],
+    ["mancanti","left"],
+    ["Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.","229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days."],
+    ["Totale non vendute / usate in casa: 6 uova (2 regalate · 4 autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.","Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections."],
+    ["Galline impostate: 10 · Uova non vendute: 6 (2 regalate, 4 autoconsumo)","Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)"],
+    ["Memoria locale attiva (9 chiavi salvate).","Local storage active (9 keys saved)."]
+  ];
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n; while((n=tw.nextNode())){let v=n.nodeValue; if(!v)continue; for(const[a,b]of reps)if(v.includes(a))v=v.split(a).join(b); if(v!==n.nodeValue)n.nodeValue=v;}
+}
+
     if(busy)return;busy=true;
     try{
       const c=DICT[lang]?lang:"it",t=DICT[c];cur=c;
