@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.88';
+const APP_VERSION = '2.89';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.88",
+      version: "2.89",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3677,7 +3677,13 @@ applyLang = function(lang){
           .replace(/Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Sales and expenses remain managed in their dedicated sections.")
           .replace(/Galline impostate:/g, "Hens set:")
           .replace(/(\d+)g(?=\s*<|$)/g, "$1 d")
-          .replace(/Ogni utente inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.").replace(/Colore tema app/g, "App theme color")
+          .replace(/Ogni utente inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.").replace(/Auto:\s*(\d+)\s*uova/g, "Auto: $1 eggs")
+          .replace(/Servono\s+([^\s]+)\s+uova ancora/g, "$1 eggs still needed")
+          .replace(/Totale non vendute \/ usate in casa:/g, "Total unsold / used at home:")
+          .replace(/Uova non vendute:/g, "Unsold eggs:")
+          .replace(/Galline impostate:/g, "Hens set:")
+          .replace(/Inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.")
+          .replace(/ogni utente inserisce la propria chiave del proprio account API\./g, "each user enters their own API account key.").replace(/Colore tema app/g, "App theme color")
           .replace(/\bSalva\b/g, "Save")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
