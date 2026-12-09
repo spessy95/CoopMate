@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.90';
+const APP_VERSION = '2.91';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.90",
+      version: "2.91",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3658,7 +3658,13 @@ applyLang = function(lang){
           .replace(/(\d+)\s*galline a ~([^)]+)\)/g, "$1 hens at ~$2)")
           .replace(/\buova\/gg\b/g, "eggs/d")
           .replace(/Totale non vendute \/ usate in casa/g, "Total unsold / used at home")
-          .replace(/Uova non vendute:/g, "Unsold eggs:")
+          .replace(/Uova non vendute:/g, "Unsold eggs:").replace(/In recupero/gi, "Recovering")
+          .replace(/mancanti/gi, "left")
+          .replace(/Servono\s+\d+\s+uova ancora[^<]*/g, function(m){ return m.replace(/Servono\s+(\d+)\s+uova ancora/, "$1 eggs still needed").replace(/totali a/, "total at").replace(/€\/uovo/, "€/egg").replace(/Registra più uova per stimare i giorni\./, "Log more eggs to estimate days."); })
+          .replace(/Totale non vendute \/ usate in casa:[^<]*/g, function(m){ return m.replace("Totale non vendute / usate in casa:", "Total unsold / used at home:").replace(/(\d+)\s*uova/g, "$1 eggs").replace(/(\d+)\s*regalate/g, "$1 gifted").replace(/(\d+)\s*autoconsumo/g, "$1 home use").replace("Vendite e spese restano gestite nelle sezioni dedicate dell'app.", "Sales and expenses remain managed in their dedicated sections."); })
+          .replace(/Galline impostate:/gi, "Hens set:")
+          .replace(/Memoria locale attiva/gi, "Local storage active")
+          .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved")
           .replace(/Memoria locale attiva/g, "Local storage active")
           .replace(/(\d+)\s*chiavi salvate/g, "$1 keys saved")
           .replace(/\(\s*(\d+)\s*u\.\s*\)/g, "($1 eggs)")
