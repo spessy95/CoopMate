@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.85';
+const APP_VERSION = '2.86';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.85",
+      version: "2.86",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3667,7 +3667,7 @@ applyLang = function(lang){
         for(const ch of node.childNodes) w(ch);
       }
     };
-    w(document.body); document.querySelectorAll("option").forEach(o=>{ o.textContent = o.textContent.replace(/Pollaio Mobile/g,"Mobile Coop").replace(/Pollaio Fisso/g,"Fixed Coop"); }); setTimeout(()=>w(document.body), 120);
+    w(document.body); (function(){const c=document.getElementById("careCard"),m=document.getElementById("simCard"),t2=document.getElementById("tab2");const hide=t2&&getComputedStyle(t2).display!=="none";if(c)c.style.display=hide?"none":"";if(m)m.style.display=hide?"none":"";})();document.querySelectorAll("option").forEach(o=>{ o.textContent = o.textContent.replace(/Pollaio Mobile/g,"Mobile Coop").replace(/Pollaio Fisso/g,"Fixed Coop"); }); setTimeout(()=>w(document.body), 120);
   } finally {
     if(typeof busy !== "undefined") busy = false;
   }
