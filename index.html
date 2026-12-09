@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.87';
+const APP_VERSION = '2.88';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.87",
+      version: "2.88",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3663,7 +3663,21 @@ applyLang = function(lang){
           .replace(/(\d+)\s*chiavi salvate/g, "$1 keys saved")
           .replace(/\(\s*(\d+)\s*u\.\s*\)/g, "($1 eggs)")
           .replace(/\bPagata\b/g, "Paid")
-          .replace(/Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo\. Senza chiave l'app funziona comunque in locale\./g, "It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.").replace(/Colore tema app/g, "App theme color")
+          .replace(/Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo\. Senza chiave l'app funziona comunque in locale\./g, "It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.").replace(/COSTO GALLINE & RECUPERO SPESA/gi, "HEN COST & BREAK-EVEN")
+          .replace(/UOVA REGALATE \/ AUTOCONSUMO/gi, "GIFTED / HOME-CONSUMED EGGS")
+          .replace(/RIEPILOGO RAPIDO & SICUREZZA DATI/gi, "QUICK SUMMARY & DATA SAFETY")
+          .replace(/Auto:\s*0 uova/g, "Auto: 0 eggs")
+          .replace(/\bmancanti\b/g, "left")
+          .replace(/\btot\b/g, "tot")
+          .replace(/totali a/g, "total at")
+          .replace(/€\/uovo/g, "€/egg")
+          .replace(/Totale non vendute \/ usate in casa/g, "Total unsold / used at home")
+          .replace(/(\d+)\s*regalate/g, "$1 gifted")
+          .replace(/(\d+)\s*autoconsumo/g, "$1 home use")
+          .replace(/Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Sales and expenses remain managed in their dedicated sections.")
+          .replace(/Galline impostate:/g, "Hens set:")
+          .replace(/(\d+)g(?=\s*<|$)/g, "$1 d")
+          .replace(/Ogni utente inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.").replace(/Colore tema app/g, "App theme color")
           .replace(/\bSalva\b/g, "Save")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
