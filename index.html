@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.82';
+const APP_VERSION = '2.83';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.82",
+      version: "2.83",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3645,7 +3645,10 @@ applyLang = function(lang){
           .replace(/In vista gli ultimi 3/g, "Showing latest 3")
           .replace(/\bRipristina\b/g, "Restore")
           .replace(/(\d+)\s*uova\b/g, "$1 eggs")
-          .replace(/(\d+)\s*galline\b/g, "$1 hens")
+          .replace(/(\d+)\s*galline\b/g, "$1 hens").replace(/Pollaio Mobile/g, "Mobile Coop")
+          .replace(/Pollaio Fisso/g, "Fixed Coop")
+          .replace(/Prova Pro/g, "Pro Trial")
+          .replace(/\bProva\b/g, "Trial")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
           .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
@@ -3662,7 +3665,7 @@ applyLang = function(lang){
         for(const ch of node.childNodes) w(ch);
       }
     };
-    w(document.body); setTimeout(()=>w(document.body), 120);
+    w(document.body); document.querySelectorAll("option").forEach(o=>{ o.textContent = o.textContent.replace(/Pollaio Mobile/g,"Mobile Coop").replace(/Pollaio Fisso/g,"Fixed Coop"); }); setTimeout(()=>w(document.body), 120);
   } finally {
     if(typeof busy !== "undefined") busy = false;
   }
