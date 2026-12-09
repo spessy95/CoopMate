@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.80';
+const APP_VERSION = '2.81';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.80",
+      version: "2.81",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3612,7 +3612,13 @@ applyLang = function(lang){
           .replace(/\bRAPPORTO UOVA\b/gi, x.repTitle || "EGG REPORT")
           .replace(/7 GIORNI/gi, "7 DAYS")
           .replace(/🌾\s*Mangime/g, "🌾 Feed")
-          .replace(/💧\s*Acqua/g, "💧 Water")
+          .replace(/💧\s*Acqua/g, "💧 Water").replace(/CONTROLI?\s*&\s*MANUTENZIONE RAPIDA/gi, "CHECKS & QUICK MAINTENANCE")
+          .replace(/Impostazioni CoopMate/g, "CoopMate Settings")
+          .replace(/Backup App/g, "App Backup")
+          .replace(/\bTruciolo\b/g, "Bedding")
+          .replace(/\bAcqua\/Cibo\b/g, "Water/Feed")
+          .replace(/\bAntiparass\./g, "Pest control")
+          .replace(/\/cad\b/g, "/hen")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
           .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
