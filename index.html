@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.86';
+const APP_VERSION = '2.87';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.86",
+      version: "2.87",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3649,7 +3649,21 @@ applyLang = function(lang){
           .replace(/Pollaio Fisso/g, "Fixed Coop")
           .replace(/Prova Pro/g, "Pro Trial")
           .replace(/\bProva\b/g, "Trial").replace(/Colore tema app/g, "App theme color")
-          .replace(/\bSalva\b/g, "Save").replace(/Colore tema app/g, "App theme color")
+          .replace(/\bSalva\b/g, "Save").replace(/Servono\s+(\d+)\s+uova ancora/g, "$1 eggs still needed")
+          .replace(/\buova ancora\b/g, "eggs still needed")
+          .replace(/totali a/g, "total at")
+          .replace(/€\/uovo/g, "€/egg")
+          .replace(/Registra più uova per stimare i giorni\./g, "Log more eggs to estimate days.")
+          .replace(/Stima ~(\d+)\s*gg/g, "Est. ~$1 d")
+          .replace(/(\d+)\s*galline a ~([^)]+)\)/g, "$1 hens at ~$2)")
+          .replace(/\buova\/gg\b/g, "eggs/d")
+          .replace(/Totale non vendute \/ usate in casa/g, "Total unsold / used at home")
+          .replace(/Uova non vendute:/g, "Unsold eggs:")
+          .replace(/Memoria locale attiva/g, "Local storage active")
+          .replace(/(\d+)\s*chiavi salvate/g, "$1 keys saved")
+          .replace(/\(\s*(\d+)\s*u\.\s*\)/g, "($1 eggs)")
+          .replace(/\bPagata\b/g, "Paid")
+          .replace(/Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo\. Senza chiave l'app funziona comunque in locale\./g, "It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.").replace(/Colore tema app/g, "App theme color")
           .replace(/\bSalva\b/g, "Save")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
