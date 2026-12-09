@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.98';
+const APP_VERSION = '2.99';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.98",
+      version: "2.99",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3792,8 +3792,36 @@ window.setCoopLang=applyLang;
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+<script>
+(function(){
+  const pairs=[
+    ["In recupero","Recovering"],
+    ["Auto: 0 uova","Auto: 0 eggs"],
+    ["229 mancanti","229 left"],
+    ["Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.","229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days."],
+    ["Totale non vendute / usate in casa:","Total unsold / used at home:"],
+    ["Vendite e spese restano gestite nelle sezioni dedicate dell'app.","Sales and expenses remain managed in their dedicated sections."],
+    ["Galline impostate:","Hens set:"],
+    ["Uova non vendute:","Unsold eggs:"],
+    ["Memoria locale attiva","Local storage active"],
+    ["chiavi salvate","keys saved"]
+  ];
+  function tick(){
+    if(typeof cur==="undefined"||cur!=="en"||!document.body)return;
+    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=tw.nextNode())){
+      let v=n.nodeValue;
+      if(!v)continue;
+      let nv=v;
+      for(const[a,b]of pairs)if(nv.includes(a))nv=nv.split(a).join(b);
+      if(nv!==v)n.nodeValue=nv;
+    }
+  }
+  setInterval(tick,600);
+})();
+</script>
 <!-- COOPMATE_I18N_END -->
 
 </body>
 </html>
-window.addEventListener("scroll",()=>{if(typeof cur!=="undefined"&&cur==="en")setTimeout(_trAccountsEn,40);},{passive:true});
