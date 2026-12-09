@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.94';
+const APP_VERSION = '2.95';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.94",
+      version: "2.95",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3665,6 +3665,15 @@ applyLang = function(lang){
           .replace(/Galline impostate:/gi, "Hens set:")
           .replace(/Memoria locale attiva/gi, "Local storage active")
           .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved").replace(/ogni utente inserisce la propria chiave del proprio account API\./gi, "")
+          .replace(/Inserisce la propria chiave del proprio account API\./gi, "")
+          .replace(/In recupero/g, "Recovering")
+          .replace(/Auto:\s*0 uova/g, "Auto: 0 eggs")
+          .replace(/229 mancanti/g, "229 left")
+          .replace(/\bmancanti\b/g, "left")
+          .replace(/Servono 229 uova ancora \(229 totali a 0\.35 €\/uovo\)\. Registra più uova per stimare i giorni\./g, "229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days.")
+          .replace(/Totale non vendute \/ usate in casa: 6 uova \(2 regalate · 4 autoconsumo\)\. Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections.")
+          .replace(/Galline impostate: 10 · Uova non vendute: 6 \(2 regalate, 4 autoconsumo\)/g, "Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)")
+          .replace(/Memoria locale attiva \(9 chiavi salvate\)/g, "Local storage active (9 keys saved)").replace(/ogni utente inserisce la propria chiave del proprio account API\./gi, "")
           .replace(/Inserisce la propria chiave del proprio account API\./gi, "")
           .replace(/229 mancanti/g, "229 left")
           .replace(/\bmancanti\b/gi, "left")
