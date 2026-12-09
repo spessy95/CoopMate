@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.89';
+const APP_VERSION = '2.90';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.89",
+      version: "2.90",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3683,7 +3683,20 @@ applyLang = function(lang){
           .replace(/Uova non vendute:/g, "Unsold eggs:")
           .replace(/Galline impostate:/g, "Hens set:")
           .replace(/Inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.")
-          .replace(/ogni utente inserisce la propria chiave del proprio account API\./g, "each user enters their own API account key.").replace(/Colore tema app/g, "App theme color")
+          .replace(/ogni utente inserisce la propria chiave del proprio account API\./g, "each user enters their own API account key.").replace(/In recupero/g, "Recovering")
+          .replace(/(\d+)\s+mancanti/g, "$1 left")
+          .replace(/(\d+)\s+tot\b/g, "$1 tot")
+          .replace(/Servono\s+(\d+)\s+uova ancora/g, "$1 eggs still needed")
+          .replace(/totali a/g, "total at")
+          .replace(/€\/uovo/g, "€/egg")
+          .replace(/Registra più uova per stimare i giorni\./g, "Log more eggs to estimate days.")
+          .replace(/Totale non vendute \/ usate in casa:/g, "Total unsold / used at home:")
+          .replace(/(\d+)\s+uova\b/g, "$1 eggs")
+          .replace(/(\d+)\s+regalate/g, "$1 gifted")
+          .replace(/(\d+)\s+autoconsumo/g, "$1 home use")
+          .replace(/Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Sales and expenses remain managed in their dedicated sections.")
+          .replace(/Galline impostate:/g, "Hens set:")
+          .replace(/Uova non vendute:/g, "Unsold eggs:").replace(/Colore tema app/g, "App theme color")
           .replace(/\bSalva\b/g, "Save")
           .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
           .replace(/\/gg\b/g, "/d")
