@@ -1831,6 +1831,24 @@ function setEggReportPeriodV230(p){
   if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
 }
 
+function _repI18n(){
+  const l=(typeof cur!=="undefined"&&cur)||(localStorage.getItem("coopmate_lang")||"it");
+  return {
+    iconst _rl = _repI18n();
+    const periods = [
+      { id: '7d', label: _rl.p['7d'], days: 7 },
+      { id: 'week', label: _rl.p['week'], days: 7 },
+      { id: 'month', label: _rl.p['month'], days: 30 },
+      { id: 'year', label: _rl.p['year'], days: 365 }
+    ];
+    const curP = periods.find(x => x.id === coopReportPeriodV230) || periods[0];
+    const titleEl = document.getElementById('repTitleV230');
+    const subEl = document.getElementById('repSubV230');
+    if(titleEl) titleEl.textContent = `📊 ${_rl.title} (${curP.label})`;
+    if(subEl) subEl.textContent = _rl.sub(curP.days);chentlich","month":"Monatlich","year":"Jährlich"},sub:d=>`Letzte ${d} T`}
+  }[l]||{title:"Rapporto Uova",p:{"7d":"7 Giorni","week":"Settimanale","month":"Mensile","year":"Annuale"},sub:d=>`Ultimi ${d} gg`};
+}
+
 function renderEggReportV230(){
   try{
     const bodyEl = document.getElementById('repBodyV230');
