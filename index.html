@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.99';
+const APP_VERSION = '3.00';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3184,7 +3184,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "2.99",
+      version: "3.00",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3504,44 +3504,8 @@ function toggleHistV262(k){
   let cur="it",busy=false;
   const det=()=>{try{const sv=localStorage.getItem("coopmate_lang");if(sv&&DICT[sv])return sv;const nv=(navigator.language||"it").slice(0,2).toLowerCase();return DICT[nv]?nv:"it";}catch(e){return"it";}};
   
-function _trAccountsEn(){
-  if(typeof cur==="undefined"||cur!=="en"||!document.body||window._trAccBusy)return;
-  window._trAccBusy=true;
-  try{
-    const reps=[
-      ["In recupero","Recovering"],
-      ["Auto: 0 uova","Auto: 0 eggs"],
-      ["229 mancanti","229 left"],
-      ["mancanti","left"],
-      ["Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.","229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days."],
-      ["Totale non vendute / usate in casa: 6 uova (2 regalate · 4 autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.","Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections."],
-      ["Galline impostate: 10 · Uova non vendute: 6 (2 regalate, 4 autoconsumo)","Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)"],
-      ["Memoria locale attiva (9 chiavi salvate).","Local storage active (9 keys saved)."]
-    ];
-    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-    let n; while((n=tw.nextNode())){let v=n.nodeValue; if(!v)continue; for(const[a,b]of reps)if(v.includes(a))v=v.split(a).join(b); if(v!==n.nodeValue)n.nodeValue=v;}
-  }finally{window._trAccBusy=false;}
-}
-
 function applyLang(lang){
-  if(lang==="en")_trAccountsEn();
-
-if(lang==="en"&&document.body){
-  const reps=[
-    ["In recupero","Recovering"],
-    ["Auto: 0 uova","Auto: 0 eggs"],
-    ["229 mancanti","229 left"],
-    ["mancanti","left"],
-    ["Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.","229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days."],
-    ["Totale non vendute / usate in casa: 6 uova (2 regalate · 4 autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.","Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections."],
-    ["Galline impostate: 10 · Uova non vendute: 6 (2 regalate, 4 autoconsumo)","Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)"],
-    ["Memoria locale attiva (9 chiavi salvate).","Local storage active (9 keys saved)."]
-  ];
-  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let n; while((n=tw.nextNode())){let v=n.nodeValue; if(!v)continue; for(const[a,b]of reps)if(v.includes(a))v=v.split(a).join(b); if(v!==n.nodeValue)n.nodeValue=v;}
-}
-
-    if(busy)return;busy=true;
+  if(busy)return;busy=true;
     try{
       const c=DICT[lang]?lang:"it",t=DICT[c];cur=c;
       document.documentElement.setAttribute("lang",c);
@@ -3599,226 +3563,14 @@ const lm={"Galline acquistate":["hb",t.hensBought],"Costo totale (€)":["tc",t.
     }finally{busy=false;}
   }
   
-const _origApply = applyLang;
-applyLang = function(lang){
-  _origApply(lang);
-  if(busy) return; busy = true;
-  try{
-    const c = DICT[lang] ? lang : "it", x = DICT[c];
-    document.querySelectorAll("div,span,small,b,strong,td,th,p").forEach(el=>{
-      if(el.children.length>0) return;
-      let tx = el.textContent.trim();
-      if(!tx) return;
-      let nt = tx
-        .replace(/^Restano\b/g, x.remLeft)
-        .replace(/\bore\b/g, x.hrs)
-        .replace(/^Ultimo spostamento\b/g, x.lastMove)
-        .replace(/^Ultima pulizia\b/g, x.lastClean)
-        .replace(/^Galline impostate(?::|\s+a)?/g, x.hensSet + ":")
-        .replace(/\bmancanti\b/g, x.missing)
-        .replace(/\btot\)/g, x.tot + ")")
-        .replace(/Pareggio!/g, x.breakeven)
-        .replace(/^In recupero$/g, x.inRec)
-        .replace(/^Autoconsumo$/g, x.selfUse)
-        .replace(/^Regalate$/g, x.gifted);
-      if(nt !== tx) el.textContent = nt;
-    });
-  } finally { busy = false; }
+window.setCoopLang=function(lang){
+  cur=DICT[lang]?lang:"it";
+  try{localStorage.setItem("coopmate_lang",cur);}catch(e){}
+  if(typeof render==="function")render();
+  applyLang(cur);
 };
-
-const _prevApply278 = applyLang;
-applyLang = function(lang){
-  _prevApply278(lang);
-  if(lang !== "en") return;
-  if(typeof busy !== "undefined" && busy) return;
-  if(typeof busy !== "undefined") busy = true;
-  try{
-    const x = (typeof DICT !== "undefined" && DICT.en) ? DICT.en : {};
-    const w = (node) => {
-      if(node.nodeType === 3){
-        const v = node.nodeValue;
-        const nv = v
-          .replace(/\bRestano\b/g, x.remLeft || "Left")
-          .replace(/\bore\b/g, x.hrs || "hrs")
-          .replace(/\bUltimo spostamento\b/g, x.lastMove || "Last move")
-          .replace(/\bUltima pulizia\b/g, x.lastClean || "Last cleaning")
-          .replace(/\bPollaio mobile spostato\b/g, x.movedMsg || "Mobile coop moved")
-          .replace(/\bCambio truciolo e nidi\b/g, x.care1 || "Bedding & nest change")
-          .replace(/\bPulizia abbeveratoio\/mangiatoia\b/g, x.care2 || "Waterer / feeder cleaning")
-          .replace(/\bControllo acari \/ antiparassitario\b/g, x.care3 || "Mite check / pest treatment")
-          .replace(/\bRAPPORTO UOVA\b/gi, x.repTitle || "EGG REPORT")
-          .replace(/7 GIORNI/gi, "7 DAYS")
-          .replace(/🌾\s*Mangime/g, "🌾 Feed")
-          .replace(/💧\s*Acqua/g, "💧 Water").replace(/CONTROLI?\s*&\s*MANUTENZIONE RAPIDA/gi, "CHECKS & QUICK MAINTENANCE")
-          .replace(/Impostazioni CoopMate/g, "CoopMate Settings")
-          .replace(/Backup App/g, "App Backup")
-          .replace(/\bTruciolo\b/g, "Bedding")
-          .replace(/\bAcqua\/Cibo\b/g, "Water/Feed")
-          .replace(/\bAntiparass\./g, "Pest control")
-          .replace(/\/cad\b/g, "/hen").replace(/CONTROLLI\s*&\s*MANUTENZIONE RAPIDA/gi, "CHECKS & QUICK MAINTENANCE")
-          .replace(/Water\/Cibo/g, "Water/Feed")
-          .replace(/Registro storico/g, "History log")
-          .replace(/Riduci registro/g, "Collapse log")
-          .replace(/Numero galline/g, "Number of hens")
-          .replace(/Tipo pollaio/g, "Coop type")
-          .replace(/Giorni di ciclo \(spostamento \/ pulizia\)/g, "Cycle days (move / cleaning)")
-          .replace(/Capacità water \/ serbatoio \(Litri\)/g, "Water / tank capacity (Liters)")
-          .replace(/Capacità feed \/ tramoggia \(kg\)/g, "Feed / hopper capacity (kg)")
-          .replace(/Stato:\s*Prova Pro/g, "Status: Pro Trial")
-          .replace(/Prova 7 d/g, "7d Trial")
-          .replace(/Simula Base/g, "Simulate Free")
-          .replace(/Immagine gallina \(sotto CoopMate\)/g, "Hen image (under CoopMate)")
-          .replace(/Carica foto/g, "Upload photo")
-          .replace(/\bRimuovi\b/g, "Remove")
-          .replace(/Note & promemoria extra/g, "Extra notes & reminders")
-          .replace(/\+ Nota\b/g, "+ Note")
-          .replace(/Nessuna nota salvata/g, "No notes saved")
-          .replace(/\bAnnulla\b/g, "Cancel")
-          .replace(/\+ Salva Backup Ora/g, "+ Save Backup Now")
-          .replace(/\bTutti\s*\(/g, "All (")
-          .replace(/\bEsporta\b/g, "Export")
-          .replace(/\bImporta\b/g, "Import")
-          .replace(/Salvati:/g, "Saved:")
-          .replace(/In vista gli ultimi 3/g, "Showing latest 3")
-          .replace(/\bRipristina\b/g, "Restore")
-          .replace(/(\d+)\s*uova\b/g, "$1 eggs")
-          .replace(/(\d+)\s*galline\b/g, "$1 hens").replace(/Pollaio Mobile/g, "Mobile Coop")
-          .replace(/Pollaio Fisso/g, "Fixed Coop")
-          .replace(/Prova Pro/g, "Pro Trial")
-          .replace(/\bProva\b/g, "Trial").replace(/Colore tema app/g, "App theme color")
-          .replace(/\bSalva\b/g, "Save").replace(/Servono\s+(\d+)\s+uova ancora/g, "$1 eggs still needed")
-          .replace(/\buova ancora\b/g, "eggs still needed")
-          .replace(/totali a/g, "total at")
-          .replace(/€\/uovo/g, "€/egg")
-          .replace(/Registra più uova per stimare i giorni\./g, "Log more eggs to estimate days.")
-          .replace(/Stima ~(\d+)\s*gg/g, "Est. ~$1 d")
-          .replace(/(\d+)\s*galline a ~([^)]+)\)/g, "$1 hens at ~$2)")
-          .replace(/\buova\/gg\b/g, "eggs/d")
-          .replace(/Totale non vendute \/ usate in casa/g, "Total unsold / used at home")
-          .replace(/Uova non vendute:/g, "Unsold eggs:").replace(/In recupero/gi, "Recovering")
-          .replace(/mancanti/gi, "left")
-          .replace(/Servono\s+\d+\s+uova ancora[^<]*/g, function(m){ return m.replace(/Servono\s+(\d+)\s+uova ancora/, "$1 eggs still needed").replace(/totali a/, "total at").replace(/€\/uovo/, "€/egg").replace(/Registra più uova per stimare i giorni\./, "Log more eggs to estimate days."); })
-          .replace(/Totale non vendute \/ usate in casa:[^<]*/g, function(m){ return m.replace("Totale non vendute / usate in casa:", "Total unsold / used at home:").replace(/(\d+)\s*uova/g, "$1 eggs").replace(/(\d+)\s*regalate/g, "$1 gifted").replace(/(\d+)\s*autoconsumo/g, "$1 home use").replace("Vendite e spese restano gestite nelle sezioni dedicate dell'app.", "Sales and expenses remain managed in their dedicated sections."); })
-          .replace(/Galline impostate:/gi, "Hens set:")
-          .replace(/Memoria locale attiva/gi, "Local storage active")
-          .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved")
-          .replace("In recupero", "Recovering")
-          .replace("Auto: 0 uova", "Auto: 0 eggs")
-          .replace("229 mancanti", "229 left")
-          .replace("mancanti", "left")
-          .replace("Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.", "229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days.")
-          .replace("Totale non vendute / usate in casa: 6 uova (2 regalate · 4 autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.", "Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections.")
-          .replace("Galline impostate: 10 · Uova non vendute: 6 (2 regalate, 4 autoconsumo)", "Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)")
-          .replace("Memoria locale attiva (9 chiavi salvate).", "Local storage active (9 keys saved).")
-.replace(/ogni utente inserisce la propria chiave del proprio account API\./gi, "")
-          .replace(/Inserisce la propria chiave del proprio account API\./gi, "")
-          .replace(/In recupero/g, "Recovering")
-          .replace(/Auto:\s*0 uova/g, "Auto: 0 eggs")
-          .replace(/229 mancanti/g, "229 left")
-          .replace(/\bmancanti\b/g, "left")
-          .replace(/Servono 229 uova ancora \(229 totali a 0\.35 €\/uovo\)\. Registra più uova per stimare i giorni\./g, "229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days.")
-          .replace(/Totale non vendute \/ usate in casa: 6 uova \(2 regalate · 4 autoconsumo\)\. Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Total unsold / used at home: 6 eggs (2 gifted · 4 home use). Sales and expenses remain managed in their dedicated sections.")
-          .replace(/Galline impostate: 10 · Uova non vendute: 6 \(2 regalate, 4 autoconsumo\)/g, "Hens set: 10 · Unsold eggs: 6 (2 gifted, 4 home use)")
-          .replace(/Memoria locale attiva \(9 chiavi salvate\)/g, "Local storage active (9 keys saved)").replace(/ogni utente inserisce la propria chiave del proprio account API\./gi, "")
-          .replace(/Inserisce la propria chiave del proprio account API\./gi, "")
-          .replace(/229 mancanti/g, "229 left")
-          .replace(/\bmancanti\b/gi, "left")
-          .replace(/\btot\b/g, "tot")
-          .replace(/Galline impostate:/gi, "Hens set:")
-          .replace(/Uova non vendute:/gi, "Unsold eggs:")
-          .replace(/(\d+)\s*chiavi salvate/gi, "$1 keys saved")
-          .replace(/Memoria locale attiva/g, "Local storage active")
-          .replace(/(\d+)\s*chiavi salvate/g, "$1 keys saved")
-          .replace(/\(\s*(\d+)\s*u\.\s*\)/g, "($1 eggs)")
-          .replace(/\bPagata\b/g, "Paid")
-          .replace(/Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo\. Senza chiave l'app funziona comunque in locale\./g, "It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.").replace(/COSTO GALLINE & RECUPERO SPESA/gi, "HEN COST & BREAK-EVEN")
-          .replace(/UOVA REGALATE \/ AUTOCONSUMO/gi, "GIFTED / HOME-CONSUMED EGGS")
-          .replace(/RIEPILOGO RAPIDO & SICUREZZA DATI/gi, "QUICK SUMMARY & DATA SAFETY")
-          .replace(/Auto:\s*0 uova/g, "Auto: 0 eggs")
-          .replace(/\bmancanti\b/g, "left")
-          .replace(/\btot\b/g, "tot")
-          .replace(/totali a/g, "total at")
-          .replace(/€\/uovo/g, "€/egg")
-          .replace(/Totale non vendute \/ usate in casa/g, "Total unsold / used at home")
-          .replace(/(\d+)\s*regalate/g, "$1 gifted")
-          .replace(/(\d+)\s*autoconsumo/g, "$1 home use")
-          .replace(/Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Sales and expenses remain managed in their dedicated sections.")
-          .replace(/Galline impostate:/g, "Hens set:")
-          .replace(/(\d+)g(?=\s*<|$)/g, "$1 d")
-          .replace(/Ogni utente inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.").replace(/Auto:\s*(\d+)\s*uova/g, "Auto: $1 eggs")
-          .replace(/Servono\s+([^\s]+)\s+uova ancora/g, "$1 eggs still needed")
-          .replace(/Totale non vendute \/ usate in casa:/g, "Total unsold / used at home:")
-          .replace(/Uova non vendute:/g, "Unsold eggs:")
-          .replace(/Galline impostate:/g, "Hens set:")
-          .replace(/Inserisce la propria chiave del proprio account API\./g, "Each user enters their own API account key.")
-          .replace(/ogni utente inserisce la propria chiave del proprio account API\./g, "each user enters their own API account key.").replace(/In recupero/g, "Recovering")
-          .replace(/(\d+)\s+mancanti/g, "$1 left")
-          .replace(/(\d+)\s+tot\b/g, "$1 tot")
-          .replace(/Servono\s+(\d+)\s+uova ancora/g, "$1 eggs still needed")
-          .replace(/totali a/g, "total at")
-          .replace(/€\/uovo/g, "€/egg")
-          .replace(/Registra più uova per stimare i giorni\./g, "Log more eggs to estimate days.")
-          .replace(/Totale non vendute \/ usate in casa:/g, "Total unsold / used at home:")
-          .replace(/(\d+)\s+uova\b/g, "$1 eggs")
-          .replace(/(\d+)\s+regalate/g, "$1 gifted")
-          .replace(/(\d+)\s+autoconsumo/g, "$1 home use")
-          .replace(/Vendite e spese restano gestite nelle sezioni dedicate dell'app\./g, "Sales and expenses remain managed in their dedicated sections.")
-          .replace(/Galline impostate:/g, "Hens set:")
-          .replace(/Uova non vendute:/g, "Unsold eggs:").replace(/Colore tema app/g, "App theme color")
-          .replace(/\bSalva\b/g, "Save")
-          .replace(/Pulizia abbeveratoi\/mangiatoie/g, x.care2 || "Waterer / feeder cleaning")
-          .replace(/\/gg\b/g, "/d")
-          .replace(/Pulizia abbeveratoio\/mangiatoia/g, x.care2 || "Waterer / feeder cleaning")
-          .replace(/\bUltimi 7 gg\b/g, x.last7d || "Last 7 days")
-          .replace(/\bInverno\b/g, x.sWinter || "Winter")
-          .replace(/\bEstate\b/g, x.sSummer || "Summer")
-          .replace(/\bMezza stagione\b/g, x.sMid || "Mid-season")
-          .replace(/\bcibo\b/g, x.wFood || "feed")
-          .replace(/\bacqua\b/g, x.wWater || "water")
-          .replace(/(\d+)g fa\b/g, "$1" + (x.dAgo || "d ago"))
-          .replace(/(\d+(?:\.\d+)?)\s*gg\b/g, "$1 " + (x.dDays || "d"));
-        if(nv !== v) node.nodeValue = nv;
-      } else if(node.nodeType === 1 && !["SCRIPT","STYLE","INPUT","TEXTAREA","SELECT"].includes(node.tagName)){
-        for(const ch of node.childNodes) w(ch);
-      }
-    };
-    w(document.body); (function(){const c=document.getElementById("careCard"),m=document.getElementById("simCard"),t2=document.getElementById("tab2");const hide=t2&&getComputedStyle(t2).display!=="none";if(c)c.style.display=hide?"none":"";if(m)m.style.display=hide?"none":"";})();document.querySelectorAll("option").forEach(o=>{ o.textContent = o.textContent.replace(/Pollaio Mobile/g,"Mobile Coop").replace(/Pollaio Fisso/g,"Fixed Coop"); }); setTimeout(()=>w(document.body), 120);
-  } finally {
-    if(typeof busy !== "undefined") busy = false;
-  }
-};
-window.setCoopLang=applyLang;
   const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver((muts)=>{if(busy)return;const real=muts.some(m=>![...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===3));if(!real)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},30);}).observe(document.body,{childList:true,subtree:true});}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<script>
-(function(){
-  const pairs=[
-    ["In recupero","Recovering"],
-    ["Auto: 0 uova","Auto: 0 eggs"],
-    ["229 mancanti","229 left"],
-    ["Servono 229 uova ancora (229 totali a 0.35 €/uovo). Registra più uova per stimare i giorni.","229 eggs still needed (229 total at 0.35 €/egg). Log more eggs to estimate days."],
-    ["Totale non vendute / usate in casa:","Total unsold / used at home:"],
-    ["Vendite e spese restano gestite nelle sezioni dedicate dell'app.","Sales and expenses remain managed in their dedicated sections."],
-    ["Galline impostate:","Hens set:"],
-    ["Uova non vendute:","Unsold eggs:"],
-    ["Memoria locale attiva","Local storage active"],
-    ["chiavi salvate","keys saved"]
-  ];
-  function tick(){
-    if(typeof cur==="undefined"||cur!=="en"||!document.body)return;
-    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-    let n;
-    while((n=tw.nextNode())){
-      let v=n.nodeValue;
-      if(!v)continue;
-      let nv=v;
-      for(const[a,b]of pairs)if(nv.includes(a))nv=nv.split(a).join(b);
-      if(nv!==v)n.nodeValue=nv;
-    }
-  }
-  setInterval(tick,600);
 })();
 </script>
 <!-- COOPMATE_I18N_END -->
