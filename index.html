@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '3.01';
+const APP_VERSION = '3.02';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -3196,7 +3196,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "3.01",
+      version: "3.02",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3583,6 +3583,48 @@ window.setCoopLang=function(lang){
 };
   const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver((muts)=>{if(busy)return;const real=muts.some(m=>![...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===3));if(!real)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},30);}).observe(document.body,{childList:true,subtree:true});}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<script>
+(function(){
+  const L={
+    it:{d:"gg",lpg:"L/gg",kgpg:"kg/gg",mlCad:"ml/cad",rem:(q,u,h)=>"Restano "+q+" "+u+" · ~"+h+" ore",noW:"Imposta i litri acqua per il conto alla rovescia",win:"Inverno",sum:"Estate",mid:"Mezza stagione",food:"cibo",water:"acqua"},
+    en:{d:"d",lpg:"L/d",kgpg:"kg/d",mlCad:"ml/hen",rem:(q,u,h)=>q+" "+u+" left · ~"+h+" hrs",noW:"Set water liters for the countdown",win:"Winter",sum:"Summer",mid:"Mid-season",food:"feed",water:"water"},
+    fr:{d:"j",lpg:"L/j",kgpg:"kg/j",mlCad:"ml/poule",rem:(q,u,h)=>"Reste "+q+" "+u+" · ~"+h+" h",noW:"Réglez les litres d'eau pour le compte à rebours",win:"Hiver",sum:"Été",mid:"Mi-saison",food:"nourriture",water:"eau"},
+    es:{d:"d",lpg:"L/d",kgpg:"kg/d",mlCad:"ml/gallina",rem:(q,u,h)=>"Quedan "+q+" "+u+" · ~"+h+" h",noW:"Indica los litros de agua para la cuenta atrás",win:"Invierno",sum:"Verano",mid:"Entretiempo",food:"pienso",water:"agua"},
+    de:{d:"T",lpg:"L/T",kgpg:"kg/T",mlCad:"ml/Huhn",rem:(q,u,h)=>"Noch "+q+" "+u+" · ~"+h+" Std.",noW:"Wasserliter für den Countdown festlegen",win:"Winter",sum:"Sommer",mid:"Übergang",food:"Futter",water:"Wasser"}
+  };
+  function curL(){
+    try{const v=(typeof cur!=="undefined"&&cur)||localStorage.getItem("coopmate_lang")||"it";return L[v]?v:"it";}catch(e){return"it";}
+  }
+  function trText(txt, t){
+    let out = txt;
+    out = out.replace(/\bInverno\b/g, t.win).replace(/\bEstate\b/g, t.sum).replace(/\bMezza stagione\b/g, t.mid);
+    out = out.replace(/\bcibo\b/g, t.food).replace(/\bacqua\b/g, t.water);
+    out = out.replace(/(\d+(?:\.\d+)?)\s*gg\b/g, "$1 "+t.d);
+    out = out.replace(/(\d+(?:\.\d+)?)\s*L\/gg\b/g, "$1 "+t.lpg);
+    out = out.replace(/(\d+(?:\.\d+)?)\s*kg\/gg\b/g, "$1 "+t.kgpg);
+    out = out.replace(/(\d+)\s*ml\/cad\b/g, "$1 "+t.mlCad);
+    out = out.replace(/Restano\s+(\d+(?:\.\d+)?)\s+(kg|L)\s*·\s*~(\d+)\s*ore/g, (_,q,u,h)=>t.rem(q,u,h));
+    out = out.replace(/Imposta i litri acqua per il conto alla rovescia/g, t.noW);
+    return out;
+  }
+  function run(){
+    if(!document.body)return;
+    const t = L[curL()];
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while((n = tw.nextNode())){
+      const p = n.parentElement;
+      if(!p || ["SCRIPT","STYLE","INPUT","TEXTAREA","SELECT"].includes(p.tagName))continue;
+      if(typeof n.nodeValue === "string"){
+        const nv = trText(n.nodeValue, t);
+        if(nv !== n.nodeValue) n.nodeValue = nv;
+      }
+    }
+  }
+  window._patchLiveCountdown = run;
+  setInterval(run, 500);
 })();
 </script>
 <!-- COOPMATE_I18N_END -->
