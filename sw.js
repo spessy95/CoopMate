@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coopmate-v2.77';
+const CACHE_NAME = 'coopmate-v3.02';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
