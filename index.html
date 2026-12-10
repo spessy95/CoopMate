@@ -582,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '3.00';
+const APP_VERSION = '3.01';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -1116,6 +1116,18 @@ function getSeasonLabel(dateObj){
   if(m === 11 || m === 0 || m === 1) return 'Inverno (135g cibo · 190ml acqua)';
   if(m >= 5 && m <= 7) return 'Estate (105g cibo · 310ml acqua)';
   return 'Mezza stagione (120g cibo · 235ml acqua)';
+}
+
+function _fmtNeedPair(rem, tot){
+  const l = (typeof cur !== "undefined" && cur) || (localStorage.getItem("coopmate_lang") || "it");
+  const m = {
+    it: [rem + " mancanti (" + tot + " tot)", rem + " mancanti (" + tot + " tot)"],
+    en: [rem + " left (" + tot + " tot)", rem + " left (" + tot + " tot)"],
+    fr: [rem + " restants (" + tot + " tot)", rem + " restants (" + tot + " tot)"],
+    es: [rem + " faltan (" + tot + " tot)", rem + " faltan (" + tot + " tot)"],
+    de: [rem + " übrig (" + tot + " ges.)", rem + " übrig (" + tot + " ges.)"]
+  };
+  return (m[l] || m.it)[0];
 }
 
 function applyLiveAutoConsumption(){
@@ -2964,7 +2976,7 @@ function toggleHistV262(k){
       return;
     }
 
-    if(eggsNeedEl) eggsNeedEl.textContent = eggsRemaining + " mancanti (" + eggsNeededTotal + " tot)";
+    if(eggsNeedEl) eggsNeedEl.textContent = _fmtNeedPair(eggsRemaining, eggsNeededTotal);
 
     if(avgEggsDay > 0.01){
       var estDays = Math.ceil(eggsRemaining / avgEggsDay);
@@ -3184,7 +3196,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "3.00",
+      version: "3.01",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3312,7 +3324,7 @@ function toggleHistV262(k){
     var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
 
     setOnce(spentEl, totSpent.toFixed(2) + " €");
-    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
+    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : _fmtNeedPair(remEggs, totEggs));
 
     if(remEggs === 0){
       setOnce(daysEl, "0 gg");
@@ -3455,7 +3467,7 @@ function toggleHistV262(k){
     var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
 
     setDiff(spentEl, totSpent.toFixed(2) + " €");
-    setDiff(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
+    setDiff(needEl, remEggs === 0 ? "0 (Pareggio!)" : _fmtNeedPair(remEggs, totEggs));
 
     if(remEggs === 0){
       setDiff(daysEl, "0 gg");
