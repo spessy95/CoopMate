@@ -341,24 +341,24 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 
 <section id="tab1" class="sec act">
   <div class="card">
-    <h2>Riepilogo Giornaliero</h2>
+    <h2 data-i18n="daily_summary_title">Riepilogo Giornaliero</h2>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%">
-      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggsToday" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Uova</div></div>
-      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kLayRate" style="font-size:17px">0%</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Resa</div></div>
-      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggStock" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dispensa</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggsToday" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-i18n="kpi_eggs">Uova</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kLayRate" style="font-size:17px">0%</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-i18n="kpi_yield">Resa</div></div>
+      <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kEggStock" style="font-size:17px">0</div><div class="l" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-i18n="kpi_pantry">Dispensa</div></div>
       <div class="kpi" style="min-width:0;padding:8px 4px"><div class="v" id="kMoveDays" style="font-size:17px">0g</div><div class="l" id="kMoveLbl" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spostamento</div></div>
     </div>
   </div>
   <div class="card">
-    <h2>Raccolta Uova Rapida</h2>
+    <h2 data-i18n="quick_collect_title">Raccolta Uova Rapida</h2>
     <div class="grid3" style="margin-bottom:8px">
-      <button onclick="addEggs(1)">+1 Uovo</button>
-      <button onclick="addEggs(6)">+6 (1 Scat.)</button>
-      <button onclick="addEggs(10)">+10 Uova</button>
+      <button data-i18n="btn_plus_1_egg" onclick="addEggs(1)">+1 Uovo</button>
+      <button data-i18n="btn_plus_6_eggs" onclick="addEggs(6)">+6 (1 Scat.)</button>
+      <button data-i18n="btn_plus_10_eggs" onclick="addEggs(10)">+10 Uova</button>
     </div>
     <div class="row">
-      <input type="number" id="eggCustom" placeholder="Altra quantità (es. 24)" style="margin:0">
-      <button class="grn" style="width:auto;white-space:nowrap" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)">Salva</button>
+      <input type="number" id="eggCustom" data-i18n-placeholder="ph_other_qty" placeholder="Altra quantità (es. 24)" style="margin:0">
+      <button class="grn" style="width:auto;white-space:nowrap" data-i18n="btn_save" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)">Salva</button>
     </div>
   </div>
   <div id="eggReportCardV230" class="card">
@@ -565,10 +565,10 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </section>
 
 <nav>
-  <button class="act" onclick="goTab(1,this)">🥚<span>Oggi</span></button>
-  <button onclick="goTab(2,this)">🌾<span>Mangime</span></button>
-  <button onclick="goTab(3,this)">💶<span>Conti</span></button>
-  <button onclick="goTab(4,this)">🤖<span>IA & App</span></button>
+  <button class="act" onclick="goTab(1,this)">🥚<span data-i18n="nav_today">Oggi</span></button>
+  <button onclick="goTab(2,this)">🌾<span data-i18n="nav_feed">Mangime</span></button>
+  <button onclick="goTab(3,this)">💶<span data-i18n="nav_accounts">Conti</span></button>
+  <button onclick="goTab(4,this)">🤖<span data-i18n="nav_ai">IA & App</span></button>
 </nav>
 <script src="i18n.js"></script>
 <script>
