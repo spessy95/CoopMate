@@ -317,17 +317,6 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
   </div>
   <div style="display:flex;align-items:center;gap:10px;width:100%">
-<div id="coopLangBar" style="display:flex;align-items:center;gap:6px;margin-left:auto">
-  <label for="coopLangSelect" style="font-size:11px;color:var(--mut)">🌐</label>
-  <select id="coopLangSelect" onchange="setCoopLang(this.value)" style="width:auto;padding:3px 7px;font-size:11px;font-weight:700;border-radius:7px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt)">
-    <option value="it">IT</option>
-    <option value="en">EN</option>
-    <option value="fr">FR</option>
-    <option value="es">ES</option>
-    <option value="de">DE</option>
-  </select>
-</div>
-
     <h1 style="margin:0;line-height:1.1;font-size:19px">CoopMate</h1>
     <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
   </div>
@@ -582,7 +571,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 </nav>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '3.02';
+const APP_VERSION = '2.72';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -594,7 +583,7 @@ function goTab(n, btn){
   if(target) target.classList.add('act');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('act'));
   if(btn) btn.classList.add('act');
-  if(typeof render === 'function') render(); if(typeof cur!=="undefined"&&cur==="en")setTimeout(_trAccountsEn,20);
+  if(typeof render === 'function') render();
     if(typeof enforcePollaioCleanV226 === 'function') enforcePollaioCleanV226();
     if(typeof syncPollaioVsContiV224 === 'function') syncPollaioVsContiV224();
   window.scrollTo({top: 0, behavior: 'instant'});
@@ -1118,18 +1107,6 @@ function getSeasonLabel(dateObj){
   return 'Mezza stagione (120g cibo · 235ml acqua)';
 }
 
-function _fmtNeedPair(rem, tot){
-  const l = (typeof cur !== "undefined" && cur) || (localStorage.getItem("coopmate_lang") || "it");
-  const m = {
-    it: [rem + " mancanti (" + tot + " tot)", rem + " mancanti (" + tot + " tot)"],
-    en: [rem + " left (" + tot + " tot)", rem + " left (" + tot + " tot)"],
-    fr: [rem + " restants (" + tot + " tot)", rem + " restants (" + tot + " tot)"],
-    es: [rem + " faltan (" + tot + " tot)", rem + " faltan (" + tot + " tot)"],
-    de: [rem + " übrig (" + tot + " ges.)", rem + " übrig (" + tot + " ges.)"]
-  };
-  return (m[l] || m.it)[0];
-}
-
 function applyLiveAutoConsumption(){
   try{
     if(!db) return;
@@ -1273,7 +1250,7 @@ function editQuickHensCount(){
     if(!db) return;
     if(!db.cfg) db.cfg = {};
     const cur = Math.max(1, Number(db.cfg.hens) || 1);
-    const ans = prompt((typeof cur!=="undefined"&&cur==="en")?"Number of hens:":"Numero di galline:", String(cur));
+    const ans = prompt('Numero di galline:', String(cur));
     if(ans === null) return;
     const val = Math.max(1, parseInt(ans, 10) || cur);
     db.cfg.hens = val;
@@ -1829,24 +1806,6 @@ function setEggReportPeriodV230(p){
   coopReportPeriodV230 = p || '7d';
   if(typeof renderEggReportV230 === 'function') renderEggReportV230();
   if(typeof updateEggReportCostsUiV238 === 'function') updateEggReportCostsUiV238();
-}
-
-function _repI18n(){
-  const l=(typeof cur!=="undefined"&&cur)||(localStorage.getItem("coopmate_lang")||"it");
-  return {
-    iconst _rl = _repI18n();
-    const periods = [
-      { id: '7d', label: _rl.p['7d'], days: 7 },
-      { id: 'week', label: _rl.p['week'], days: 7 },
-      { id: 'month', label: _rl.p['month'], days: 30 },
-      { id: 'year', label: _rl.p['year'], days: 365 }
-    ];
-    const curP = periods.find(x => x.id === coopReportPeriodV230) || periods[0];
-    const titleEl = document.getElementById('repTitleV230');
-    const subEl = document.getElementById('repSubV230');
-    if(titleEl) titleEl.textContent = `📊 ${_rl.title} (${curP.label})`;
-    if(subEl) subEl.textContent = _rl.sub(curP.days);chentlich","month":"Monatlich","year":"Jährlich"},sub:d=>`Letzte ${d} T`}
-  }[l]||{title:"Rapporto Uova",p:{"7d":"7 Giorni","week":"Settimanale","month":"Mensile","year":"Annuale"},sub:d=>`Ultimi ${d} gg`};
 }
 
 function renderEggReportV230(){
@@ -2994,7 +2953,7 @@ function toggleHistV262(k){
       return;
     }
 
-    if(eggsNeedEl) eggsNeedEl.textContent = _fmtNeedPair(eggsRemaining, eggsNeededTotal);
+    if(eggsNeedEl) eggsNeedEl.textContent = eggsRemaining + " mancanti (" + eggsNeededTotal + " tot)";
 
     if(avgEggsDay > 0.01){
       var estDays = Math.ceil(eggsRemaining / avgEggsDay);
@@ -3214,7 +3173,7 @@ function toggleHistV262(k){
     var stEl = document.getElementById("s4ExportStatus");
     var payload = {
       app: "CoopMate",
-      version: "3.02",
+      version: "2.72",
       exportedAt: new Date().toISOString(),
       data: collectCoopStorage()
     };
@@ -3342,7 +3301,7 @@ function toggleHistV262(k){
     var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
 
     setOnce(spentEl, totSpent.toFixed(2) + " €");
-    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : _fmtNeedPair(remEggs, totEggs));
+    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
 
     if(remEggs === 0){
       setOnce(daysEl, "0 gg");
@@ -3383,269 +3342,5 @@ function toggleHistV262(k){
 })();
 </script>
 <!-- COOPMATE_STEP5_CLEAN_STABILIZE_END -->
-<!-- COOPMATE_STEP6_FINAL_WEB_START -->
-<script>
-(function(){
-  function pNum(v){
-    if(v == null) return 0;
-    var c = String(v).trim().replace(/\s+/g, "").replace(",", ".");
-    var m = c.match(/-?\d+(?:\.\d+)?/);
-    return m ? (parseFloat(m[0]) || 0) : 0;
-  }
-
-  function setDiff(el, txt){
-    if(el && el.textContent !== txt) el.textContent = txt;
-  }
-
-  function ensureImportButton(){
-    var card = document.getElementById("coopStep4SummaryCard");
-    if(!card || document.getElementById("s6ImportBtn")) return;
-    var expBtn = card.querySelector("button[onclick*='coopStep4ExportJson']");
-    if(!expBtn || !expBtn.parentElement) return;
-
-    var inp = document.createElement("input");
-    inp.type = "file";
-    inp.accept = ".json,application/json";
-    inp.id = "s6ImportFile";
-    inp.style.display = "none";
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "s6ImportBtn";
-    btn.textContent = "Importa JSON";
-    btn.style.cssText = "padding:7px 12px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.04);color:inherit;font-size:12px;font-weight:600;cursor:pointer";
-
-    btn.addEventListener("click", function(){ inp.click(); });
-    inp.addEventListener("change", function(){
-      var f = inp.files && inp.files[0];
-      if(!f) return;
-      var stEl = document.getElementById("s4ExportStatus");
-      var reader = new FileReader();
-      reader.onload = function(){
-        try{
-          var parsed = JSON.parse(String(reader.result || "{}"));
-          var bag = (parsed && typeof parsed.data === "object" && parsed.data) ? parsed.data : parsed;
-          var count = 0;
-          Object.keys(bag || {}).forEach(function(k){
-            if(typeof bag[k] === "string"){
-              localStorage.setItem(k, bag[k]);
-              count++;
-            }
-          });
-          if(stEl) stEl.textContent = count > 0 ? ("Ripristinate " + count + " chiavi (ricarica)") : "File JSON vuoto";
-        }catch(_){
-          if(stEl) stEl.textContent = "File JSON non valido";
-        }
-      };
-      reader.readAsText(f);
-      inp.value = "";
-    });
-
-    expBtn.parentElement.insertBefore(btn, expBtn.nextSibling);
-    expBtn.parentElement.appendChild(inp);
-  }
-
-  function applyEstimateOnce(){
-    ensureImportButton();
-
-    var hensEl = document.getElementById("s1HenCount");
-    var costEl = document.getElementById("s1HenTotalCost");
-    var valEl  = document.getElementById("s1EggValue");
-    var eggsEl = document.getElementById("s1EggsSoFar");
-    var spentEl = document.getElementById("s1TotalSpent");
-    var needEl  = document.getElementById("s1EggsNeeded");
-    var daysEl  = document.getElementById("s1DaysNeeded");
-    var noteEl  = document.getElementById("s1SummaryNote");
-    if(!hensEl || !costEl || !valEl) return;
-
-    var hens = Math.max(0, parseInt(hensEl.value || "0", 10) || 0);
-    var henCost = Math.max(0, pNum(costEl.value));
-    var eggVal = Math.max(0, pNum(valEl.value));
-    var eggsSoFar = Math.max(0, parseInt((eggsEl && eggsEl.value) || "0", 10) || 0);
-
-    var repM = document.getElementById("repFeedCostV238");
-    var feedCost = repM ? Math.max(0, pNum(repM.textContent)) : 0;
-
-    var extraCost = 0;
-    try{
-      var bRaw = localStorage.getItem("coopmate_balance_v267");
-      if(bRaw){
-        var bd = JSON.parse(bRaw);
-        if(Array.isArray(bd.extras)){
-          extraCost = bd.extras.reduce(function(a, b){ return a + pNum(b && b.eur); }, 0);
-        }
-      }
-    }catch(_){}
-
-    var totSpent = henCost + feedCost + extraCost;
-    if(totSpent <= 0 || eggVal <= 0) return;
-
-    var remEur = Math.max(0, totSpent - (eggsSoFar * eggVal));
-    var totEggs = Math.ceil(totSpent / eggVal);
-    var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
-
-    setDiff(spentEl, totSpent.toFixed(2) + " €");
-    setDiff(needEl, remEggs === 0 ? "0 (Pareggio!)" : _fmtNeedPair(remEggs, totEggs));
-
-    if(remEggs === 0){
-      setDiff(daysEl, "0 gg");
-      setDiff(noteEl, "Spesa coperta (" + totSpent.toFixed(2) + " €).");
-      return;
-    }
-
-    if(hens > 0){
-      var estDaily = Math.max(0.5, hens * 0.7);
-      var estDays = Math.ceil(remEggs / estDaily);
-      setDiff(daysEl, "~" + estDays + " gg");
-      setDiff(
-        noteEl,
-        "Servono " + remEggs + " uova ancora (" + totEggs + " totali a " + eggVal.toFixed(2).replace(".", ",") + " €/uovo). Stima ~" + estDays + " gg (" + hens + " galline a ~0,7 uova/gg)."
-      );
-    }
-  }
-
-  function init6(){
-    applyEstimateOnce();
-    ["s1HenCount", "s1HenTotalCost", "s1EggValue", "s1EggsSoFar"].forEach(function(id){
-      var el = document.getElementById(id);
-      if(el){
-        el.addEventListener("input", function(){ setTimeout(applyEstimateOnce, 50); });
-        el.addEventListener("change", function(){ setTimeout(applyEstimateOnce, 50); });
-      }
-    });
-    document.addEventListener("click", function(){
-      setTimeout(applyEstimateOnce, 120);
-    });
-  }
-
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", init6);
-  }else{
-    init6();
-  }
-})();
-</script>
-<!-- COOPMATE_STEP6_FINAL_WEB_END -->
-
-<!-- COOPMATE_I18N_START -->
-<script>
-(function(){
-  const DICT={"it": {"up": "Aggiorna app", "bk": "💾 Backup", "bkt": "Backup (max 30, ultimi 3 in vista)", "qt": "Impostazioni rapide", "qh": "⚙️ Impostazioni Rapide Pollaio", "cl": "Chiudi", "ty": "Tipo:", "cy": "Ciclo (gg):", "mob": "Pollaio Mobile", "fix": "Pollaio Fisso", "mobe": "🚜 Pollaio Mobile", "fixe": "🏠 Pollaio Fisso", "ds": "Riepilogo Giornaliero", "qe": "Raccolta Uova Rapida", "+1": "+1 Uovo", "+6": "+6 (1 Scat.)", "+10": "+10 Uova", "sv": "Salva", "7d": "7 Giorni", "wk": "Settimanale", "mo": "Mensile", "yr": "Annuale", "sh": "📤 Condividi Report", "csv": "📥 Scarica CSV", "mt": "Pollaio Mobile & Pascolo", "mv": "🚜 Spostato Ora", "cd": "⏳ Countdown Cibo & Acqua", "ac": "Conti & Costo Uovo", "rs": "Registra Vendita Uova", "p1": "💶 Vendita Pagata", "p2": "⏳ Prenotata / Da saldare", "p3": "🎁 Consumo Casa / Regalo", "am": "+ Salva Movimento", "em": "Movimenti Economici", "ee": "Registra Spesa Extra (Lettiera / Varie)", "ae": "+ Registra Spesa", "fs": "Stato Mangime", "ns": "Carico Nuovo Sacco", "as": "+ Aggiungi Sacco a Magazzino", "uk": "Scarica Kg", "sm": "Sacchi & Movimenti", "ai": "Assistente IA CoopMate (Gemini)", "ph": "📷 Foto", "mc": "🎤 Voce", "sd": "Invia", "fl": "Impostazioni Branco", "hc": "Numero Galline", "gr": "Consumo g/gallina/gg", "ct": "Tipo Pollaio", "me": "Sposta ogni (giorni)", "mf": "Avviso scorta minima mangime (kg)", "t1": "Pollaio", "t2": "Conti & Altro", "ej": "Esporta JSON rapido", "ij": "Importa JSON", "fh": "Registro storico completo", "cth": "CONTROLI & MANUTENZIONE RAPIDA", "cs": "Truciolo", "cw": "Acqua/Cibo", "cp": "Antiparass.", "hct": "COSTO GALLINE & RECUPERO SPESA", "get": "UOVA REGALATE / AUTOCONSUMO", "qst": "RIEPILOGO RAPIDO & SICUREZZA DATI", "hs": "galline", "ph1": "Altra quantità (es. 24)", "ph2": "Altra nota (es. vitamine, controllo zampe)", "ph3": "Auto da report", "ph4": "Chiedi al pollaio (es. gusci sottili o consumo)", "ph5": "Cliente / Note (es. Confezione 12 - Marco)", "ph6": "Importo spesa (€)", "ph7": "Incasso totale (€)", "ph8": "Incolla chiave API Gemini (AIza...)", "ph9": "Kg consumati (es. 3.6)", "ph10": "N° uova vendute (es. 12)", "ph11": "Peso sacco (kg, es. 25)", "ph12": "Prezzo sacco (€)", "ph13": "Scrivi una nota...", "ph14": "Tipo / Marca (es. Mangime ovaiolo bio)", "ph15": "Voce (es. Truciolo / Integratore)", "kEggs": "Uova Raccolte", "kRev": "Incassi Vendite", "kCostEgg": "Costo / Uovo", "kNet": "Utile Netto", "kFeedKg": "Kg Residuo", "kAuto": "Autonomia", "kFeedCost": "Speso Sacchi", "hensBought": "Galline acquistate", "totCost": "Costo totale (€)", "costPerHen": "Costo / gallina (€)", "valPerEgg": "Valore / ricavo stimato per uovo (€)", "eggsCounted": "Uova prodotte / conteggiate (auto o manuale)", "totSpend": "Spesa Totale (Galline + Mangime)", "eggsBreakeven": "Uova per Recupero Spesa", "daysBreakeven": "Stima Giorni al Pareggio", "maturedVal": "Valore Uova Maturato", "giftedLbl": "Regalate (senza incasso)", "selfLbl": "Autoconsumo (in casa)", "chipStatus": "📊 Analisi Stato", "chipShell": "🥚 Gusci & Razione", "chipMobile": "🚜 Gestione Mobile", "mEggs": "Uova", "mYield": "Resa", "mPantry": "Dispensa", "mMove": "Spostamento", "repHdr": "RAPPORTO UOVA (7 GIORNI)", "last7d": "Ultimi 7 gg", "rTot": "Uova Totali", "rAvg": "Media / Giorno", "rYield": "Resa Media", "rFeed": "Mangime Stima", "rFeedCost": "Costo Mangime", "thDate": "Data", "thEggs": "Uova", "thYield": "Resa", "wWinter": "Inverno", "cFeed": "Mangime", "cWater": "Acqua", "cWaterHint": "Imposta i litri acqua per il conto alla rovescia", "regBtn": "+ Registra", "histPrefix": "Registro storico", "care1": "Cambio truciolo e nidi", "care2": "Pulizia abbeveratoio/mangiatoia", "care3": "Controllo acari / antiparassitario", "inRec": "In recupero", "thItem": "Voce", "thType": "Tipo", "paidLbl": "Pagata", "eggSaleLbl": "Vendita uova", "feedLbl": "Mangime", "remLbl": "Residuo", "layerFeed": "Mangime ovaiolo", "byokNote": "Chiave API personale (BYOK): ogni utente inserisce la propria chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l'app funziona comunque in locale.", "remLeft": "Restano", "hrs": "ore", "lastMove": "Ultimo spostamento", "lastClean": "Ultima pulizia", "hensSet": "Galline impostate", "missing": "mancanti", "tot": "tot", "breakeven": "Pareggio!", "selfUse": "Autoconsumo", "gifted": "Regalate"}, "en": {"up": "Update app", "bk": "💾 Backup", "bkt": "Backup (max 30, latest 3 shown)", "qt": "Quick settings", "qh": "⚙️ Quick Coop Settings", "cl": "Close", "ty": "Type:", "cy": "Cycle (days):", "mob": "Mobile Coop", "fix": "Fixed Coop", "mobe": "🚜 Mobile Coop", "fixe": "🏠 Fixed Coop", "ds": "Daily Summary", "qe": "Quick Egg Collection", "+1": "+1 Egg", "+6": "+6 (1 Carton)", "+10": "+10 Eggs", "sv": "Save", "7d": "7 Days", "wk": "Weekly", "mo": "Monthly", "yr": "Yearly", "sh": "📤 Share Report", "csv": "📥 Download CSV", "mt": "Mobile Coop & Pasture", "mv": "🚜 Moved Now", "cd": "⏳ Food & Water Countdown", "ac": "Accounts & Egg Cost", "rs": "Record Egg Sale", "p1": "💶 Paid Sale", "p2": "⏳ Reserved / Unpaid", "p3": "🎁 Home Use / Gift", "am": "+ Save Entry", "em": "Financial Entries", "ee": "Record Extra Expense (Bedding / Misc)", "ae": "+ Record Expense", "fs": "Feed Status", "ns": "Load New Bag", "as": "+ Add Bag to Stock", "uk": "Use Kg", "sm": "Bags & Movements", "ai": "CoopMate AI Assistant (Gemini)", "ph": "📷 Photo", "mc": "🎤 Voice", "sd": "Send", "fl": "Flock Settings", "hc": "Number of Hens", "gr": "Feed g/hen/day", "ct": "Coop Type", "me": "Move every (days)", "mf": "Low feed alert threshold (kg)", "t1": "Coop", "t2": "Accounts & More", "ej": "Quick JSON Export", "ij": "Import JSON", "fh": "Full history log", "cth": "CHECKS & QUICK MAINTENANCE", "cs": "Bedding", "cw": "Water/Feed", "cp": "Pest control", "hct": "HEN COST & BREAK-EVEN", "get": "GIFTED / HOME-CONSUMED EGGS", "qst": "QUICK SUMMARY & DATA SAFETY", "hs": "hens", "ph1": "Other quantity (e.g. 24)", "ph2": "Other note (e.g. vitamins, leg check)", "ph3": "Auto from report", "ph4": "Ask the coop (e.g. thin shells or feed use)", "ph5": "Client / Notes (e.g. 12-pack - Mark)", "ph6": "Expense amount (€)", "ph7": "Total income (€)", "ph8": "Paste Gemini API key (AIza...)", "ph9": "Kg used (e.g. 3.6)", "ph10": "Eggs sold (e.g. 12)", "ph11": "Bag weight (kg, e.g. 25)", "ph12": "Bag price (€)", "ph13": "Write a note...", "ph14": "Type / Brand (e.g. Organic layer feed)", "ph15": "Item (e.g. Bedding / Supplement)", "kEggs": "Eggs Collected", "kRev": "Sales Revenue", "kCostEgg": "Cost / Egg", "kNet": "Net Profit", "kFeedKg": "Kg Left", "kAuto": "Runway", "kFeedCost": "Feed Spent", "hensBought": "Hens bought", "totCost": "Total cost (€)", "costPerHen": "Cost / hen (€)", "valPerEgg": "Est. value / revenue per egg (€)", "eggsCounted": "Eggs produced / counted (auto or manual)", "totSpend": "Total Spend (Hens + Feed)", "eggsBreakeven": "Eggs to Break Even", "daysBreakeven": "Est. Days to Break Even", "maturedVal": "Matured Egg Value", "giftedLbl": "Gifted (no income)", "selfLbl": "Home use (at home)", "chipStatus": "📊 Status Analysis", "chipShell": "🥚 Shells & Ration", "chipMobile": "🚜 Mobile Coop", "mEggs": "Eggs", "mYield": "Yield", "mPantry": "Pantry", "mMove": "Move", "repHdr": "EGG REPORT (7 DAYS)", "last7d": "Last 7 days", "rTot": "Total Eggs", "rAvg": "Avg / Day", "rYield": "Avg Yield", "rFeed": "Est. Feed", "rFeedCost": "Feed Cost", "thDate": "Date", "thEggs": "Eggs", "thYield": "Yield", "wWinter": "Winter", "cFeed": "Feed", "cWater": "Water", "cWaterHint": "Set water liters for the countdown", "regBtn": "+ Log", "histPrefix": "History log", "care1": "Bedding & nest change", "care2": "Waterer / feeder cleaning", "care3": "Mite check / pest treatment", "inRec": "Recovering", "thItem": "Item", "thType": "Type", "paidLbl": "Paid", "eggSaleLbl": "Egg sale", "feedLbl": "Feed", "remLbl": "Remaining", "layerFeed": "Layer feed", "byokNote": "Personal API key (BYOK): each user enters their own API account key. It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.", "remLeft": "Left", "hrs": "hrs", "lastMove": "Last move", "lastClean": "Last cleaning", "hensSet": "Hens set", "missing": "left", "tot": "tot", "breakeven": "Break-even!", "selfUse": "Home use", "gifted": "Gifted", "dDays": "d", "dAgo": "d ago", "movedMsg": "Mobile coop moved", "sWinter": "Winter", "sSummer": "Summer", "sMid": "Mid-season", "wFood": "feed", "wWater": "water", "repTitle": "EGG REPORT"}, "fr": {"up": "Mettre à jour l'app", "bk": "💾 Sauvegarde", "bkt": "Sauvegarde (max 30, 3 dernières visibles)", "qt": "Réglages rapides", "qh": "⚙️ Réglages Rapides Poulailler", "cl": "Fermer", "ty": "Type :", "cy": "Cycle (j) :", "mob": "Poulailler Mobile", "fix": "Poulailler Fixe", "mobe": "🚜 Poulailler Mobile", "fixe": "🏠 Poulailler Fixe", "ds": "Résumé Quotidien", "qe": "Récolte d'Œufs Rapide", "+1": "+1 Œuf", "+6": "+6 (1 Boîte)", "+10": "+10 Œufs", "sv": "Enregistrer", "7d": "7 Jours", "wk": "Hebdomadaire", "mo": "Mensuel", "yr": "Annuel", "sh": "📤 Partager Rapport", "csv": "📥 Télécharger CSV", "mt": "Poulailler Mobile & Pâturage", "mv": "🚜 Déplacé Maintenant", "cd": "⏳ Compte à Rebours Eau & Nourriture", "ac": "Comptes & Coût par Œuf", "rs": "Enregistrer Vente d'Œufs", "p1": "💶 Vente Payée", "p2": "⏳ Réservée / À régler", "p3": "🎁 Consommation / Don", "am": "+ Enregistrer Mouvement", "em": "Mouvements Financiers", "ee": "Enregistrer Dépense Extra (Litière / Divers)", "ae": "+ Enregistrer Dépense", "fs": "État Nourriture", "ns": "Charger Nouveau Sac", "as": "+ Ajouter Sac au Stock", "uk": "Retirer Kg", "sm": "Sacs & Mouvements", "ai": "Assistant IA CoopMate (Gemini)", "ph": "📷 Photo", "mc": "🎤 Vocal", "sd": "Envoyer", "fl": "Paramètres du Cheptel", "hc": "Nombre de Poules", "gr": "Conso g/poule/j", "ct": "Type de Poulailler", "me": "Déplacer tous les (jours)", "mf": "Seuil alerte nourriture min. (kg)", "t1": "Poulailler", "t2": "Comptes & Plus", "ej": "Export JSON rapide", "ij": "Importer JSON", "fh": "Historique complet", "cth": "CONTRÔLES & ENTRETIEN RAPIDE", "cs": "Litière", "cw": "Eau/Nourriture", "cp": "Antiparasitaire", "hct": "COÛT POULES & RENTABILITÉ", "get": "ŒUFS OFFERTS / AUTOCONSOMMATION", "qst": "RÉSUMÉ RAPIDE & SÉCURITÉ DONNÉES", "hs": "poules", "ph1": "Autre quantité (ex. 24)", "ph2": "Autre note (ex. vitamines, contrôle pattes)", "ph3": "Auto depuis rapport", "ph4": "Demander au poulailler (ex. coquilles fines)", "ph5": "Client / Notes (ex. Boîte 12 - Marc)", "ph6": "Montant dépense (€)", "ph7": "Recette totale (€)", "ph8": "Coller clé API Gemini (AIza...)", "ph9": "Kg utilisés (ex. 3.6)", "ph10": "Nb œufs vendus (ex. 12)", "ph11": "Poids sac (kg, ex. 25)", "ph12": "Prix sac (€)", "ph13": "Écrire une note...", "ph14": "Type / Marque (ex. Aliment pondeuse bio)", "ph15": "Poste (ex. Litière / Complément)", "kEggs": "Œufs Récoltés", "kRev": "Recettes Ventes", "kCostEgg": "Coût / Œuf", "kNet": "Bénéfice Net", "kFeedKg": "Kg Restants", "kAuto": "Autonomie", "kFeedCost": "Dépensé Sacs", "hensBought": "Poules achetées", "totCost": "Coût total (€)", "costPerHen": "Coût / poule (€)", "valPerEgg": "Valeur / recette est. par œuf (€)", "eggsCounted": "Œufs produits / comptés (auto ou manuel)", "totSpend": "Dépense Totale (Poules + Nourriture)", "eggsBreakeven": "Œufs pour Rentabilité", "daysBreakeven": "Jours est. avant Rentabilité", "maturedVal": "Valeur Œufs Produits", "giftedLbl": "Offerts (sans recette)", "selfLbl": "Autoconsommation (maison)", "chipStatus": "📊 Analyse État", "chipShell": "🥚 Coquilles & Ration", "chipMobile": "🚜 Gestion Mobile", "mEggs": "Œufs", "mYield": "Rend.", "mPantry": "Réserve", "mMove": "Déplac.", "repHdr": "RAPPORT ŒUFS (7 JOURS)", "last7d": "7 derniers j", "rTot": "Œufs Totaux", "rAvg": "Moy. / Jour", "rYield": "Rend. Moyen", "rFeed": "Nourr. Est.", "rFeedCost": "Coût Nourr.", "thDate": "Date", "thEggs": "Œufs", "thYield": "Rend.", "wWinter": "Hiver", "cFeed": "Nourriture", "cWater": "Eau", "cWaterHint": "Réglez les litres d'eau pour le compte à rebours", "regBtn": "+ Enreg.", "histPrefix": "Historique", "care1": "Changement litière et nids", "care2": "Nettoyage abreuvoir / mangeoire", "care3": "Contrôle acariens / antiparasitaire", "inRec": "Récupération", "thItem": "Poste", "thType": "Type", "paidLbl": "Payée", "eggSaleLbl": "Vente œufs", "feedLbl": "Nourriture", "remLbl": "Restant", "layerFeed": "Aliment pondeuse", "byokNote": "Clé API personnelle (BYOK) : chaque utilisateur saisit sa propre clé API. Elle n'est jamais mise en ligne sur GitHub ni facturée à l'éditeur, et reste enregistrée localement sur votre appareil. Sans clé, l'app fonctionne en local.", "remLeft": "Reste", "hrs": "h", "lastMove": "Dernier déplacement", "lastClean": "Dernier nettoyage", "hensSet": "Poules réglées", "missing": "restants", "tot": "tot", "breakeven": "Seuil atteint !", "selfUse": "Autoconsommation", "gifted": "Offerts"}, "es": {"up": "Actualizar app", "bk": "💾 Copia", "bkt": "Copia de seguridad (máx. 30, últimas 3 visibles)", "qt": "Ajustes rápidos", "qh": "⚙️ Ajustes Rápidos Gallinero", "cl": "Cerrar", "ty": "Tipo:", "cy": "Ciclo (d):", "mob": "Gallinero Móvil", "fix": "Gallinero Fijo", "mobe": "🚜 Gallinero Móvil", "fixe": "🏠 Gallinero Fijo", "ds": "Resumen Diario", "qe": "Recolección Rápida de Huevos", "+1": "+1 Huevo", "+6": "+6 (1 Cartón)", "+10": "+10 Huevos", "sv": "Guardar", "7d": "7 Días", "wk": "Semanal", "mo": "Mensual", "yr": "Anual", "sh": "📤 Compartir Informe", "csv": "📥 Descargar CSV", "mt": "Gallinero Móvil y Pastoreo", "mv": "🚜 Movido Ahora", "cd": "⏳ Cuenta Atrás Comida y Agua", "ac": "Cuentas y Coste por Huevo", "rs": "Registrar Venta de Huevos", "p1": "💶 Venta Pagada", "p2": "⏳ Reservada / Pendiente", "p3": "🎁 Consumo Casa / Regalo", "am": "+ Guardar Movimiento", "em": "Movimientos Económicos", "ee": "Registrar Gasto Extra (Cama / Varios)", "ae": "+ Registrar Gasto", "fs": "Estado del Pienso", "ns": "Cargar Nuevo Saco", "as": "+ Añadir Saco al Almacén", "uk": "Descargar Kg", "sm": "Sacos y Movimientos", "ai": "Asistente IA CoopMate (Gemini)", "ph": "📷 Foto", "mc": "🎤 Voz", "sd": "Enviar", "fl": "Ajustes del Lote", "hc": "Número de Gallinas", "gr": "Consumo g/gallina/día", "ct": "Tipo de Gallinero", "me": "Mover cada (días)", "mf": "Aviso stock mínimo pienso (kg)", "t1": "Gallinero", "t2": "Cuentas y Más", "ej": "Exportar JSON rápido", "ij": "Importar JSON", "fh": "Historial completo", "cth": "CONTROLES Y MANTENIMIENTO RÁPIDO", "cs": "Viruta/Cama", "cw": "Agua/Comida", "cp": "Antiparasitario", "hct": "COSTE GALLINAS Y RECUPERACIÓN", "get": "HUEVOS REGALADOS / AUTOCONSUMO", "qst": "RESUMEN RÁPIDO Y SEGURIDAD DATOS", "hs": "gallinas", "ph1": "Otra cantidad (ej. 24)", "ph2": "Otra nota (ej. vitaminas, patas)", "ph3": "Auto desde informe", "ph4": "Pregunta al gallinero (ej. cáscara fina)", "ph5": "Cliente / Notas (ej. Docena - Marcos)", "ph6": "Importe gasto (€)", "ph7": "Ingreso total (€)", "ph8": "Pega clave API Gemini (AIza...)", "ph9": "Kg consumidos (ej. 3.6)", "ph10": "N.º huevos vendidos (ej. 12)", "ph11": "Peso saco (kg, ej. 25)", "ph12": "Precio saco (€)", "ph13": "Escribe una nota...", "ph14": "Tipo / Marca (ej. Pienso ponedoras bio)", "ph15": "Concepto (ej. Viruta / Suplemento)", "kEggs": "Huevos Recogidos", "kRev": "Ingresos Ventas", "kCostEgg": "Coste / Huevo", "kNet": "Beneficio Neto", "kFeedKg": "Kg Restantes", "kAuto": "Autonomía", "kFeedCost": "Gastado Sacos", "hensBought": "Gallinas compradas", "totCost": "Coste total (€)", "costPerHen": "Coste / gallina (€)", "valPerEgg": "Valor / ingreso est. por huevo (€)", "eggsCounted": "Huevos producidos / contados (auto o manual)", "totSpend": "Gasto Total (Gallinas + Pienso)", "eggsBreakeven": "Huevos para Recuperar", "daysBreakeven": "Días est. para Recuperar", "maturedVal": "Valor Huevos Acumulado", "giftedLbl": "Regalados (sin ingreso)", "selfLbl": "Autoconsumo (en casa)", "chipStatus": "📊 Análisis Estado", "chipShell": "🥚 Cáscaras y Ración", "chipMobile": "🚜 Gestión Móvil", "mEggs": "Huevos", "mYield": "Rend.", "mPantry": "Despensa", "mMove": "Mover", "repHdr": "INFORME DE HUEVOS (7 DÍAS)", "last7d": "Últimos 7 d", "rTot": "Huevos Totales", "rAvg": "Media / Día", "rYield": "Rend. Medio", "rFeed": "Pienso Est.", "rFeedCost": "Coste Pienso", "thDate": "Fecha", "thEggs": "Huevos", "thYield": "Rend.", "wWinter": "Invierno", "cFeed": "Pienso", "cWater": "Agua", "cWaterHint": "Indica los litros de agua para la cuenta atrás", "regBtn": "+ Registrar", "histPrefix": "Historial", "care1": "Cambio de cama y nidos", "care2": "Limpieza de bebedero / comedero", "care3": "Control de ácaros / antiparasitario", "inRec": "Recuperando", "thItem": "Concepto", "thType": "Tipo", "paidLbl": "Pagada", "eggSaleLbl": "Venta huevos", "feedLbl": "Pienso", "remLbl": "Restante", "layerFeed": "Pienso ponedoras", "byokNote": "Clave API personal (BYOK): cada usuario introduce su propia clave de API. Nunca se sube a GitHub ni se cobra al editor de la app, y queda guardada solo en local en tu dispositivo. Sin clave la app funciona igual en local.", "remLeft": "Quedan", "hrs": "h", "lastMove": "Último movimiento", "lastClean": "Última limpieza", "hensSet": "Gallinas ajustadas", "missing": "faltan", "tot": "tot", "breakeven": "¡Equilibrio!", "selfUse": "Autoconsumo", "gifted": "Regalados"}, "de": {"up": "App aktualisieren", "bk": "💾 Backup", "bkt": "Backup (max. 30, letzte 3 sichtbar)", "qt": "Schnelleinstellungen", "qh": "⚙️ Stall-Schnelleinstellungen", "cl": "Schließen", "ty": "Typ:", "cy": "Zyklus (T):", "mob": "Mobil Stall", "fix": "Fester Stall", "mobe": "🚜 Mobil Stall", "fixe": "🏠 Fester Stall", "ds": "Tagesübersicht", "qe": "Schnelle Eiererfassung", "+1": "+1 Ei", "+6": "+6 (1 Karton)", "+10": "+10 Eier", "sv": "Speichern", "7d": "7 Tage", "wk": "Wöchentlich", "mo": "Monatlich", "yr": "Jährlich", "sh": "📤 Bericht teilen", "csv": "📥 CSV laden", "mt": "Mobil Stall & Weide", "mv": "🚜 Jetzt verschoben", "cd": "⏳ Futter- & Wasser-Countdown", "ac": "Konten & Eierkosten", "rs": "Eierverkauf erfassen", "p1": "💶 Bezahlt", "p2": "⏳ Reserviert / Offen", "p3": "🎁 Eigenbedarf / Geschenk", "am": "+ Buchung speichern", "em": "Finanzbuchungen", "ee": "Zusatzkosten erfassen (Einstreu / Sonst.)", "ae": "+ Ausgabe erfassen", "fs": "Futterstatus", "ns": "Neuen Sack laden", "as": "+ Sack ins Lager", "uk": "Kg entnehmen", "sm": "Säcke & Bewegungen", "ai": "CoopMate KI-Assistent (Gemini)", "ph": "📷 Foto", "mc": "🎤 Sprache", "sd": "Senden", "fl": "Herden-Einstellungen", "hc": "Anzahl Hühner", "gr": "Futter g/Huhn/Tag", "ct": "Stalltyp", "me": "Versetzen alle (Tage)", "mf": "Mindestfutter-Warnung (kg)", "t1": "Stall", "t2": "Konten & Mehr", "ej": "JSON-Schnellexport", "ij": "JSON importieren", "fh": "Vollständiger Verlauf", "cth": "KONTROLLEN & SCHNELLWARTUNG", "cs": "Einstreu", "cw": "Wasser/Futter", "cp": "Parasitenschutz", "hct": "HÜHNERKOSTEN & AMORTISATION", "get": "VERSCHENKTE / EIGENE EIER", "qst": "SCHNELLÜBERSICHT & DATENSICHERHEIT", "hs": "Hühner", "ph1": "Andere Menge (z. B. 24)", "ph2": "Weitere Notiz (z. B. Vitamine, Beine)", "ph3": "Auto aus Bericht", "ph4": "Stall fragen (z. B. dünne Schalen)", "ph5": "Kunde / Notiz (z. B. 12er - Max)", "ph6": "Ausgabenbetrag (€)", "ph7": "Gesamteinnahmen (€)", "ph8": "Gemini API-Schlüssel einfügen (AIza...)", "ph9": "Verbrauchte Kg (z. B. 3.6)", "ph10": "Verkaufte Eier (z. B. 12)", "ph11": "Sackgewicht (kg, z. B. 25)", "ph12": "Sackpreis (€)", "ph13": "Notiz schreiben...", "ph14": "Art / Marke (z. B. Bio-Legefutter)", "ph15": "Posten (z. B. Einstreu / Zusatz)", "kEggs": "Gesammelte Eier", "kRev": "Verkaufserlöse", "kCostEgg": "Kosten / Ei", "kNet": "Nettogewinn", "kFeedKg": "Kg Rest", "kAuto": "Reichweite", "kFeedCost": "Säcke bezahlt", "hensBought": "Hühner gekauft", "totCost": "Gesamtkosten (€)", "costPerHen": "Kosten / Huhn (€)", "valPerEgg": "Gesch. Wert / Erlös pro Ei (€)", "eggsCounted": "Eier produziert / gezählt (auto o. manuell)", "totSpend": "Gesamtausgaben (Hühner + Futter)", "eggsBreakeven": "Eier bis Amortisation", "daysBreakeven": "Gesch. Tage bis Amortisation", "maturedVal": "Aufgelaufener Eierwert", "giftedLbl": "Verschenkt (ohne Erlös)", "selfLbl": "Eigenbedarf (zuhause)", "chipStatus": "📊 Statusanalyse", "chipShell": "🥚 Schalen & Ration", "chipMobile": "🚜 Mobilbetrieb", "mEggs": "Eier", "mYield": "Quote", "mPantry": "Vorrat", "mMove": "Umzug", "repHdr": "EIERBERICHT (7 TAGE)", "last7d": "Letzte 7 T.", "rTot": "Eier Gesamt", "rAvg": "Schnitt / Tag", "rYield": "Schnitt-Quote", "rFeed": "Futter Schätz.", "rFeedCost": "Futterkosten", "thDate": "Datum", "thEggs": "Eier", "thYield": "Quote", "wWinter": "Winter", "cFeed": "Futter", "cWater": "Wasser", "cWaterHint": "Wasserliter für den Countdown festlegen", "regBtn": "+ Erfassen", "histPrefix": "Verlauf", "care1": "Einstreu & Nester wechseln", "care2": "Tränke / Futtertrog reinigen", "care3": "Milbenkontrolle / Parasitenmittel", "inRec": "Amortisation", "thItem": "Posten", "thType": "Typ", "paidLbl": "Bezahlt", "eggSaleLbl": "Eierverkauf", "feedLbl": "Futter", "remLbl": "Rest", "layerFeed": "Legefutter", "byokNote": "Persönlicher API-Schlüssel (BYOK): Jeder Nutzer gibt seinen eigenen API-Schlüssel ein. Er wird nie auf GitHub geladen oder dem Herausgeber berechnet und bleibt lokal auf dem Gerät. Ohne Schlüssel läuft die App lokal weiter.", "remLeft": "Noch", "hrs": "Std.", "lastMove": "Letztes Versetzen", "lastClean": "Letzte Reinigung", "hensSet": "Hühner gesetzt", "missing": "fehlen", "tot": "ges.", "breakeven": "Amortisiert!", "selfUse": "Eigenbedarf", "gifted": "Verschenkt"}},PH=[["Altra quantità (es. 24)", "ph1"], ["Altra nota (es. vitamine, controllo zampe)", "ph2"], ["Auto da report", "ph3"], ["Chiedi al pollaio (es. gusci sottili o consumo)", "ph4"], ["Cliente / Note (es. Confezione 12 - Marco)", "ph5"], ["Importo spesa (€)", "ph6"], ["Incasso totale (€)", "ph7"], ["Incolla chiave API Gemini (AIza...)", "ph8"], ["Kg consumati (es. 3.6)", "ph9"], ["N° uova vendute (es. 12)", "ph10"], ["Peso sacco (kg, es. 25)", "ph11"], ["Prezzo sacco (€)", "ph12"], ["Scrivi una nota...", "ph13"], ["Tipo / Marca (es. Mangime ovaiolo bio)", "ph14"], ["Voce (es. Truciolo / Integratore)", "ph15"]];
-  let cur="it",busy=false;
-  const det=()=>{try{const sv=localStorage.getItem("coopmate_lang");if(sv&&DICT[sv])return sv;const nv=(navigator.language||"it").slice(0,2).toLowerCase();return DICT[nv]?nv:"it";}catch(e){return"it";}};
-  
-function applyLang(lang){
-  if(busy)return;busy=true;
-    try{
-      const c=DICT[lang]?lang:"it",t=DICT[c];cur=c;
-      document.documentElement.setAttribute("lang",c);
-      try{localStorage.setItem("coopmate_lang",c);}catch(e){}
-      const sel=document.getElementById("coopLangSelect");if(sel)sel.value=c;
-      const up=document.getElementById("topUpdateBtn");if(up)up.setAttribute("title",t.up);
-      const bk=document.getElementById("topBackupBtn");if(bk){bk.textContent=t.bk;bk.setAttribute("title",t.bkt);}
-      const qb=document.getElementById("quickGearBtn");if(qb)qb.setAttribute("title",t.qt);
-      const bd=document.getElementById("hdrBadge");if(bd){const m=bd.textContent.trim().match(/^(\d+)\s+/);if(m)bd.textContent=m[1]+" "+t.hs;}
-      const qp=document.getElementById("quickGearPanel");
-      if(qp){
-        const b=qp.querySelector("b");if(b)b.textContent=t.qh;
-        const cb=qp.querySelector("button[onclick*=toggleQuickGear]");if(cb)cb.textContent=t.cl;
-        const qs=document.getElementById("qCoopType");if(qs&&qs.options.length>=2){qs.options[0].textContent=t.mob;qs.options[1].textContent=t.fix;}
-        qp.querySelectorAll("label").forEach(l=>{
-          if(/Tipo:|Type|Typ/.test(l.textContent)){const s=l.querySelector("select");l.childNodes[0].nodeValue=t.ty+" ";if(s&&!l.contains(s))l.appendChild(s);}
-          else if(/Ciclo|Cycle|Zyklus/.test(l.textContent)){const i=l.querySelector("input");l.childNodes[0].nodeValue=t.cy+" ";if(i&&!l.contains(i))l.appendChild(i);}
-        });
-      }
-      const hm={"Riepilogo Giornaliero":t.ds,"Raccolta Uova Rapida":t.qe,"Pollaio Mobile & Pascolo":t.mt,"⏳ Countdown Cibo & Acqua":t.cd,"Conti & Costo Uovo":t.ac,"Registra Vendita Uova":t.rs,"Movimenti Economici":t.em,"Registra Spesa Extra (Lettiera / Varie)":t.ee,"Stato Mangime":t.fs,"Carico Nuovo Sacco":t.ns,"Sacchi & Movimenti":t.sm,"Assistente IA CoopMate (Gemini)":t.ai,"Impostazioni Branco":t.fl};
-      document.querySelectorAll("h2").forEach(h=>{const x=h.textContent.trim();for(const[k,v]of Object.entries(hm))if(x===k||h.dataset.i18nH===k){h.dataset.i18nH=k;h.textContent=v;}});
-      const bm={"addEggs(1)":t["+1"],"addEggs(6)":t["+6"],"addEggs(10)":t["+10"],"shareEggReportV238()":t.sh,"downloadEggReportCsvV238()":t.csv,"logMobileMoved()":t.mv,"addSale()":t.am,"addExpense()":t.ae,"addFeed()":t.as,"useFeed()":t.uk,"askAI()":t.sd,"toggleVoice()":t.mc};
-      document.querySelectorAll("button").forEach(btn=>{
-        const oc=btn.getAttribute("onclick")||"";
-        for(const[k,v]of Object.entries(bm))if(oc.includes(k))btn.textContent=v;
-        if(oc.includes("camInp"))btn.textContent=t.ph;
-        if(oc.includes("addEggs(Number"))btn.textContent=t.sv;
-        const tx=btn.textContent.trim();
-        if(tx==="Esporta JSON rapido"||btn.dataset.i18nB==="ej"){btn.dataset.i18nB="ej";btn.textContent=t.ej;}
-        else if(tx==="Importa JSON"||btn.dataset.i18nB==="ij"){btn.dataset.i18nB="ij";btn.textContent=t.ij;}
-        else if(tx.startsWith("Registro storico completo")||btn.dataset.i18nB==="fh"){btn.dataset.i18nB="fh";btn.textContent=t.fh;}
-      });
-      document.querySelectorAll("nav button").forEach((b,i)=>{const sp=b.querySelector("span");if(!sp)return;if(i===0)sp.textContent=t.t1;else if(i===1)sp.textContent=t.t2;});
-      const chipMap=[["Analisi Stato","cs1",t.chipStatus],["Gusci &","cs2",t.chipShell],["Gestione Mobile","cs3",t.chipMobile]];document.querySelectorAll(".chip").forEach(ch=>{const tx=ch.textContent.trim();for(const[sub,dk,val]of chipMap)if(tx.includes(sub)||ch.dataset.i18nC===dk){ch.dataset.i18nC=dk;ch.textContent=val;}});const tm={"CONTROLI & MANUTENZIONE RAPIDA":["cth",t.cth],"Truciolo":["cs",t.cs],"Acqua/Cibo":["cw",t.cw],"COSTO GALLINE & RECUPERO SPESA":["hct",t.hct],"UOVA REGALATE / AUTOCONSUMO":["get",t.get],"RIEPILOGO RAPIDO & SICUREZZA DATI":["qst",t.qst],"Uova Raccolte":["ke",t.kEggs],"Incassi Vendite":["kr",t.kRev],"Costo / Uovo":["kce",t.kCostEgg],"Utile Netto":["kn",t.kNet],"Kg Residuo":["kfk",t.kFeedKg],"Autonomia":["ka",t.kAuto],"Speso Sacchi":["kfc",t.kFeedCost],"Spesa Totale (Galline + Mangime)":["ts",t.totSpend],"Uova per Recupero Spesa":["eb",t.eggsBreakeven],"Stima Giorni al Pareggio":["db",t.daysBreakeven],"Valore Uova Maturato":["mvv",t.maturedVal]};
-      document.querySelectorAll("div,h3,b,strong,small").forEach(el=>{
-        if(el.children.length>0)return;
-        const tx=el.textContent.trim();
-        if(tx.startsWith("Antiparass")||el.dataset.i18nT==="cp"){el.dataset.i18nT="cp";el.textContent=t.cp;return;}
-        for(const[k,[dk,v]]of Object.entries(tm))if(tx===k||el.dataset.i18nT===dk){el.dataset.i18nT=dk;el.textContent=v;}
-      });
-      document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(inp=>{const cp=inp.getAttribute("placeholder")||"";for(const[o,k]of PH)if(cp===o||inp.dataset.i18nP===k){inp.dataset.i18nP=k;if(t[k])inp.setAttribute("placeholder",t[k]);}});
-      const st=document.getElementById("sType");if(st&&st.options.length>=3){st.options[0].textContent=t.p1;st.options[1].textContent=t.p2;st.options[2].textContent=t.p3;}
-      const cc=document.querySelector("#cfgHens")?.closest("div")?.parentElement?.querySelector("select");if(cc&&cc.options.length>=2){cc.options[0].textContent=t.mobe;cc.options[1].textContent=t.fixe;}
-      document.querySelectorAll(".rep-period-btn").forEach(b=>{const p=b.getAttribute("data-period");if(p==="7d")b.textContent=t["7d"];else if(p==="week")b.textContent=t.wk;else if(p==="month")b.textContent=t.mo;else if(p==="year")b.textContent=t.yr;});
-      document.querySelectorAll("label").forEach(l=>{
-        const tx=l.textContent.trim();
-        const em2={"Uova":["me1",t.mEggs],"Resa":["my1",t.mYield],"Dispensa":["mp1",t.mPantry],"Spostamento":["mm1",t.mMove],"RAPPORTO UOVA (7 GIORNI)":["rh1",t.repHdr],"Ultimi 7 gg":["l71",t.last7d],"Uova Totali":["rt1",t.rTot],"Media / Giorno":["ra1",t.rAvg],"Resa Media":["ry1",t.rYield],"Mangime Stima":["rf1",t.rFeed],"Costo Mangime":["rfc1",t.rFeedCost],"Data":["td1",t.thDate],"Mangime":["cf1",t.cFeed],"Acqua":["cw1",t.cWater],"Imposta i litri acqua per il conto alla rovescia":["cwh1",t.cWaterHint],"In recupero":["ir1",t.inRec],"Voce":["ti1",t.thItem],"Tipo":["tt1",t.thType],"Pagata":["pl1",t.paidLbl],"Residuo":["rl1",t.remLbl],"Mangime ovaiolo":["lf1",t.layerFeed]};
-document.querySelectorAll("div,h2,h3,b,strong,small,th,td,span,button").forEach(el=>{if(el.children.length>0)return;const tx=el.textContent.trim();if(tx==="+ Registra"||el.dataset.i18nX==="rb"){el.dataset.i18nX="rb";el.textContent=t.regBtn;return;}if(tx.startsWith("Registro storico")||el.dataset.i18nX==="hp"){const m2=tx.match(/\((\d+)\)/);el.dataset.i18nX="hp";el.textContent=t.histPrefix+(m2?" ("+m2[1]+")":"");return;}if(tx.includes("Cambio truciolo")||el.dataset.i18nX==="c1"){el.dataset.i18nX="c1";el.textContent=t.care1;return;}if(tx.includes("Pulizia abbeveratoio")||el.dataset.i18nX==="c2"){el.dataset.i18nX="c2";el.textContent=t.care2;return;}if(tx.includes("Controllo acari")||el.dataset.i18nX==="c3"){el.dataset.i18nX="c3";el.textContent=t.care3;return;}if(tx.includes("Vendita uova")||el.dataset.i18nX==="esl"){const u=tx.match(/\([^)]+\)/);el.dataset.i18nX="esl";el.textContent=t.eggSaleLbl+(u?" "+u[0]:"");return;}if(tx.startsWith("Chiave API personale (BYOK)")||el.dataset.i18nX==="byok"){el.dataset.i18nX="byok";el.textContent=t.byokNote;return;}for(const[k,[dk,v]]of Object.entries(em2))if(tx===k||el.dataset.i18nX===dk){el.dataset.i18nX=dk;el.textContent=v;return;}});
-const lm={"Galline acquistate":["hb",t.hensBought],"Costo totale (€)":["tc",t.totCost],"Costo / gallina (€)":["cph",t.costPerHen],"Valore / ricavo stimato per uovo (€)":["vpe",t.valPerEgg],"Uova prodotte / conteggiate (auto o manuale)":["ec",t.eggsCounted],"Regalate (senza incasso)":["gl",t.giftedLbl],"Autoconsumo (in casa)":["sl",t.selfLbl]};for(const[k,[dk,v]]of Object.entries(lm))if(tx===k||l.dataset.i18nL===dk){l.dataset.i18nL=dk;l.textContent=v;return;}if(tx==="Numero Galline"||l.dataset.i18nL==="hc"){l.dataset.i18nL="hc";l.textContent=t.hc;}
-        else if(tx==="Consumo g/gallina/gg"||l.dataset.i18nL==="gr"){l.dataset.i18nL="gr";l.textContent=t.gr;}
-        else if(tx==="Tipo Pollaio"||l.dataset.i18nL==="ct"){l.dataset.i18nL="ct";l.textContent=t.ct;}
-        else if(l.id==="cfgCycleLbl"){l.textContent=t.me;}
-        else if(tx==="Avviso scorta minima mangime (kg)"||l.dataset.i18nL==="mf"){l.dataset.i18nL="mf";l.textContent=t.mf;}
-      });
-    }finally{busy=false;}
-  }
-  
-window.setCoopLang=function(lang){
-  cur=DICT[lang]?lang:"it";
-  try{localStorage.setItem("coopmate_lang",cur);}catch(e){}
-  if(typeof render==="function")render();
-  applyLang(cur);
-};
-  const init=()=>{applyLang(det());if(document.body&&typeof MutationObserver!=="undefined"){let tm=null;new MutationObserver((muts)=>{if(busy)return;const real=muts.some(m=>![...m.addedNodes,...m.removedNodes].every(n=>n.nodeType===3));if(!real)return;clearTimeout(tm);tm=setTimeout(()=>{if(!busy)applyLang(cur);},30);}).observe(document.body,{childList:true,subtree:true});}};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<script>
-(function(){
-  const L={
-    it:{d:"gg",lpg:"L/gg",kgpg:"kg/gg",mlCad:"ml/cad",rem:(q,u,h)=>"Restano "+q+" "+u+" · ~"+h+" ore",noW:"Imposta i litri acqua per il conto alla rovescia",win:"Inverno",sum:"Estate",mid:"Mezza stagione",food:"cibo",water:"acqua"},
-    en:{d:"d",lpg:"L/d",kgpg:"kg/d",mlCad:"ml/hen",rem:(q,u,h)=>q+" "+u+" left · ~"+h+" hrs",noW:"Set water liters for the countdown",win:"Winter",sum:"Summer",mid:"Mid-season",food:"feed",water:"water"},
-    fr:{d:"j",lpg:"L/j",kgpg:"kg/j",mlCad:"ml/poule",rem:(q,u,h)=>"Reste "+q+" "+u+" · ~"+h+" h",noW:"Réglez les litres d'eau pour le compte à rebours",win:"Hiver",sum:"Été",mid:"Mi-saison",food:"nourriture",water:"eau"},
-    es:{d:"d",lpg:"L/d",kgpg:"kg/d",mlCad:"ml/gallina",rem:(q,u,h)=>"Quedan "+q+" "+u+" · ~"+h+" h",noW:"Indica los litros de agua para la cuenta atrás",win:"Invierno",sum:"Verano",mid:"Entretiempo",food:"pienso",water:"agua"},
-    de:{d:"T",lpg:"L/T",kgpg:"kg/T",mlCad:"ml/Huhn",rem:(q,u,h)=>"Noch "+q+" "+u+" · ~"+h+" Std.",noW:"Wasserliter für den Countdown festlegen",win:"Winter",sum:"Sommer",mid:"Übergang",food:"Futter",water:"Wasser"}
-  };
-  function curL(){
-    try{const v=(typeof cur!=="undefined"&&cur)||localStorage.getItem("coopmate_lang")||"it";return L[v]?v:"it";}catch(e){return"it";}
-  }
-  function trText(txt, t){
-    let out = txt;
-    out = out.replace(/\bInverno\b/g, t.win).replace(/\bEstate\b/g, t.sum).replace(/\bMezza stagione\b/g, t.mid);
-    out = out.replace(/\bcibo\b/g, t.food).replace(/\bacqua\b/g, t.water);
-    out = out.replace(/(\d+(?:\.\d+)?)\s*gg\b/g, "$1 "+t.d);
-    out = out.replace(/(\d+(?:\.\d+)?)\s*L\/gg\b/g, "$1 "+t.lpg);
-    out = out.replace(/(\d+(?:\.\d+)?)\s*kg\/gg\b/g, "$1 "+t.kgpg);
-    out = out.replace(/(\d+)\s*ml\/cad\b/g, "$1 "+t.mlCad);
-    out = out.replace(/Restano\s+(\d+(?:\.\d+)?)\s+(kg|L)\s*·\s*~(\d+)\s*ore/g, (_,q,u,h)=>t.rem(q,u,h));
-    out = out.replace(/Imposta i litri acqua per il conto alla rovescia/g, t.noW);
-    return out;
-  }
-  function run(){
-    if(!document.body)return;
-    const t = L[curL()];
-    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while((n = tw.nextNode())){
-      const p = n.parentElement;
-      if(!p || ["SCRIPT","STYLE","INPUT","TEXTAREA","SELECT"].includes(p.tagName))continue;
-      if(typeof n.nodeValue === "string"){
-        const nv = trText(n.nodeValue, t);
-        if(nv !== n.nodeValue) n.nodeValue = nv;
-      }
-    }
-  }
-  window._patchLiveCountdown = run;
-  setInterval(run, 500);
-})();
-</script>
-<!-- COOPMATE_I18N_END -->
-
 </body>
 </html>
