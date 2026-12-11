@@ -3,6 +3,16 @@
 
   const DICT = {
     it: {
+      care_card_title: '🩺 Controlli & Manutenzione Rapida',
+      care_btn_shavings: '🪹 Truciolo',
+      care_btn_water_feed: '💧 Acqua/Cibo',
+      care_btn_pest: '🛡️ Antiparass.',
+      ph_care_note: 'Altra nota (es. vitamine, controllo zampe)',
+      btn_register: '+ Registra',
+      care_empty: 'Nessun controllo registrato',
+      hist_collapse_5: '▲ Riduci registro (5)',
+      hist_expand_n: '💾 Registro storico ({n})',
+      cfg_lang_lbl: 'Lingua app',
       sim_card_title: 'Costo Reale, Proiezioni & Simulatore',
       kpi_proj_30d: 'Stima 30gg',
       sim_banner: '🧪 Simulatore Scenari (non modifica i dati reali)',
@@ -55,6 +65,16 @@
       cd_water_lbl: '💧 Acqua'
     },
     en: {
+      care_card_title: '🩺 Quick Checks & Maintenance',
+      care_btn_shavings: '🪹 Shavings',
+      care_btn_water_feed: '💧 Water/Feed',
+      care_btn_pest: '🛡️ Pest check',
+      ph_care_note: 'Other note (e.g. vitamins, leg check)',
+      btn_register: '+ Log',
+      care_empty: 'No checks recorded',
+      hist_collapse_5: '▲ Collapse log (5)',
+      hist_expand_n: '💾 History log ({n})',
+      cfg_lang_lbl: 'App language',
       sim_card_title: 'Real Cost, Projections & Simulator',
       kpi_proj_30d: '30d Est.',
       sim_banner: '🧪 Scenario Simulator (does not change real data)',
@@ -107,6 +127,16 @@
       cd_water_lbl: '💧 Water'
     },
     fr: {
+      care_card_title: '🩺 Contrôles & Entretien Rapide',
+      care_btn_shavings: '🪹 Copeaux',
+      care_btn_water_feed: '💧 Eau/Aliment',
+      care_btn_pest: '🛡️ Antiparasite',
+      ph_care_note: 'Autre note (ex. vitamines, pattes)',
+      btn_register: '+ Enregistrer',
+      care_empty: 'Aucun contrôle enregistré',
+      hist_collapse_5: '▲ Réduire journal (5)',
+      hist_expand_n: '💾 Journal historique ({n})',
+      cfg_lang_lbl: 'Langue app',
       sim_card_title: 'Coût Réel, Projections & Simulateur',
       kpi_proj_30d: 'Est. 30j',
       sim_banner: '🧪 Simulateur Scénarios (ne modifie pas les données)',
@@ -159,6 +189,16 @@
       cd_water_lbl: '💧 Eau'
     },
     es: {
+      care_card_title: '🩺 Revisiones y Mantenimiento',
+      care_btn_shavings: '🪹 Viruta',
+      care_btn_water_feed: '💧 Agua/Pienso',
+      care_btn_pest: '🛡️ Antiparásitos',
+      ph_care_note: 'Otra nota (ej. vitaminas, patas)',
+      btn_register: '+ Registrar',
+      care_empty: 'Sin revisiones registradas',
+      hist_collapse_5: '▲ Reducir registro (5)',
+      hist_expand_n: '💾 Historial ({n})',
+      cfg_lang_lbl: 'Idioma app',
       sim_card_title: 'Coste Real, Proyecciones y Simulador',
       kpi_proj_30d: 'Est. 30d',
       sim_banner: '🧪 Simulador Escenarios (no modifica datos reales)',
@@ -211,6 +251,16 @@
       cd_water_lbl: '💧 Agua'
     },
     de: {
+      care_card_title: '🩺 Kontrollen & Schnelle Pflege',
+      care_btn_shavings: '🪹 Einstreu',
+      care_btn_water_feed: '💧 Wasser/Futter',
+      care_btn_pest: '🛡️ Parasiten',
+      ph_care_note: 'Notiz (z. B. Vitamine, Beine)',
+      btn_register: '+ Speichern',
+      care_empty: 'Keine Kontrollen erfasst',
+      hist_collapse_5: '▲ Protokoll kürzen (5)',
+      hist_expand_n: '💾 Verlauf ({n})',
+      cfg_lang_lbl: 'App-Sprache',
       sim_card_title: 'Realkosten, Prognosen & Simulator',
       kpi_proj_30d: '30T Schätz.',
       sim_banner: '🧪 Szenario-Simulator (ändert keine Echtdaten)',
@@ -329,9 +379,20 @@
     });
   }
 
+  function syncLangSelector() {
+    const sel = document.getElementById('coopLangSelect');
+    if (sel) sel.value = getCoopLang();
+  }
+
+  window.addEventListener('coopmate:langchange', syncLangSelector);
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => applyCoopI18nDom());
+    document.addEventListener('DOMContentLoaded', () => {
+      syncLangSelector();
+      applyCoopI18nDom();
+    });
   } else {
+    syncLangSelector();
     applyCoopI18nDom();
   }
 

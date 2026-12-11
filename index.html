@@ -529,6 +529,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
         <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('large')">🚜 50+</button>
       </div>
     </div>
+    <div style="margin-bottom:8px"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px" data-i18n="cfg_lang_lbl">Lingua app</label><select id="coopLangSelect" onchange="setCoopLang(this.value); if(typeof render==='function') render();"><option value="it">🇮🇹 Italiano (IT)</option><option value="en">🇬🇧 English (EN)</option><option value="fr">🇫🇷 Français (FR)</option><option value="es">🇪🇸 Español (ES)</option><option value="de">🇩🇪 Deutsch (DE)</option></select></div>
     <div class="grid2">
       <div><label style="font-size:12px;color:var(--mut)">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
       <div><label style="font-size:12px;color:var(--mut)">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
@@ -802,12 +803,13 @@ function renderCareAndAlerts(){
     const items = Array.isArray(db.care) ? db.care : [];
     const expCare = !!(window._coopHistExpV262 && window._coopHistExpV262.care);
     const visCare = expCare ? items : items.slice(0,5);
+    const _trCare = (k, fb, vars) => (typeof t === 'function') ? t(k, vars) : fb;
     const btnCare = items.length > 0
-      ? `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" onclick="toggleHistV262('care')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expCare ? '▲ Riduci registro (5)' : '💾 Registro storico (' + items.length + ')'}</button></div>`
+      ? `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" onclick="toggleHistV262('care')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expCare ? _trCare('hist_collapse_5', '▲ Riduci registro (5)') : _trCare('hist_expand_n', '💾 Registro storico (' + items.length + ')', { n: items.length })}</button></div>`
       : '';
     cList.innerHTML = items.length
       ? visCare.map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06)"><span>• <b>${c.date}</b>: ${c.txt}</span><button type="button" onclick="delCare(${c.id})" style="background:none;border:none;color:var(--mut);width:auto;padding:2px 6px;font-size:12px">✕</button></div>`).join('') + btnCare
-      : 'Nessun controllo registrato';
+      : _trCare('care_empty', 'Nessun controllo registrato');
   }
 
   const simC = document.getElementById('simCard');
@@ -2691,17 +2693,17 @@ function toggleHistV262(k){
 
 </script>
 <div class="card" id="careCard">
-  <h2>🩺 Controlli & Manutenzione Rapida</h2>
+  <h2 data-i18n="care_card_title">🩺 Controlli & Manutenzione Rapida</h2>
   <div class="grid3" style="gap:6px;margin-bottom:8px">
-    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Cambio truciolo e nidi')">🪹 Truciolo</button>
-    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Pulizia abbeveratoi/mangiatoie')">💧 Acqua/Cibo</button>
-    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="logCare('Controllo acari / antiparassitario')">🛡️ Antiparass.</button>
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" data-i18n="care_btn_shavings" onclick="logCare('Cambio truciolo e nidi')">🪹 Truciolo</button>
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" data-i18n="care_btn_water_feed" onclick="logCare('Pulizia abbeveratoi/mangiatoie')">💧 Acqua/Cibo</button>
+    <button type="button" class="sec-btn" style="padding:8px;font-size:12px" data-i18n="care_btn_pest" onclick="logCare('Controllo acari / antiparassitario')">🛡️ Antiparass.</button>
   </div>
   <div class="grid2" style="margin-bottom:6px">
-    <input type="text" id="careNote" placeholder="Altra nota (es. vitamine, controllo zampe)">
-    <button type="button" class="grn" onclick="logCare()">+ Registra</button>
+    <input type="text" id="careNote" data-i18n-placeholder="ph_care_note" placeholder="Altra nota (es. vitamine, controllo zampe)">
+    <button type="button" class="grn" data-i18n="btn_register" onclick="logCare()">+ Registra</button>
   </div>
-  <div id="careList" style="font-size:12px;color:var(--mut);line-height:1.45">Nessun controllo registrato</div>
+  <div id="careList" style="font-size:12px;color:var(--mut);line-height:1.45" data-i18n="care_empty">Nessun controllo registrato</div>
 </div>
 
 <div class="card" id="simCard">
