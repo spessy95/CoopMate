@@ -3,6 +3,8 @@
 
   const DICT = {
     it: {
+      tab2_coop: 'Pollaio',
+      tab2_accounts_more: 'Conti & Altro',
       nav_today: 'Oggi',
       nav_feed: 'Mangime',
       nav_accounts: 'Conti',
@@ -89,6 +91,8 @@
       cd_water_lbl: '💧 Acqua'
     },
     en: {
+      tab2_coop: 'Coop',
+      tab2_accounts_more: 'Accounts & More',
       nav_today: 'Today',
       nav_feed: 'Feed',
       nav_accounts: 'Accounts',
@@ -175,6 +179,8 @@
       cd_water_lbl: '💧 Water'
     },
     fr: {
+      tab2_coop: 'Poulailler',
+      tab2_accounts_more: 'Comptes & Plus',
       nav_today: 'Aujourd'hui',
       nav_feed: 'Aliment',
       nav_accounts: 'Comptes',
@@ -261,6 +267,8 @@
       cd_water_lbl: '💧 Eau'
     },
     es: {
+      tab2_coop: 'Gallinero',
+      tab2_accounts_more: 'Cuentas y Más',
       nav_today: 'Hoy',
       nav_feed: 'Pienso',
       nav_accounts: 'Cuentas',
@@ -347,6 +355,8 @@
       cd_water_lbl: '💧 Agua'
     },
     de: {
+      tab2_coop: 'Stall',
+      tab2_accounts_more: 'Kosten & Mehr',
       nav_today: 'Heute',
       nav_feed: 'Futter',
       nav_accounts: 'Kosten',

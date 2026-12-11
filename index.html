@@ -1358,9 +1358,10 @@ function setupTwoBottomTabs(){
     if(nav){
       const btns = Array.from(nav.querySelectorAll('button'));
       if(btns.length >= 2){
-        btns[0].innerHTML = '🥚<span>Pollaio</span>';
+        const _trTab = (k, fb) => (typeof t === 'function') ? t(k) : fb;
+        btns[0].innerHTML = '🥚<span>' + _trTab('tab2_coop', 'Pollaio') + '</span>';
         btns[0].setAttribute('onclick', 'goTab2(1, this)');
-        btns[1].innerHTML = '💶<span>Conti &amp; Altro</span>';
+        btns[1].innerHTML = '💶<span>' + _trTab('tab2_accounts_more', 'Conti & Altro') + '</span>';
         btns[1].setAttribute('onclick', 'goTab2(2, this)');
         for(let i = 2; i < btns.length; i++){
           btns[i].style.display = 'none';
