@@ -367,27 +367,27 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
       <span id="repSubV230" style="font-size:12px;color:var(--mut)">Ultimi 7 gg</span>
     </div>
     <div id="repPeriodBarV230" class="rep-period-bar">
-      <button type="button" class="rep-period-btn active" data-period="7d" onclick="setEggReportPeriodV230('7d')">7 Giorni</button>
-      <button type="button" class="rep-period-btn" data-period="week" onclick="setEggReportPeriodV230('week')">Settimanale</button>
-      <button type="button" class="rep-period-btn" data-period="month" onclick="setEggReportPeriodV230('month')">Mensile</button>
-      <button type="button" class="rep-period-btn" data-period="year" onclick="setEggReportPeriodV230('year')">Annuale</button>
+      <button type="button" class="rep-period-btn active" data-period="7d" data-i18n="period_7d" onclick="setEggReportPeriodV230('7d')">7 Giorni</button>
+      <button type="button" class="rep-period-btn" data-period="week" data-i18n="period_week" onclick="setEggReportPeriodV230('week')">Settimanale</button>
+      <button type="button" class="rep-period-btn" data-period="month" data-i18n="period_month" onclick="setEggReportPeriodV230('month')">Mensile</button>
+      <button type="button" class="rep-period-btn" data-period="year" data-i18n="period_year" onclick="setEggReportPeriodV230('year')">Annuale</button>
     </div>
     <div class="rep-kpis">
-      <div class="rep-kpi"><div class="v" id="repTotV230">0</div><div class="l">Uova Totali</div></div>
-      <div class="rep-kpi"><div class="v" id="repAvgV230">0.0</div><div class="l">Media / Giorno</div></div>
-      <div class="rep-kpi"><div class="v" id="repResaV230">0%</div><div class="l">Resa Media</div></div>
+      <div class="rep-kpi"><div class="v" id="repTotV230">0</div><div class="l" data-i18n="kpi_total_eggs">Uova Totali</div></div>
+      <div class="rep-kpi"><div class="v" id="repAvgV230">0.0</div><div class="l" data-i18n="kpi_avg_day">Media / Giorno</div></div>
+      <div class="rep-kpi"><div class="v" id="repResaV230">0%</div><div class="l" data-i18n="kpi_avg_yield">Resa Media</div></div>
     </div>
     <div class="rep-kpis" style="margin-top:8px">
-      <div class="rep-kpi"><div class="v" id="repFeedKgV238">0.0 kg</div><div class="l">Mangime Stima</div></div>
-      <div class="rep-kpi"><div class="v" id="repFeedCostV238">0.00 €</div><div class="l">Costo Mangime</div></div>
-      <div class="rep-kpi"><div class="v" id="repCostEggV238">0.00 €</div><div class="l">Costo / Uovo</div></div>
+      <div class="rep-kpi"><div class="v" id="repFeedKgV238">0.0 kg</div><div class="l" data-i18n="kpi_est_feed">Mangime Stima</div></div>
+      <div class="rep-kpi"><div class="v" id="repFeedCostV238">0.00 €</div><div class="l" data-i18n="kpi_feed_cost">Costo Mangime</div></div>
+      <div class="rep-kpi"><div class="v" id="repCostEggV238">0.00 €</div><div class="l" data-i18n="kpi_cost_egg">Costo / Uovo</div></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:10px;margin-bottom:8px;flex-wrap:wrap">
-      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" onclick="shareEggReportV238()">📤 Condividi Report</button>
-      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" onclick="downloadEggReportCsvV238()">📥 Scarica CSV</button>
+      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" data-i18n="btn_share_report" onclick="shareEggReportV238()">📤 Condividi Report</button>
+      <button type="button" class="sec-btn" style="flex:1;min-width:130px;padding:7px 10px;font-size:12px" data-i18n="btn_download_csv" onclick="downloadEggReportCsvV238()">📥 Scarica CSV</button>
     </div>
     <table>
-      <thead><tr><th>Data</th><th>Uova</th><th>Resa</th><th></th></tr></thead>
+      <thead><tr><th data-i18n="th_date">Data</th><th data-i18n="th_eggs">Uova</th><th data-i18n="th_yield">Resa</th><th></th></tr></thead>
       <tbody id="repBodyV230"></tbody>
     </table>
   </div>
@@ -1860,8 +1860,10 @@ function renderEggReportV230(){
     if(avgEl) avgEl.textContent = avg.toFixed(1);
     if(resaEl) resaEl.textContent = `${resaMed}%`;
 
+    const _emptyMsg = (typeof t === 'function') ? t('no_eggs_period') : 'Nessuna raccolta nel periodo';
+    const _delTitle = (typeof t === 'function') ? t('del_egg_title') : 'Elimina raccolta';
     if(!items.length){
-      bodyEl.innerHTML = '<tr><td colspan="4" style="color:var(--mut);text-align:center">Nessuna raccolta nel periodo</td></tr>';
+      bodyEl.innerHTML = `<tr><td colspan="4" style="color:var(--mut);text-align:center">${_emptyMsg}</td></tr>`;
       return;
     }
 
@@ -1870,7 +1872,7 @@ function renderEggReportV230(){
       const resaRow = Math.min(100, Math.round((q / hens) * 100));
       const safeId = Number(r.id);
       const delHtml = (!isNaN(safeId) && typeof delEgg === 'function')
-        ? `<button type="button" class="rep-del-btn" title="Elimina raccolta" onclick="delEgg(${safeId})">✕</button>`
+        ? `<button type="button" class="rep-del-btn" title="${_delTitle}" onclick="delEgg(${safeId})">✕</button>`
         : '';
       return `<tr><td>${r.date || ''}</td><td><b>${q}</b></td><td>${resaRow}%</td><td style="text-align:right">${delHtml}</td></tr>`;
     }).join('');
@@ -1878,6 +1880,7 @@ function renderEggReportV230(){
 }
 
 function render(){
+  try{ if(typeof applyCoopI18nDom === 'function') applyCoopI18nDom(); }catch(e){}
   try{ enforcePollaioCleanV226(); }catch(e){}
   try{ syncPollaioVsContiV224(); }catch(e){}
   try{ cleanCoopDomV223(); }catch(e){}
