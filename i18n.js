@@ -3,6 +3,18 @@
 
   const DICT = {
     it: {
+      accounts_card_title: 'Conti & Costo Uovo',
+      kpi_net_profit: 'Utile Netto',
+      kpi_eggs_collected: 'Uova Raccolte',
+      kpi_sales_rev: 'Incassi Vendite',
+      sale_card_title: 'Registra Vendita Uova',
+      ph_sale_qty: 'N° uova vendute (es. 12)',
+      ph_sale_eur: 'Incasso totale (€)',
+      ph_sale_note: 'Cliente / Note (es. Confezione 12 - Marco)',
+      sale_opt_paid: '💶 Vendita Pagata',
+      sale_opt_pending: '⏳ Prenotata / Da saldare',
+      sale_opt_gift: '🎁 Consumo Casa / Regalo',
+      btn_save_move: '+ Salva Movimento',
       report_title: '📊 Rapporto Uova ({label})',
       report_sub_days: 'Ultimi {days} gg',
       period_7d: '7 Giorni',
@@ -37,6 +49,18 @@
       cd_water_lbl: '💧 Acqua'
     },
     en: {
+      accounts_card_title: 'Accounts & Egg Cost',
+      kpi_net_profit: 'Net Profit',
+      kpi_eggs_collected: 'Eggs Collected',
+      kpi_sales_rev: 'Sales Revenue',
+      sale_card_title: 'Log Egg Sale',
+      ph_sale_qty: 'Eggs sold (e.g. 12)',
+      ph_sale_eur: 'Total amount (€)',
+      ph_sale_note: 'Customer / Notes (e.g. 12-pack - Marco)',
+      sale_opt_paid: '💶 Paid Sale',
+      sale_opt_pending: '⏳ Reserved / Unpaid',
+      sale_opt_gift: '🎁 Home Use / Gift',
+      btn_save_move: '+ Save Entry',
       report_title: '📊 Egg Report ({label})',
       report_sub_days: 'Last {days} days',
       period_7d: '7 Days',
@@ -71,6 +95,18 @@
       cd_water_lbl: '💧 Water'
     },
     fr: {
+      accounts_card_title: 'Comptes & Coût Œuf',
+      kpi_net_profit: 'Bénéfice Net',
+      kpi_eggs_collected: 'Œufs Récoltés',
+      kpi_sales_rev: 'Recettes Ventes',
+      sale_card_title: 'Enregistrer Vente Œufs',
+      ph_sale_qty: 'Œufs vendus (ex. 12)',
+      ph_sale_eur: 'Montant total (€)',
+      ph_sale_note: 'Client / Notes (ex. Boîte 12 - Marco)',
+      sale_opt_paid: '💶 Vente Payée',
+      sale_opt_pending: '⏳ Réservée / À régler',
+      sale_opt_gift: '🎁 Maison / Don',
+      btn_save_move: '+ Enregistrer',
       report_title: '📊 Rapport Œufs ({label})',
       report_sub_days: '{days} derniers jours',
       period_7d: '7 Jours',
@@ -105,6 +141,18 @@
       cd_water_lbl: '💧 Eau'
     },
     es: {
+      accounts_card_title: 'Cuentas y Coste Huevo',
+      kpi_net_profit: 'Beneficio Neto',
+      kpi_eggs_collected: 'Huevos Recogidos',
+      kpi_sales_rev: 'Ingresos Ventas',
+      sale_card_title: 'Registrar Venta Huevos',
+      ph_sale_qty: 'Huevos vendidos (ej. 12)',
+      ph_sale_eur: 'Importe total (€)',
+      ph_sale_note: 'Cliente / Notas (ej. Caja 12 - Marco)',
+      sale_opt_paid: '💶 Venta Pagada',
+      sale_opt_pending: '⏳ Reservada / Pendiente',
+      sale_opt_gift: '🎁 Casa / Regalo',
+      btn_save_move: '+ Guardar Movimiento',
       report_title: '📊 Informe de Huevos ({label})',
       report_sub_days: 'Últimos {days} días',
       period_7d: '7 Días',
@@ -139,6 +187,18 @@
       cd_water_lbl: '💧 Agua'
     },
     de: {
+      accounts_card_title: 'Kosten & Eierpreis',
+      kpi_net_profit: 'Nettogewinn',
+      kpi_eggs_collected: 'Eier Gesammelt',
+      kpi_sales_rev: 'Verkaufserlöse',
+      sale_card_title: 'Eierverkauf erfassen',
+      ph_sale_qty: 'Verkaufte Eier (z. B. 12)',
+      ph_sale_eur: 'Gesamtbetrag (€)',
+      ph_sale_note: 'Kunde / Notiz (z. B. 12er - Marco)',
+      sale_opt_paid: '💶 Bar / Bezahlt',
+      sale_opt_pending: '⏳ Vorgemerkt / Offen',
+      sale_opt_gift: '🎁 Eigenbedarf / Geschenk',
+      btn_save_move: '+ Buchung speichern',
       report_title: '📊 Eierbericht ({label})',
       report_sub_days: 'Letzte {days} Tage',
       period_7d: '7 Tage',
@@ -232,6 +292,10 @@
     scope.querySelectorAll('[data-i18n-title]').forEach((el) => {
       const key = el.getAttribute('data-i18n-title');
       if (key) el.setAttribute('title', t(key));
+    });
+    scope.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
     });
   }
 

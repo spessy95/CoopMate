@@ -423,26 +423,26 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 
 <section id="tab2" class="sec">
 <div class="card">
-    <h2>Conti & Costo Uovo</h2>
+    <h2 data-i18n="accounts_card_title">Conti & Costo Uovo</h2>
     <div class="grid2" style="margin-bottom:8px">
       <div class="kpi"><div class="v" id="kEggCost">0.00€</div><div class="l">Costo / Uovo</div></div>
-      <div class="kpi"><div class="v" id="kNetProfit">0.00€</div><div class="l">Utile Netto</div></div>
+      <div class="kpi"><div class="v" id="kNetProfit">0.00€</div><div class="l" data-i18n="kpi_net_profit">Utile Netto</div></div>
     </div>
     <div class="grid2">
-      <div class="kpi"><div class="v" id="kEggsTot">0</div><div class="l">Uova Raccolte</div></div>
-      <div class="kpi"><div class="v" id="kRevTot">0.00€</div><div class="l">Incassi Vendite</div></div>
+      <div class="kpi"><div class="v" id="kEggsTot">0</div><div class="l" data-i18n="kpi_eggs_collected">Uova Raccolte</div></div>
+      <div class="kpi"><div class="v" id="kRevTot">0.00€</div><div class="l" data-i18n="kpi_sales_rev">Incassi Vendite</div></div>
     </div>
   </div>
   <div class="card">
-    <h2>Registra Vendita Uova</h2>
+    <h2 data-i18n="sale_card_title">Registra Vendita Uova</h2>
     <div class="grid2">
-      <input type="number" id="sQty" placeholder="N° uova vendute (es. 12)">
-      <input type="number" id="sEur" placeholder="Incasso totale (€)" step="0.01">
+      <input type="number" id="sQty" data-i18n-placeholder="ph_sale_qty" placeholder="N° uova vendute (es. 12)">
+      <input type="number" id="sEur" data-i18n-placeholder="ph_sale_eur" placeholder="Incasso totale (€)" step="0.01">
     </div>
-    <input type="text" id="sNote" placeholder="Cliente / Note (es. Confezione 12 - Marco)">
+    <input type="text" id="sNote" data-i18n-placeholder="ph_sale_note" placeholder="Cliente / Note (es. Confezione 12 - Marco)">
     <div class="grid2">
-      <select id="sType"><option value="sale">💶 Vendita Pagata</option><option value="pending">⏳ Prenotata / Da saldare</option><option value="gift">🎁 Consumo Casa / Regalo</option></select>
-      <button class="grn" onclick="addSale()">+ Salva Movimento</button>
+      <select id="sType"><option value="sale" data-i18n="sale_opt_paid">💶 Vendita Pagata</option><option value="pending" data-i18n="sale_opt_pending">⏳ Prenotata / Da saldare</option><option value="gift" data-i18n="sale_opt_gift">🎁 Consumo Casa / Regalo</option></select>
+      <button class="grn" data-i18n="btn_save_move" onclick="addSale()">+ Salva Movimento</button>
     </div>
   </div>
   <div class="card">
