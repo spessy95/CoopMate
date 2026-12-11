@@ -520,7 +520,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <section id="tab4_dup2" class="sec">
   
   <div class="card">
-    <h2>Impostazioni Branco</h2>
+    <h2 data-i18n="cfg_card_title">Impostazioni Branco</h2>
     <div style="margin-bottom:8px">
       <div style="display:none"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px">Profilo Allevamento (Adatta l'app)</label>
       <div class="grid3" style="gap:6px">
@@ -531,14 +531,14 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     </div>
     <div style="margin-bottom:8px"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px" data-i18n="cfg_lang_lbl">Lingua app</label><select id="coopLangSelect" onchange="setCoopLang(this.value); if(typeof render==='function') render();"><option value="it">🇮🇹 Italiano (IT)</option><option value="en">🇬🇧 English (EN)</option><option value="fr">🇫🇷 Français (FR)</option><option value="es">🇪🇸 Español (ES)</option><option value="de">🇩🇪 Deutsch (DE)</option></select></div>
     <div class="grid2">
-      <div><label style="font-size:12px;color:var(--mut)">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
-      <div><label style="font-size:12px;color:var(--mut)">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
+      <div><label style="font-size:12px;color:var(--mut)" data-i18n="cfg_hens_lbl">Numero Galline</label><input type="number" id="cfgHens" onchange="saveCfg()"></div>
+      <div><label style="font-size:12px;color:var(--mut)" data-i18n="cfg_grams_lbl">Consumo g/gallina/gg</label><input type="number" id="cfgGrams" onchange="saveCfg()"></div>
     </div>
     <div class="grid2" style="margin-bottom:4px">
-      <div><label style="font-size:12px;color:var(--mut)">Tipo Pollaio</label>
+      <div><label style="font-size:12px;color:var(--mut)" data-i18n="cfg_coop_type_lbl">Tipo Pollaio</label>
         <select id="cfgCoopType" onchange="onCoopTypeChange();syncMobileCoopVisibility()">
-          <option value="mobile">🚜 Pollaio Mobile</option>
-          <option value="fixed">🏠 Pollaio Fisso</option>
+          <option value="mobile" data-i18n="cfg_opt_mobile">🚜 Pollaio Mobile</option>
+          <option value="fixed" data-i18n="cfg_opt_fixed">🏠 Pollaio Fisso</option>
         </select>
       </div>
       <div><label style="font-size:12px;color:var(--mut)" id="cfgCycleLbl">Sposta ogni (giorni)</label>
@@ -546,19 +546,19 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
       </div>
     </div>
     <div style="margin-bottom:6px">
-      <label style="font-size:12px;color:var(--mut)">Avviso scorta minima mangime (kg)</label>
+      <label style="font-size:12px;color:var(--mut)" data-i18n="cfg_min_feed_lbl">Avviso scorta minima mangime (kg)</label>
       <input type="number" id="cfgMinFeed" min="0" step="1" onchange="saveCfg()"></div>
     </div>
     <div style="display:none"><label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer">
-      <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> Scarico automatico mangime ogni giorno
+      <input type="checkbox" id="cfgAutoFeed" style="width:auto;margin:0" onchange="saveCfg()"> <span data-i18n="cfg_auto_feed_lbl">Scarico automatico mangime ogni giorno</span>
     </label>
     <div style="display:none">
     </div>
     <div class="row">
       <button class="sec-btn" onclick="exportData()">⬇️ JSON</button>
       <button class="sec-btn" onclick="exportCSV()">📊 CSV</button>
-      <button class="sec-btn" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
-      <button class="sec-btn" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
+      <button class="sec-btn" data-i18n="btn_undo_last" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
+      <button class="sec-btn" data-i18n="btn_restore" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
       <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
     </div>
   </div>
