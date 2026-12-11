@@ -392,27 +392,27 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     </table>
   </div>
   <div class="card">
-    <h2 id="moveCardTitle">Pollaio Mobile & Pascolo</h2>
-    <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px">Nessuno spostamento registrato</p>
+    <h2 id="moveCardTitle" data-i18n="move_title_mobile">Pollaio Mobile & Pascolo</h2>
+    <p id="moveInfo" style="font-size:13px;color:var(--mut);margin-bottom:8px" data-i18n="move_no_log">Nessuno spostamento registrato</p>
     <div class="row">
       
-      <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" onclick="logMobileMoved()">🚜 Spostato Ora</button>
+      <button class="sec-btn" style="width:auto;white-space:nowrap" id="moveBtn" data-i18n="move_btn_mobile" onclick="logMobileMoved()">🚜 Spostato Ora</button>
     </div>
   </div>
   <div id="autoCountdownCard" class="card" style="margin-bottom:12px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <h2 style="margin:0">⏳ Countdown Cibo &amp; Acqua</h2>
+      <h2 style="margin:0" data-i18n="cd_card_title">⏳ Countdown Cibo &amp; Acqua</h2>
       <span id="cdSeasonLabel" style="font-size:12px;color:var(--acc);font-weight:600"></span>
     </div>
     <div class="cd-grid">
       <div class="cd-tile">
-        <div class="cd-tile-top"><span>🌾 Mangime</span><span id="cdFeedRate"></span></div>
+        <div class="cd-tile-top"><span data-i18n="cd_feed_lbl">🌾 Mangime</span><span id="cdFeedRate"></span></div>
         <div class="cd-big" id="cdFeedDaysBig">-- gg</div>
         <div class="cd-sub" id="cdFeedDetail"></div>
         <div class="cd-track"><div id="cdFeedBar" class="cd-fill-food" style="width:0%"></div></div>
       </div>
       <div class="cd-tile">
-        <div class="cd-tile-top"><span>💧 Acqua</span><span id="cdWaterRate"></span></div>
+        <div class="cd-tile-top"><span data-i18n="cd_water_lbl">💧 Acqua</span><span id="cdWaterRate"></span></div>
         <div class="cd-big" id="cdWaterDaysBig">-- gg</div>
         <div class="cd-sub" id="cdWaterDetail"></div>
         <div class="cd-track"><div id="cdWaterBar" class="cd-fill-water" style="width:0%"></div></div>
@@ -1915,11 +1915,12 @@ function render(){
   const cyc = Math.max(1, Number(db.cfg.cycleDays) || (isMob ? 3 : 14));
   document.getElementById('cfgCoopType').value = isMob ? 'mobile' : 'fixed';
   document.getElementById('cfgCycleDays').value = cyc;
-  const _cl = document.getElementById('cfgCycleLbl'); if(_cl) _cl.textContent = isMob ? 'Sposta ogni (giorni)' : 'Pulisci ogni (giorni)';
-  const _kl = document.getElementById('kMoveLbl'); if(_kl) _kl.textContent = 'Spostamento';
-  const _mt = document.getElementById('moveCardTitle'); if(_mt) _mt.textContent = isMob ? 'Pollaio Mobile & Pascolo' : 'Pollaio Fisso & Lettiera';
-  const _pn = document.getElementById('pastureNote'); if(_pn) _pn.placeholder = isMob ? 'Zona / Note (es. Lato sud frutteto)' : 'Note pulizia (es. Cambio truciolo e nidi)';
-  const _mb = document.getElementById('moveBtn'); if(_mb) _mb.textContent = isMob ? '🚜 Spostato Ora' : '🧹 Pulito Ora';
+  const _tr = (k, fb) => (typeof t === 'function') ? t(k) : fb;
+  const _cl = document.getElementById('cfgCycleLbl'); if(_cl) _cl.textContent = isMob ? _tr('cfg_cycle_mobile', 'Sposta ogni (giorni)') : _tr('cfg_cycle_fixed', 'Pulisci ogni (giorni)');
+  const _kl = document.getElementById('kMoveLbl'); if(_kl) _kl.textContent = _tr('kpi_move_lbl', 'Spostamento');
+  const _mt = document.getElementById('moveCardTitle'); if(_mt) _mt.textContent = isMob ? _tr('move_title_mobile', 'Pollaio Mobile & Pascolo') : _tr('move_title_fixed', 'Pollaio Fisso & Lettiera');
+  const _pn = document.getElementById('pastureNote'); if(_pn) _pn.placeholder = isMob ? _tr('pasture_ph_mobile', 'Zona / Note (es. Lato sud frutteto)') : _tr('pasture_ph_fixed', 'Note pulizia (es. Cambio truciolo e nidi)');
+  const _mb = document.getElementById('moveBtn'); if(_mb) _mb.textContent = isMob ? _tr('move_btn_mobile', '🚜 Spostato Ora') : _tr('move_btn_fixed', '🧹 Pulito Ora');
 
   const kMoveEl = document.getElementById('kMoveDays');
   const mInfoEl = document.getElementById('moveInfo');
