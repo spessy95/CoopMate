@@ -21,7 +21,20 @@
       th_eggs: 'Uova',
       th_yield: 'Resa',
       no_eggs_period: 'Nessuna raccolta nel periodo',
-      del_egg_title: 'Elimina raccolta'
+      del_egg_title: 'Elimina raccolta',
+      move_title_mobile: 'Pollaio Mobile & Pascolo',
+      move_title_fixed: 'Pollaio Fisso & Lettiera',
+      move_btn_mobile: '🚜 Spostato Ora',
+      move_btn_fixed: '🧹 Pulito Ora',
+      move_no_log: 'Nessuno spostamento registrato',
+      cfg_cycle_mobile: 'Sposta ogni (giorni)',
+      cfg_cycle_fixed: 'Pulisci ogni (giorni)',
+      kpi_move_lbl: 'Spostamento',
+      pasture_ph_mobile: 'Zona / Note (es. Lato sud frutteto)',
+      pasture_ph_fixed: 'Note pulizia (es. Cambio truciolo e nidi)',
+      cd_card_title: '⏳ Countdown Cibo & Acqua',
+      cd_feed_lbl: '🌾 Mangime',
+      cd_water_lbl: '💧 Acqua'
     },
     en: {
       report_title: '📊 Egg Report ({label})',
@@ -42,7 +55,20 @@
       th_eggs: 'Eggs',
       th_yield: 'Yield',
       no_eggs_period: 'No collections in this period',
-      del_egg_title: 'Delete record'
+      del_egg_title: 'Delete record',
+      move_title_mobile: 'Mobile Coop & Pasture',
+      move_title_fixed: 'Fixed Coop & Litter',
+      move_btn_mobile: '🚜 Moved Now',
+      move_btn_fixed: '🧹 Cleaned Now',
+      move_no_log: 'No move recorded yet',
+      cfg_cycle_mobile: 'Move every (days)',
+      cfg_cycle_fixed: 'Clean every (days)',
+      kpi_move_lbl: 'Coop Move',
+      pasture_ph_mobile: 'Zone / Notes (e.g. South orchard side)',
+      pasture_ph_fixed: 'Cleaning notes (e.g. Fresh shavings & nests)',
+      cd_card_title: '⏳ Feed & Water Countdown',
+      cd_feed_lbl: '🌾 Feed',
+      cd_water_lbl: '💧 Water'
     },
     fr: {
       report_title: '📊 Rapport Œufs ({label})',
@@ -63,7 +89,20 @@
       th_eggs: 'Œufs',
       th_yield: 'Rendement',
       no_eggs_period: 'Aucune récolte sur cette période',
-      del_egg_title: 'Supprimer la récolte'
+      del_egg_title: 'Supprimer la récolte',
+      move_title_mobile: 'Poulailler Mobile & Pâturage',
+      move_title_fixed: 'Poulailler Fixe & Litière',
+      move_btn_mobile: '🚜 Déplacé',
+      move_btn_fixed: '🧹 Nettoyé',
+      move_no_log: 'Aucun déplacement enregistré',
+      cfg_cycle_mobile: 'Déplacer tous les (jours)',
+      cfg_cycle_fixed: 'Nettoyer tous les (jours)',
+      kpi_move_lbl: 'Déplacement',
+      pasture_ph_mobile: 'Zone / Notes (ex. Côté sud verger)',
+      pasture_ph_fixed: 'Notes nettoyage (ex. Copeaux et nids)',
+      cd_card_title: '⏳ Compte à rebours Eau & Aliment',
+      cd_feed_lbl: '🌾 Aliment',
+      cd_water_lbl: '💧 Eau'
     },
     es: {
       report_title: '📊 Informe de Huevos ({label})',
@@ -84,7 +123,20 @@
       th_eggs: 'Huevos',
       th_yield: 'Rendimiento',
       no_eggs_period: 'Sin recolecciones en el período',
-      del_egg_title: 'Eliminar registro'
+      del_egg_title: 'Eliminar registro',
+      move_title_mobile: 'Gallinero Móvil y Pastoreo',
+      move_title_fixed: 'Gallinero Fijo y Cama',
+      move_btn_mobile: '🚜 Movido Ahora',
+      move_btn_fixed: '🧹 Limpiado Ahora',
+      move_no_log: 'Sin desplazamientos registrados',
+      cfg_cycle_mobile: 'Mover cada (días)',
+      cfg_cycle_fixed: 'Limpiar cada (días)',
+      kpi_move_lbl: 'Desplazamiento',
+      pasture_ph_mobile: 'Zona / Notas (ej. Lado sur huerto)',
+      pasture_ph_fixed: 'Notas limpieza (ej. Viruta y nidos)',
+      cd_card_title: '⏳ Cuenta atrás Comida y Agua',
+      cd_feed_lbl: '🌾 Pienso',
+      cd_water_lbl: '💧 Agua'
     },
     de: {
       report_title: '📊 Eierbericht ({label})',
@@ -105,7 +157,20 @@
       th_eggs: 'Eier',
       th_yield: 'Leistung',
       no_eggs_period: 'Keine Sammlung im Zeitraum',
-      del_egg_title: 'Eintrag löschen'
+      del_egg_title: 'Eintrag löschen',
+      move_title_mobile: 'Mobiler Stall & Weide',
+      move_title_fixed: 'Fester Stall & Einstreu',
+      move_btn_mobile: '🚜 Jetzt versetzt',
+      move_btn_fixed: '🧹 Jetzt gereinigt',
+      move_no_log: 'Noch kein Umsetzen erfasst',
+      cfg_cycle_mobile: 'Versetzen alle (Tage)',
+      cfg_cycle_fixed: 'Reinigen alle (Tage)',
+      kpi_move_lbl: 'Umsetzen',
+      pasture_ph_mobile: 'Bereich / Notizen (z. B. Obstgarten Süd)',
+      pasture_ph_fixed: 'Reinigung (z. B. Späne & Nester)',
+      cd_card_title: '⏳ Futter- & Wasser-Countdown',
+      cd_feed_lbl: '🌾 Futter',
+      cd_water_lbl: '💧 Wasser'
     }
   };
 
