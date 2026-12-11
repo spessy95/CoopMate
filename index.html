@@ -425,7 +425,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <div class="card">
     <h2 data-i18n="accounts_card_title">Conti & Costo Uovo</h2>
     <div class="grid2" style="margin-bottom:8px">
-      <div class="kpi"><div class="v" id="kEggCost">0.00€</div><div class="l">Costo / Uovo</div></div>
+      <div class="kpi"><div class="v" id="kEggCost">0.00€</div><div class="l" data-i18n="kpi_cost_egg">Costo / Uovo</div></div>
       <div class="kpi"><div class="v" id="kNetProfit">0.00€</div><div class="l" data-i18n="kpi_net_profit">Utile Netto</div></div>
     </div>
     <div class="grid2">
@@ -2705,19 +2705,19 @@ function toggleHistV262(k){
 </div>
 
 <div class="card" id="simCard">
-  <h2>Costo Reale, Proiezioni & Simulatore</h2>
+  <h2 data-i18n="sim_card_title">Costo Reale, Proiezioni & Simulatore</h2>
   <div class="grid3" style="margin-bottom:8px">
-    <div class="kpi"><div class="v" id="kRealEggCost">0,00€</div><div class="l">Costo / Uovo</div></div>
-    <div class="kpi"><div class="v" id="kProj30Eggs">0</div><div class="l">Stima 30gg</div></div>
-    <div class="kpi"><div class="v" id="kAvgDaily">0.0</div><div class="l">Media / Giorno</div></div>
+    <div class="kpi"><div class="v" id="kRealEggCost">0,00€</div><div class="l" data-i18n="kpi_cost_egg">Costo / Uovo</div></div>
+    <div class="kpi"><div class="v" id="kProj30Eggs">0</div><div class="l" data-i18n="kpi_proj_30d">Stima 30gg</div></div>
+    <div class="kpi"><div class="v" id="kAvgDaily">0.0</div><div class="l" data-i18n="kpi_avg_day">Media / Giorno</div></div>
   </div>
   <div id="projSummary" style="font-size:12px;color:var(--mut);margin-bottom:10px;line-height:1.45"></div>
   <div style="border-top:1px solid var(--bd);padding-top:10px">
-    <div style="font-size:12px;font-weight:600;margin-bottom:6px">🧪 Simulatore Scenari (non modifica i dati reali)</div>
+    <div style="font-size:12px;font-weight:600;margin-bottom:6px" data-i18n="sim_banner">🧪 Simulatore Scenari (non modifica i dati reali)</div>
     <div class="grid3" style="gap:6px;margin-bottom:6px">
-      <div><label style="font-size:11px;color:var(--mut)">Galline</label><input type="number" id="simHens" min="1" oninput="runSim()"></div></div>
-      <div><label style="font-size:11px;color:var(--mut)">Uova / giorno</label><input type="number" id="simEggsDay" min="0" step="0.5" oninput="runSim()"></div>
-      <div><label style="font-size:11px;color:var(--mut)">Sacco / € al kg</label><input type="number" id="simKgPrice" min="0" step="0.05" oninput="runSim()"></div>
+      <div><label style="font-size:11px;color:var(--mut)" data-i18n="sim_lbl_hens">Galline</label><input type="number" id="simHens" min="1" oninput="runSim()"></div></div>
+      <div><label style="font-size:11px;color:var(--mut)" data-i18n="sim_lbl_eggs_day">Uova / giorno</label><input type="number" id="simEggsDay" min="0" step="0.5" oninput="runSim()"></div>
+      <div><label style="font-size:11px;color:var(--mut)" data-i18n="sim_lbl_kg_price">Sacco / € al kg</label><input type="number" id="simKgPrice" min="0" step="0.05" oninput="runSim()"></div>
     </div>
     <div id="simOut" style="font-size:12px;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;line-height:1.45"></div>
   </div>

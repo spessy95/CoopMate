@@ -3,6 +3,12 @@
 
   const DICT = {
     it: {
+      sim_card_title: 'Costo Reale, Proiezioni & Simulatore',
+      kpi_proj_30d: 'Stima 30gg',
+      sim_banner: '🧪 Simulatore Scenari (non modifica i dati reali)',
+      sim_lbl_hens: 'Galline',
+      sim_lbl_eggs_day: 'Uova / giorno',
+      sim_lbl_kg_price: 'Sacco / € al kg',
       accounts_card_title: 'Conti & Costo Uovo',
       kpi_net_profit: 'Utile Netto',
       kpi_eggs_collected: 'Uova Raccolte',
@@ -49,6 +55,12 @@
       cd_water_lbl: '💧 Acqua'
     },
     en: {
+      sim_card_title: 'Real Cost, Projections & Simulator',
+      kpi_proj_30d: '30d Est.',
+      sim_banner: '🧪 Scenario Simulator (does not change real data)',
+      sim_lbl_hens: 'Hens',
+      sim_lbl_eggs_day: 'Eggs / day',
+      sim_lbl_kg_price: 'Bag / € per kg',
       accounts_card_title: 'Accounts & Egg Cost',
       kpi_net_profit: 'Net Profit',
       kpi_eggs_collected: 'Eggs Collected',
@@ -95,6 +107,12 @@
       cd_water_lbl: '💧 Water'
     },
     fr: {
+      sim_card_title: 'Coût Réel, Projections & Simulateur',
+      kpi_proj_30d: 'Est. 30j',
+      sim_banner: '🧪 Simulateur Scénarios (ne modifie pas les données)',
+      sim_lbl_hens: 'Poules',
+      sim_lbl_eggs_day: 'Œufs / jour',
+      sim_lbl_kg_price: 'Sac / € par kg',
       accounts_card_title: 'Comptes & Coût Œuf',
       kpi_net_profit: 'Bénéfice Net',
       kpi_eggs_collected: 'Œufs Récoltés',
@@ -141,6 +159,12 @@
       cd_water_lbl: '💧 Eau'
     },
     es: {
+      sim_card_title: 'Coste Real, Proyecciones y Simulador',
+      kpi_proj_30d: 'Est. 30d',
+      sim_banner: '🧪 Simulador Escenarios (no modifica datos reales)',
+      sim_lbl_hens: 'Gallinas',
+      sim_lbl_eggs_day: 'Huevos / día',
+      sim_lbl_kg_price: 'Saco / € por kg',
       accounts_card_title: 'Cuentas y Coste Huevo',
       kpi_net_profit: 'Beneficio Neto',
       kpi_eggs_collected: 'Huevos Recogidos',
@@ -187,6 +211,12 @@
       cd_water_lbl: '💧 Agua'
     },
     de: {
+      sim_card_title: 'Realkosten, Prognosen & Simulator',
+      kpi_proj_30d: '30T Schätz.',
+      sim_banner: '🧪 Szenario-Simulator (ändert keine Echtdaten)',
+      sim_lbl_hens: 'Hühner',
+      sim_lbl_eggs_day: 'Eier / Tag',
+      sim_lbl_kg_price: 'Sack / € pro kg',
       accounts_card_title: 'Kosten & Eierpreis',
       kpi_net_profit: 'Nettogewinn',
       kpi_eggs_collected: 'Eier Gesammelt',
