@@ -569,6 +569,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
   <button onclick="goTab(3,this)">💶<span>Conti</span></button>
   <button onclick="goTab(4,this)">🤖<span>IA & App</span></button>
 </nav>
+<script src="i18n.js"></script>
 <script>
 const KEY = 'coopmate_v1';
 const APP_VERSION = '2.72';
@@ -1823,8 +1824,10 @@ function renderEggReportV230(){
 
     const titleEl = document.getElementById('repTitleV230');
     const subEl = document.getElementById('repSubV230');
-    if(titleEl) titleEl.textContent = `📊 Rapporto Uova (${curP.label})`;
-    if(subEl) subEl.textContent = `Ultimi ${curP.days} gg`;
+    const _periodKeyMap = { '7d': 'period_7d', 'week': 'period_week', 'month': 'period_month', 'year': 'period_year' };
+    const _periodLabel = (typeof t === 'function' && _periodKeyMap[curP.id]) ? t(_periodKeyMap[curP.id]) : curP.label;
+    if(titleEl) titleEl.textContent = (typeof t === 'function') ? t('report_title', { label: _periodLabel }) : `📊 Rapporto Uova (${_periodLabel})`;
+    if(subEl) subEl.textContent = (typeof t === 'function') ? t('report_sub_days', { days: curP.days }) : `Ultimi ${curP.days} gg`;
 
     document.querySelectorAll('#repPeriodBarV230 .rep-period-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-period') === curP.id);
