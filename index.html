@@ -316,7 +316,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <body>
 <header style="display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px">
   <div style="display:flex;align-items:center;gap:5px;width:100%;flex-wrap:nowrap">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.77</span></button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.78</span></button>
     <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer" data-i18n="btn_backup_top">💾 Backup</button>
     <span class="badge" id="hdrBadge" style="flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 6px;font-size:11px;line-height:1.15">30 galline</span>
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
@@ -585,9 +585,10 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
   <button onclick="goTab(4,this)">🤖<span data-i18n="nav_ai">IA & App</span></button>
 </nav>
 <script src="i18n.js"></script>
+<script src="i18n-phrases.js"></script>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.77';
+const APP_VERSION = '2.78';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -699,7 +700,7 @@ function _unused_logMove(){ if(typeof showToast==="function") showToast("🚜 Ag
 }
 
 function addFeed(){
-  const name = document.getElementById('fName').value.trim() || 'Mangime ovaiolo';
+  const name = document.getElementById('fName').value.trim() || ((typeof coopPhrase==='function')?coopPhrase('default_feed_name'):'Mangime ovaiolo');
   const kg = Number(document.getElementById('fKg').value)||0;
   const price = Number(document.getElementById('fPrice').value)||0;
   if(kg<=0) return;
@@ -728,7 +729,7 @@ function addSale(){
   const qty = Math.round(Number(document.getElementById('sQty').value)||0);
   const eur = Number(document.getElementById('sEur').value)||0;
   const st = document.getElementById('sType').value;
-  const note = document.getElementById('sNote').value.trim() || (st==='gift'?'Consumo casa':'Vendita uova');
+  const note = document.getElementById('sNote').value.trim() || (st==='gift'?((typeof coopPhrase==='function')?coopPhrase('default_gift_note'):'Consumo casa'):((typeof coopPhrase==='function')?coopPhrase('default_sale_note'):'Vendita uova'));
   if(qty<=0) return;
   db.sales.unshift({id:Date.now(), qty, eur: st==='gift'?0:eur, st, note, date:today()});
   ['sQty','sEur','sNote'].forEach(id=>document.getElementById(id).value='');
@@ -1275,7 +1276,7 @@ function editQuickHensCount(){
     if(typeof save === 'function') save();
     else localStorage.setItem(KEY, JSON.stringify(db));
     if(typeof render === 'function') render();
-    if(typeof showToast === 'function') showToast('🐔 Galline impostate a ' + val);
+    if(typeof showToast === 'function') showToast((typeof coopPhrase==='function')?coopPhrase('toast_hens_set',{n:val},'🐔 Galline impostate a '+val):'🐔 Galline impostate a '+val);
   } catch(e){}
 }
 
@@ -1403,6 +1404,7 @@ function goTab2(n, btn){
     const navBtns = Array.from(document.querySelectorAll('nav button')).slice(0, 2);
     navBtns.forEach((b, idx) => b.classList.toggle('act', (idx + 1) === page));
 
+    document.body.classList.toggle('tab2-active', page === 2);
     if(typeof render === 'function') render();
     window.scrollTo({top: 0, behavior: 'instant'});
   } catch(e){}
@@ -2005,7 +2007,7 @@ function render(){
     ? `<tr><td colspan="4" style="text-align:right;padding-top:6px"><button type="button" onclick="toggleHistV262('fin')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expFin ? ((typeof t==='function')?t('hist_collapse_10'):'▲ Riduci registro (10)') : ((typeof t==='function')?t('hist_expand_n',{n:allFinRows.length}):'💾 Registro storico (' + allFinRows.length + ')')}</button></td></tr>`
     : '';
   document.getElementById('finTbl').innerHTML = (finRows.map(r=>
-    `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
+    `<tr><td>${r.note}</td><td>${r.t==='exp'?((typeof coopPhrase==='function')?coopPhrase('st_expense'):'🔴 Spesa'):(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">${(typeof coopPhrase==='function')?coopPhrase('st_collect'):'⏳ Incassa'}</button>`:(r.st==='gift'?((typeof coopPhrase==='function')?coopPhrase('st_gift'):'🎁 Casa/Regalo'):((typeof coopPhrase==='function')?coopPhrase('st_paid'):'🟢 Pagata')))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
   ).join('') + finToggleRow) || '<tr><td colspan="4" style="color:var(--mut)"><span data-i18n="no_movements">Nessun movimento</span></td></tr>';
 
   renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); alignHeaderBackupV237(); }catch(e){}  try{ if(typeof keepEggReportVisibleAndUpdatedV238 === 'function') keepEggReportVisibleAndUpdatedV238(); }catch(e){} try{ syncProTestControlV264(); }catch(e){} try{ syncProTestControlV264(); }catch(e){}
@@ -2951,7 +2953,7 @@ function toggleHistV262(k){
 
     var eEl = document.getElementById("s1EggsSoFar");
     if(eEl && document.activeElement !== eEl){
-      eEl.placeholder = "Auto: " + Math.round(reportEggs) + " uova";
+      eEl.placeholder = (typeof coopPhrase==='function') ? coopPhrase('auto_eggs_ph',{n:Math.round(reportEggs)}) : ("Auto: " + Math.round(reportEggs) + " uova");
       if(st.manualEggs == null) eEl.value = "";
     }
 
@@ -2989,7 +2991,7 @@ function toggleHistV262(k){
       return;
     }
 
-    if(eggsNeedEl) eggsNeedEl.textContent = eggsRemaining + " mancanti (" + eggsNeededTotal + " tot)";
+    if(eggsNeedEl) eggsNeedEl.textContent = (typeof coopPhrase==='function')?coopPhrase('eggs_missing_tot',{rem:eggsRemaining,tot:eggsNeededTotal}):(eggsRemaining + ' mancanti (' + eggsNeededTotal + ' tot)');
 
     if(avgEggsDay > 0.01){
       var estDays = Math.ceil(eggsRemaining / avgEggsDay);
@@ -3159,7 +3161,7 @@ function toggleHistV262(k){
     if(sEl && document.activeElement !== sEl) sEl.value = String(d.self);
     if(sumEl){
       var tot = d.gifted + d.self;
-      sumEl.textContent = "Totale non vendute / usate in casa: " + tot + " uova (" + d.gifted + " regalate · " + d.self + " autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell'app.";
+      sumEl.textContent = (typeof coopPhrase==='function')?coopPhrase('non_sold_summary',{tot:tot,gifted:d.gifted,self:d.self}):('Totale non vendute / usate in casa: ' + tot + ' uova (' + d.gifted + ' regalate · ' + d.self + ' autoconsumo). Vendite e spese restano gestite nelle sezioni dedicate dell\'app.');
     }
   };
 
@@ -3337,7 +3339,7 @@ function toggleHistV262(k){
     var remEggs = Math.max(0, Math.ceil(remEur / eggVal));
 
     setOnce(spentEl, totSpent.toFixed(2) + " €");
-    setOnce(needEl, remEggs === 0 ? "0 (Pareggio!)" : (remEggs + " mancanti (" + totEggs + " tot)"));
+    setOnce(needEl, remEggs === 0 ? ((typeof coopPhrase==='function')?coopPhrase('eggs_break_even'):'0 (Pareggio!)') : ((typeof coopPhrase==='function')?coopPhrase('eggs_missing_tot',{rem:remEggs,tot:totEggs}):(remEggs + ' mancanti (' + totEggs + ' tot)')));
 
     if(remEggs === 0){
       setOnce(daysEl, "0 gg");
