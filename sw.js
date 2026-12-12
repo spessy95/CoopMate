@@ -1,5 +1,9 @@
-const CACHE_NAME = 'coopmate-v3.07';
-const ASSETS = ['./', './index.html', './i18n.js', './manifest.json'];
+const CACHE_NAME = 'coopmate-v3.08';
+const ASSETS = ['./', './index.html', './i18n.js',
+  './locales/en/strings.js',
+  './locales/fr/strings.js',
+  './locales/es/strings.js',
+  './locales/de/strings.js', './manifest.json'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
