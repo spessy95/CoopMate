@@ -311,7 +311,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <body>
 <header style="display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px">
   <div style="display:flex;align-items:center;gap:5px;width:100%;flex-wrap:nowrap">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.75</span></button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.76</span></button>
     <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer" data-i18n="btn_backup_top">💾 Backup</button>
     <span class="badge" id="hdrBadge" style="flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 6px;font-size:11px;line-height:1.15">30 galline</span>
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
@@ -319,6 +319,15 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
   <div style="display:flex;align-items:center;gap:10px;width:100%">
     <h1 style="margin:0;line-height:1.1;font-size:19px">CoopMate</h1>
     <img id="coopHenAvatarV253" alt="Gallina CoopMate" style="display:none;width:36px;height:36px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0">
+    <div style="margin-left:auto;display:flex;align-items:center;gap:4px">
+      <select class="coop-lang-picker" aria-label="Lingua app" onchange="setCoopLang(this.value); if(typeof render==='function') render();" style="width:auto;padding:4px 7px;font-size:11px;font-weight:700;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer">
+        <option value="it">🌐 IT</option>
+        <option value="en">🌐 EN</option>
+        <option value="fr">🌐 FR</option>
+        <option value="es">🌐 ES</option>
+        <option value="de">🌐 DE</option>
+      </select>
+    </div>
   </div>
   <div id="quickGearPanel" style="width:100%">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
@@ -358,7 +367,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     </div>
     <div class="row">
       <input type="number" id="eggCustom" data-i18n-placeholder="ph_other_qty" placeholder="Altra quantità (es. 24)" style="margin:0">
-      <button class="grn" style="width:auto;white-space:nowrap" data-i18n="btn_save" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)" data-i18n="btn_save_short" data-i18n="btn_save_short">Salva</button>
+      <button class="grn" style="width:auto;white-space:nowrap" data-i18n="btn_save" onclick="addEggs(Number(document.getElementById('eggCustom').value)||0)" data-i18n="btn_save_short">Salva</button>
     </div>
   </div>
   <div id="eggReportCardV230" class="card">
@@ -495,23 +504,23 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 
 <section id="tab4" class="sec">
   <div class="card">
-    <h2 data-i18n="ai_card_title" data-i18n="ai_card_title">Assistente IA CoopMate (Gemini)</h2>
+    <h2 data-i18n="ai_card_title">Assistente IA CoopMate (Gemini)</h2>
     <div id="apiPrivacyNote" style="font-size:12px;color:var(--mut);background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45">
   🔒 <b>Chiave API personale (BYOK):</b> ogni utente inserisce la <b>propria</b> chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l'app funziona comunque in locale.
 </div>
 <input type="password" id="apiKeyInp" data-i18n-placeholder="ph_gemini_key" placeholder="Incolla chiave API Gemini (AIza...)" onchange="saveKey()">
     <div class="row" style="margin-bottom:8px">
-      <button class="sec-btn" style="width:auto" onclick="document.getElementById('camInp').click()" data-i18n="btn_ai_photo" data-i18n="btn_ai_photo">📷 Foto</button>
-      <button class="sec-btn" style="width:auto" id="micBtn" onclick="toggleVoice()" data-i18n="btn_ai_voice" data-i18n="btn_ai_voice">🎤 Voce</button>
+      <button class="sec-btn" style="width:auto" onclick="document.getElementById('camInp').click()" data-i18n="btn_ai_photo">📷 Foto</button>
+      <button class="sec-btn" style="width:auto" id="micBtn" onclick="toggleVoice()" data-i18n="btn_ai_voice">🎤 Voce</button>
       <input type="text" id="aiInp" data-i18n-placeholder="ph_ai_ask" placeholder="Chiedi al pollaio (es. gusci sottili o consumo)" style="margin:0">
-      <button style="width:auto" onclick="askAI()" data-i18n="btn_ai_send" data-i18n="btn_ai_send">Invia</button>
+      <button style="width:auto" onclick="askAI()" data-i18n="btn_ai_send">Invia</button>
     </div>
     <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
     <img id="photoPrev" style="display:none;max-height:150px;border-radius:8px;margin-bottom:8px;border:1px solid var(--bdr)">
     <div>
-      <span class="chip" onclick="quickAsk('Analizza resa uova, mangime residuo e margine attuale e dammi 3 consigli pratici.')" data-i18n="chip_ai_status" data-i18n="chip_ai_status">📊 Analisi Stato</span>
+      <span class="chip" onclick="quickAsk('Analizza resa uova, mangime residuo e margine attuale e dammi 3 consigli pratici.')" data-i18n="chip_ai_status">📊 Analisi Stato</span>
       <span class="chip" onclick="quickAsk('Come regolo la razione e il calcio se noto gusci fragili o cali di deposizione?')" data-i18n="chip_ai_shells">🥚 Gusci & Razione</span>
-      <span class="chip" onclick="quickAsk('Ogni quanto spostare un pollaio mobile su erba e quali controlli fare sul branco?')" data-i18n="chip_ai_mobile" data-i18n="chip_ai_mobile">🚜 Gestione Mobile</span>
+      <span class="chip" onclick="quickAsk('Ogni quanto spostare un pollaio mobile su erba e quali controlli fare sul branco?')" data-i18n="chip_ai_mobile">🚜 Gestione Mobile</span>
     </div>
     <div id="chatBox" style="margin-top:10px;max-height:260px;overflow-y:auto"></div>
   </div>
@@ -522,7 +531,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
   <div class="card">
     <h2 data-i18n="cfg_card_title">Impostazioni Branco</h2>
     <div style="margin-bottom:8px">
-      <div style="display:none"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px" data-i18n="lbl_farm_profile" data-i18n="lbl_farm_profile">Profilo Allevamento (Adatta l'app)</label>
+      <div style="display:none"><label style="font-size:12px;color:var(--mut);display:block;margin-bottom:4px" data-i18n="lbl_farm_profile">Profilo Allevamento (Adatta l'app)</label>
       <div class="grid3" style="gap:6px">
         <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('small')">🐣 2–10</button>
         <button type="button" class="sec-btn" style="padding:8px;font-size:12px" onclick="applyPreset('mid')">🐔 11–50</button>
@@ -541,7 +550,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
           <option value="fixed" data-i18n="cfg_opt_fixed">🏠 Pollaio Fisso</option>
         </select>
       </div>
-      <div><label style="font-size:12px;color:var(--mut)" id="cfgCycleLbl" data-i18n="lbl_move_every_days" data-i18n="lbl_move_every_days">Sposta ogni (giorni)</label>
+      <div><label style="font-size:12px;color:var(--mut)" id="cfgCycleLbl" data-i18n="lbl_move_every_days">Sposta ogni (giorni)</label>
         <input type="number" id="cfgCycleDays" min="1" onchange="saveCfg()">
       </div>
     </div>
@@ -555,8 +564,8 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
     <div style="display:none">
     </div>
     <div class="row">
-      <button class="sec-btn" onclick="exportData()" data-i18n="btn_exp_json" data-i18n="btn_exp_json">⬇️ JSON</button>
-      <button class="sec-btn" onclick="exportCSV()" data-i18n="btn_exp_csv" data-i18n="btn_exp_csv">📊 CSV</button>
+      <button class="sec-btn" onclick="exportData()" data-i18n="btn_exp_json">⬇️ JSON</button>
+      <button class="sec-btn" onclick="exportCSV()" data-i18n="btn_exp_csv">📊 CSV</button>
       <button class="sec-btn" data-i18n="btn_undo_last" onclick="restoreSnap()">⏪ Annulla Ultimo</button>
       <button class="sec-btn" data-i18n="btn_restore" onclick="document.getElementById('impInp').click()">⬆️ Ripristina</button>
       <input type="file" id="impInp" accept=".json" style="display:none" onchange="importData(event)">
@@ -573,7 +582,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <script src="i18n.js"></script>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.75';
+const APP_VERSION = '2.76';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -2734,30 +2743,40 @@ function toggleHistV262(k){
       <button type="button" onclick="closeSettingsPopup()" style="width:auto;padding:4px 9px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,0.06);color:var(--txt);font-size:12px;cursor:pointer">✕</button>
     </div>
     <div class="sm-row">
-      <label for="smHens" data-i18n="lbl_cfg_hens" data-i18n="lbl_cfg_hens">Numero galline</label>
+      <label for="smLangSelect" data-i18n="cfg_lang_lbl">Lingua app</label>
+      <select id="smLangSelect" class="coop-lang-picker" onchange="setCoopLang(this.value); if(typeof render==='function') render();">
+        <option value="it">🇮🇹 Italiano (IT)</option>
+        <option value="en">🇬🇧 English (EN)</option>
+        <option value="fr">🇫🇷 Français (FR)</option>
+        <option value="es">🇪🇸 Español (ES)</option>
+        <option value="de">🇩🇪 Deutsch (DE)</option>
+      </select>
+    </div>
+    <div class="sm-row">
+      <label for="smHens" data-i18n="lbl_cfg_hens">Numero galline</label>
       <input id="smHens" type="number" min="1" step="1">
     </div>
     <div class="sm-row">
-      <label for="smCoopType" data-i18n="lbl_cfg_coop_type" data-i18n="lbl_cfg_coop_type">Tipo pollaio</label>
+      <label for="smCoopType" data-i18n="lbl_cfg_coop_type">Tipo pollaio</label>
       <select id="smCoopType">
         <option value="mobile">Pollaio Mobile</option>
         <option value="fixed">Pollaio Fisso</option>
       </select>
     </div>
     <div class="sm-row">
-      <label for="smCycleDays" data-i18n="lbl_cfg_cycle_days" data-i18n="lbl_cfg_cycle_days">Giorni di ciclo (spostamento / pulizia)</label>
+      <label for="smCycleDays" data-i18n="lbl_cfg_cycle_days">Giorni di ciclo (spostamento / pulizia)</label>
       <input id="smCycleDays" type="number" min="1" max="90" step="1">
     </div>
     <div class="sm-row">
-      <label for="smWaterTankL" data-i18n="lbl_cfg_water_l" data-i18n="lbl_cfg_water_l">Capacità acqua / serbatoio (Litri)</label>
+      <label for="smWaterTankL" data-i18n="lbl_cfg_water_l">Capacità acqua / serbatoio (Litri)</label>
       <input id="smWaterTankL" type="number" min="0" step="0.5" data-i18n-placeholder="ph_ex_20" placeholder="es. 20">
     </div>
     <div class="sm-row">
-      <label for="smFoodTankKg" data-i18n="lbl_cfg_food_kg" data-i18n="lbl_cfg_food_kg">Capacità cibo / tramoggia (kg)</label>
+      <label for="smFoodTankKg" data-i18n="lbl_cfg_food_kg">Capacità cibo / tramoggia (kg)</label>
       <input id="smFoodTankKg" type="number" min="0" step="0.5" data-i18n-placeholder="ph_ex_15" placeholder="es. 15">
     </div>
     <div class="sm-row">
-      <label for="smAccentColor" data-i18n="lbl_cfg_theme" data-i18n="lbl_cfg_theme">Colore tema app</label>
+      <label for="smAccentColor" data-i18n="lbl_cfg_theme">Colore tema app</label>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <button type="button" onclick="pickSmAccentV253('#eab308','#22c55e')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#eab308;border:1px solid rgba(255,255,255,.35)"></button>
         <button type="button" onclick="pickSmAccentV253('#22c55e','#eab308')" style="width:24px;height:24px;padding:0;border-radius:999px;background:#22c55e;border:1px solid rgba(255,255,255,.35)"></button>
@@ -2768,23 +2787,23 @@ function toggleHistV262(k){
       </div>
     </div>
     <div class="sm-row">
-      <label data-i18n="lbl_cfg_chicken_img" data-i18n="lbl_cfg_chicken_img">Immagine gallina (sotto CoopMate)</label>
+      <label data-i18n="lbl_cfg_chicken_img">Immagine gallina (sotto CoopMate)</label>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <button type="button" onclick="document.getElementById('smHenImgFile').click()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(255,255,255,0.06);color:var(--txt)" data-i18n="btn_upload_photo" data-i18n="btn_upload_photo">Carica foto</button>
-        <button type="button" onclick="clearSmHenImgV253()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(239,68,68,0.16);color:#fca5a5" data-i18n="btn_remove" data-i18n="btn_remove">Rimuovi</button>
+        <button type="button" onclick="document.getElementById('smHenImgFile').click()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(255,255,255,0.06);color:var(--txt)" data-i18n="btn_upload_photo">Carica foto</button>
+        <button type="button" onclick="clearSmHenImgV253()" style="width:auto;padding:6px 10px;font-size:12px;border:1px solid var(--bd);background:rgba(239,68,68,0.16);color:#fca5a5" data-i18n="btn_remove">Rimuovi</button>
         <input id="smHenImgFile" type="file" accept="image/*" style="display:none" onchange="handleSmHenImgV253(event)">
       </div>
     </div>
     <div class="sm-row" style="flex-direction:column;align-items:stretch;gap:6px">
-      <label data-i18n="lbl_extra_notes" data-i18n="lbl_extra_notes">Note &amp; promemoria extra</label>
+      <label data-i18n="lbl_extra_notes">Note &amp; promemoria extra</label>
       <div style="display:flex;gap:6px">
         <input id="smExtraNoteInp" type="text" data-i18n-placeholder="ph_write_note" placeholder="Scrivi una nota..." style="flex:1">
-        <button type="button" onclick="addSmExtraNoteV253()" style="width:auto;padding:7px 11px;font-size:12px;border:1px solid var(--acc);background:var(--acc);color:#08120c" data-i18n="btn_add_note" data-i18n="btn_add_note">+ Nota</button>
+        <button type="button" onclick="addSmExtraNoteV253()" style="width:auto;padding:7px 11px;font-size:12px;border:1px solid var(--acc);background:var(--acc);color:#08120c" data-i18n="btn_add_note">+ Nota</button>
       </div>
       <div id="smExtraNotesBox" style="display:flex;flex-direction:column;gap:4px"></div>
     </div>
     <div class="sm-actions">
-      <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)" data-i18n="btn_cancel" data-i18n="btn_cancel">Annulla</button>
+      <button type="button" onclick="closeSettingsPopup()" style="border:1px solid var(--bd);background:rgba(255,255,255,0.05);color:var(--txt)" data-i18n="btn_cancel">Annulla</button>
       <button type="button" onclick="saveSettingsPopup()" style="border:1px solid var(--acc);background:var(--acc);color:#08120c">Salva</button>
     </div>
   </div>
@@ -2796,10 +2815,10 @@ function toggleHistV262(k){
       <button type="button" class="bk-btn-v234" onclick="closeBackupModalV234()">✕</button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button type="button" class="bk-btn-v234 ok" style="flex:1;padding:8px 10px;font-size:12px" onclick="createBackupV234()" data-i18n="btn_save_backup_now" data-i18n="btn_save_backup_now">+ Salva Backup Ora</button>
-      <button type="button" id="bkToggleAllBtnV234" class="bk-btn-v234" onclick="toggleAllBackupsV234()" data-i18n="btn_show_all" data-i18n="btn_show_all">Mostra tutti</button>
-      <button type="button" class="bk-btn-v234" onclick="exportBackupJsonV244()" data-i18n="btn_export" data-i18n="btn_export">⬇️ Esporta</button>
-      <button type="button" class="bk-btn-v234" onclick="document.getElementById('bkImportFileV244').click()" data-i18n="btn_import" data-i18n="btn_import">⬆️ Importa</button>
+      <button type="button" class="bk-btn-v234 ok" style="flex:1;padding:8px 10px;font-size:12px" onclick="createBackupV234()" data-i18n="btn_save_backup_now">+ Salva Backup Ora</button>
+      <button type="button" id="bkToggleAllBtnV234" class="bk-btn-v234" onclick="toggleAllBackupsV234()" data-i18n="btn_show_all">Mostra tutti</button>
+      <button type="button" class="bk-btn-v234" onclick="exportBackupJsonV244()" data-i18n="btn_export">⬇️ Esporta</button>
+      <button type="button" class="bk-btn-v234" onclick="document.getElementById('bkImportFileV244').click()" data-i18n="btn_import">⬆️ Importa</button>
       <input id="bkImportFileV244" type="file" accept="application/json,.json" style="display:none" onchange="importBackupJsonV244(event)">
     </div>
     <div id="bkCountInfoV234" style="font-size:11px;color:var(--mut);margin-bottom:8px"></div>
@@ -2811,48 +2830,48 @@ function toggleHistV262(k){
 <!-- COOPMATE_STEP1_HEN_COST_START -->
 <section id="coopStep1HenCostCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0;font-size:15px" data-i18n="step1_title" data-i18n="step1_title">🐔 Costo Galline &amp; Recupero Spesa</h2>
+    <h2 style="margin:0;font-size:15px" data-i18n="step1_title">🐔 Costo Galline &amp; Recupero Spesa</h2>
     <span id="s1StatusBadge" style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(234,179,8,0.16);color:#facc15">Step 1</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
     <div>
-      <label for="s1HenCount" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_hens" data-i18n="lbl_s1_hens">Galline acquistate</label>
+      <label for="s1HenCount" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_hens">Galline acquistate</label>
       <input id="s1HenCount" type="number" min="0" step="1" data-i18n-placeholder="ph_ex_8" placeholder="es. 8" oninput="coopStep1OnInput('count')">
     </div>
     <div>
-      <label for="s1HenTotalCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_total_cost" data-i18n="lbl_s1_total_cost">Costo totale (€)</label>
+      <label for="s1HenTotalCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_total_cost">Costo totale (€)</label>
       <input id="s1HenTotalCost" type="number" min="0" step="0.01" data-i18n-placeholder="ph_ex_120" placeholder="es. 120.00" oninput="coopStep1OnInput('total')">
     </div>
     <div>
-      <label for="s1HenUnitCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_unit_cost" data-i18n="lbl_s1_unit_cost">Costo / gallina (€)</label>
+      <label for="s1HenUnitCost" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_unit_cost">Costo / gallina (€)</label>
       <input id="s1HenUnitCost" type="number" min="0" step="0.01" data-i18n-placeholder="ph_ex_15_00" placeholder="es. 15.00" oninput="coopStep1OnInput('unit')">
     </div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px">
     <div>
-      <label for="s1EggValue" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_egg_val" data-i18n="lbl_s1_egg_val">Valore / ricavo stimato per uovo (€)</label>
+      <label for="s1EggValue" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_egg_val">Valore / ricavo stimato per uovo (€)</label>
       <input id="s1EggValue" type="number" min="0.01" step="0.01" data-i18n-placeholder="ph_ex_0_35" placeholder="0.35" oninput="coopStep1OnInput('eggVal')">
     </div>
     <div>
-      <label for="s1EggsSoFar" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_eggs_so_far" data-i18n="lbl_s1_eggs_so_far">Uova prodotte / conteggiate (auto o manuale)</label>
+      <label for="s1EggsSoFar" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:3px" data-i18n="lbl_s1_eggs_so_far">Uova prodotte / conteggiate (auto o manuale)</label>
       <input id="s1EggsSoFar" type="number" min="0" step="1" data-i18n-placeholder="ph_auto_report" placeholder="Auto da report" oninput="coopStep1OnInput('eggs')">
     </div>
   </div>
   <div id="s1KpiGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_total_spent" data-i18n="kpi_s1_total_spent">Spesa Totale (Galline + Mangime)</div>
+      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_total_spent">Spesa Totale (Galline + Mangime)</div>
       <div id="s1TotalSpent" style="font-size:15px;font-weight:700;margin-top:2px">0.00 €</div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_eggs_break_even" data-i18n="kpi_s1_eggs_break_even">Uova per Recupero Spesa</div>
+      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_eggs_break_even">Uova per Recupero Spesa</div>
       <div id="s1EggsNeeded" style="font-size:15px;font-weight:700;margin-top:2px;color:#facc15">—</div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_days_break_even" data-i18n="kpi_s1_days_break_even">Stima Giorni al Pareggio</div>
+      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_days_break_even">Stima Giorni al Pareggio</div>
       <div id="s1DaysNeeded" style="font-size:15px;font-weight:700;margin-top:2px">—</div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_eggs_value" data-i18n="kpi_s1_eggs_value">Valore Uova Maturato</div>
+      <div style="font-size:11px;color:var(--mut,#9ca3af)" data-i18n="kpi_s1_eggs_value">Valore Uova Maturato</div>
       <div id="s1EggsEarned" style="font-size:15px;font-weight:700;margin-top:2px;color:#4ade80">0.00 €</div>
     </div>
   </div>
@@ -3047,12 +3066,12 @@ function toggleHistV262(k){
 <!-- COOPMATE_STEP2_HANDOFF_START -->
 <section id="coopStep2HandoffCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0;font-size:15px" data-i18n="gift_self_title" data-i18n="gift_self_title">🥚 Uova Regalate / Autoconsumo</h2>
+    <h2 style="margin:0;font-size:15px" data-i18n="gift_self_title">🥚 Uova Regalate / Autoconsumo</h2>
     <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.72</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <label for="s2GiftedInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px" data-i18n="lbl_gifted_eggs" data-i18n="lbl_gifted_eggs">Regalate (senza incasso)</label>
+      <label for="s2GiftedInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px" data-i18n="lbl_gifted_eggs">Regalate (senza incasso)</label>
       <div style="display:flex;align-items:center;gap:6px">
         <button type="button" onclick="coopStep2Adj('gifted', -1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">-</button>
         <input id="s2GiftedInput" type="number" min="0" step="1" value="0" oninput="coopStep2Save()" style="width:100%;text-align:center">
@@ -3060,7 +3079,7 @@ function toggleHistV262(k){
       </div>
     </div>
     <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--bd,rgba(255,255,255,0.08))">
-      <label for="s2SelfInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px" data-i18n="lbl_self_eggs" data-i18n="lbl_self_eggs">Autoconsumo (in casa)</label>
+      <label for="s2SelfInput" style="display:block;font-size:11px;color:var(--mut,#9ca3af);margin-bottom:4px" data-i18n="lbl_self_eggs">Autoconsumo (in casa)</label>
       <div style="display:flex;align-items:center;gap:6px">
         <button type="button" onclick="coopStep2Adj('self', -1)" style="padding:4px 10px;border-radius:8px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.05);color:inherit;cursor:pointer">-</button>
         <input id="s2SelfInput" type="number" min="0" step="1" value="0" oninput="coopStep2Save()" style="width:100%;text-align:center">
@@ -3153,14 +3172,14 @@ function toggleHistV262(k){
 <!-- COOPMATE_STEP4_SUMMARY_STORAGE_START -->
 <section id="coopStep4SummaryCard" class="card" style="margin-top:12px;border:1px solid var(--bd,rgba(255,255,255,0.12));border-radius:14px;padding:12px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0;font-size:15px" data-i18n="quick_summary_title" data-i18n="quick_summary_title">📋 Riepilogo Rapido &amp; Sicurezza Dati</h2>
+    <h2 style="margin:0;font-size:15px" data-i18n="quick_summary_title">📋 Riepilogo Rapido &amp; Sicurezza Dati</h2>
     <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#cbd5e1">v2.72</span>
   </div>
   <div id="s4QuickLine" style="font-size:12px;color:var(--mut,#9ca3af);margin-bottom:8px;line-height:1.45">
     Controllo stato locale in corso...
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" onclick="coopStep4ExportJson()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:600;cursor:pointer" data-i18n="btn_quick_json" data-i18n="btn_quick_json">Esporta JSON rapido</button>
+    <button type="button" onclick="coopStep4ExportJson()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--bd,rgba(255,255,255,0.14));background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:600;cursor:pointer" data-i18n="btn_quick_json">Esporta JSON rapido</button>
     <span id="s4ExportStatus" style="font-size:11px;color:#4ade80;align-self:center"></span>
   </div>
 </section>

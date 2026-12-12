@@ -910,8 +910,12 @@
   }
 
   function syncLangSelector() {
+    const cur = getCoopLang();
     const sel = document.getElementById('coopLangSelect');
-    if (sel) sel.value = getCoopLang();
+    if (sel) sel.value = cur;
+    document.querySelectorAll('.coop-lang-picker').forEach((el) => {
+      el.value = cur;
+    });
   }
 
   window.addEventListener('coopmate:langchange', syncLangSelector);
