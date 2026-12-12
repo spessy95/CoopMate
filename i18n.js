@@ -168,7 +168,10 @@
       pasture_ph_fixed: 'Note pulizia (es. Cambio truciolo e nidi)',
       cd_card_title: '⏳ Countdown Cibo & Acqua',
       cd_feed_lbl: '🌾 Mangime',
-      cd_water_lbl: '💧 Acqua'
+      cd_water_lbl: '💧 Acqua',
+      ai_byok_note: '🔒 Chiave API personale (BYOK): ogni utente inserisce la propria chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l\'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l\'app funziona comunque in locale.',
+      hist_collapse_10: '▲ Riduci registro (10)',
+      no_movements: 'Nessun movimento'
     },
     en: {
       ai_card_title: 'CoopMate AI Assistant (Gemini)',
@@ -336,7 +339,10 @@
       pasture_ph_fixed: 'Cleaning notes (e.g. Fresh shavings & nests)',
       cd_card_title: '⏳ Feed & Water Countdown',
       cd_feed_lbl: '🌾 Feed',
-      cd_water_lbl: '💧 Water'
+      cd_water_lbl: '💧 Water',
+      ai_byok_note: '🔒 Personal API key (BYOK): each user enters their own API account key. It is never uploaded to GitHub or billed to the app publisher, and stays saved locally on your device. Without a key, the app still works locally.',
+      hist_collapse_10: '▲ Collapse log (10)',
+      no_movements: 'No movements'
     },
     fr: {
       ai_card_title: 'Assistant IA CoopMate (Gemini)',
@@ -504,7 +510,10 @@
       pasture_ph_fixed: 'Notes nettoyage (ex. Copeaux et nids)',
       cd_card_title: '⏳ Compte à rebours Eau & Aliment',
       cd_feed_lbl: '🌾 Aliment',
-      cd_water_lbl: '💧 Eau'
+      cd_water_lbl: '💧 Eau',
+      ai_byok_note: '🔒 Clé API personnelle (BYOK) : chaque utilisateur saisit la clé de son propre compte API. Elle n\'est jamais envoyée sur GitHub ni facturée à l\'éditeur de l\'app, et reste enregistrée localement sur votre appareil. Sans clé, l\'app fonctionne toujours en local.',
+      hist_collapse_10: '▲ Réduire l\'historique (10)',
+      no_movements: 'Aucun mouvement'
     },
     es: {
       ai_card_title: 'Asistente IA CoopMate (Gemini)',
@@ -672,7 +681,10 @@
       pasture_ph_fixed: 'Notas limpieza (ej. Viruta y nidos)',
       cd_card_title: '⏳ Cuenta atrás Comida y Agua',
       cd_feed_lbl: '🌾 Pienso',
-      cd_water_lbl: '💧 Agua'
+      cd_water_lbl: '💧 Agua',
+      ai_byok_note: '🔒 Clave API personal (BYOK): cada usuario introduce la clave de su propia cuenta API. Nunca se sube a GitHub ni se cobra al editor de la app, y queda guardada solo en local en tu dispositivo. Sin clave, la app sigue funcionando en local.',
+      hist_collapse_10: '▲ Reducir registro (10)',
+      no_movements: 'Sin movimientos'
     },
     de: {
       ai_card_title: 'CoopMate KI-Assistent (Gemini)',
@@ -840,7 +852,10 @@
       pasture_ph_fixed: 'Reinigung (z. B. Späne & Nester)',
       cd_card_title: '⏳ Futter- & Wasser-Countdown',
       cd_feed_lbl: '🌾 Futter',
-      cd_water_lbl: '💧 Wasser'
+      cd_water_lbl: '💧 Wasser',
+      ai_byok_note: '🔒 Persönlicher API-Schlüssel (BYOK): Jeder Nutzer gibt den Schlüssel seines eigenen API-Kontos ein. Er wird nie auf GitHub hochgeladen oder dem Herausgeber berechnet und bleibt lokal auf Ihrem Gerät gespeichert. Ohne Schlüssel funktioniert die App weiterhin lokal.',
+      hist_collapse_10: '▲ Protokoll einklappen (10)',
+      no_movements: 'Keine Bewegungen'
     }
   };
 

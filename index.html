@@ -307,11 +307,16 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
   #tab1 .grid4 .kpi .l { font-size: 9.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 </style>
 
+
+<style id="hideCareInAccountsV276">
+  body.tab2-active #careCard { display: none !important; }
+</style>
+
 </head>
 <body>
 <header style="display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px">
   <div style="display:flex;align-items:center;gap:5px;width:100%;flex-wrap:nowrap">
-    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.76</span></button>
+    <button type="button" id="topUpdateBtn" onclick="forceAppUpdate()" title="Aggiorna app" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc);cursor:pointer">🔄 <span id="appVersionBadge">v2.77</span></button>
     <button type="button" id="topBackupBtn" onclick="openBackupModalV234()" title="Backup (max 30, ultimi 3 in vista)" style="flex:1 1 0;min-width:0;width:auto;padding:5px 6px;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--txt);cursor:pointer" data-i18n="btn_backup_top">💾 Backup</button>
     <span class="badge" id="hdrBadge" style="flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 6px;font-size:11px;line-height:1.15">30 galline</span>
     <button type="button" id="quickGearBtn" title="Impostazioni rapide" onclick="toggleQuickGear()" style="flex:0 0 auto;width:auto;padding:5px 8px;font-size:12px;line-height:1.15;white-space:nowrap;border-radius:8px">⚙️</button>
@@ -505,7 +510,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <section id="tab4" class="sec">
   <div class="card">
     <h2 data-i18n="ai_card_title">Assistente IA CoopMate (Gemini)</h2>
-    <div id="apiPrivacyNote" style="font-size:12px;color:var(--mut);background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45">
+    <div id="apiPrivacyNote" data-i18n="ai_byok_note" style="font-size:12px;color:var(--mut);background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45">
   🔒 <b>Chiave API personale (BYOK):</b> ogni utente inserisce la <b>propria</b> chiave del proprio account API. Non viene mai caricata su GitHub né addebitata a chi pubblica l'app, e resta salvata solo in locale sul tuo dispositivo. Senza chiave l'app funziona comunque in locale.
 </div>
 <input type="password" id="apiKeyInp" data-i18n-placeholder="ph_gemini_key" placeholder="Incolla chiave API Gemini (AIza...)" onchange="saveKey()">
@@ -582,7 +587,7 @@ html, body { touch-action: pan-y pinch-zoom; overflow-x: hidden; -webkit-overflo
 <script src="i18n.js"></script>
 <script>
 const KEY = 'coopmate_v1';
-const APP_VERSION = '2.76';
+const APP_VERSION = '2.77';
 (function syncAppVersion(){
   const b = document.getElementById('appVersionBadge');
   if(b) b.textContent = 'v' + APP_VERSION;
@@ -597,6 +602,7 @@ function goTab(n, btn){
   if(typeof render === 'function') render();
     if(typeof enforcePollaioCleanV226 === 'function') enforcePollaioCleanV226();
     if(typeof syncPollaioVsContiV224 === 'function') syncPollaioVsContiV224();
+  document.body.classList.toggle('tab2-active', n === 2);
   window.scrollTo({top: 0, behavior: 'instant'});
 }
 
@@ -1968,7 +1974,7 @@ function render(){
   const expFeed = !!(window._coopHistExpV262 && window._coopHistExpV262.feed);
   const visFeed = expFeed ? db.feed : db.feed.slice(0,10);
   const feedToggleRow = db.feed.length > 0
-    ? `<tr><td colspan="4" style="text-align:right;padding-top:6px"><button type="button" onclick="toggleHistV262('feed')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expFeed ? '▲ Riduci registro (10)' : '💾 Registro storico (' + db.feed.length + ')'}</button></td></tr>`
+    ? `<tr><td colspan="4" style="text-align:right;padding-top:6px"><button type="button" onclick="toggleHistV262('feed')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expFeed ? ((typeof t==='function')?t('hist_collapse_10'):'▲ Riduci registro (10)') : ((typeof t==='function')?t('hist_expand_n',{n:db.feed.length}):'💾 Registro storico (' + db.feed.length + ')')}</button></td></tr>`
     : '';
   document.getElementById('feedTbl').innerHTML = (visFeed.map(f=>
     f.type==='in'
@@ -1996,11 +2002,11 @@ function render(){
   const expFin = !!(window._coopHistExpV262 && window._coopHistExpV262.fin);
   const finRows = expFin ? allFinRows : allFinRows.slice(0,10);
   const finToggleRow = allFinRows.length > 0
-    ? `<tr><td colspan="4" style="text-align:right;padding-top:6px"><button type="button" onclick="toggleHistV262('fin')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expFin ? '▲ Riduci registro (10)' : '💾 Registro storico (' + allFinRows.length + ')'}</button></td></tr>`
+    ? `<tr><td colspan="4" style="text-align:right;padding-top:6px"><button type="button" onclick="toggleHistV262('fin')" style="width:auto;padding:5px 10px;font-size:11px;font-weight:600;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--bd);color:var(--acc)">${expFin ? ((typeof t==='function')?t('hist_collapse_10'):'▲ Riduci registro (10)') : ((typeof t==='function')?t('hist_expand_n',{n:allFinRows.length}):'💾 Registro storico (' + allFinRows.length + ')')}</button></td></tr>`
     : '';
   document.getElementById('finTbl').innerHTML = (finRows.map(r=>
     `<tr><td>${r.note}</td><td>${r.t==='exp'?'🔴 Spesa':(r.st==='pending'?`<button class="sec-btn" style="padding:3px 6px;width:auto;font-size:11px" onclick="markPaid(${r.id})">⏳ Incassa</button>`:(r.st==='gift'?'🎁 Casa/Regalo':'🟢 Pagata'))}</td><td>${r.eur>=0?'+':''}${r.eur.toFixed(2)}€</td><td><button class="red" style="padding:4px 8px;width:auto" onclick="${r.t==='sale'?'delSale':'delExp'}(${r.id})">✕</button></td></tr>`
-  ).join('') + finToggleRow) || '<tr><td colspan="4" style="color:var(--mut)">Nessun movimento</td></tr>';
+  ).join('') + finToggleRow) || '<tr><td colspan="4" style="color:var(--mut)"><span data-i18n="no_movements">Nessun movimento</span></td></tr>';
 
   renderChat();  try{ finalizePollaioAndContiV227(); }catch(e){}  try{ syncEggReportV232(); hideFeedOnPollaioV233(); alignHeaderBackupV237(); }catch(e){}  try{ if(typeof keepEggReportVisibleAndUpdatedV238 === 'function') keepEggReportVisibleAndUpdatedV238(); }catch(e){} try{ syncProTestControlV264(); }catch(e){} try{ syncProTestControlV264(); }catch(e){}
 }
